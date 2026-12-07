@@ -1,0 +1,1198 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test t de Student</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: pestañas arriba; en cada una, panel de datos a la izquierda y resultados a la derecha (apilados en pantallas angostas). */
+:root {
+  --bg: #F1F4F2;
+  --surface: #FFFFFF;
+  --surface-2: #E8EDEA;
+  --ink: #15201C;
+  --muted: #57675F;
+  --line: #D2DAD6;
+  --accent: #2D4FB5;
+  --accent-ink: #FFFFFF;
+  --sig: #B8470B;
+  --sig-bg: #FBE9DB;
+  --ns-bg: #E8EDEA;
+  --warn: #8A5A00;
+  --warn-bg: #FBF0D2;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1513; --surface: #171F1C; --surface-2: #212B27; --ink: #E7EEEB; --muted: #9DACA5;
+    --line: #2C3833; --accent: #8EA3F6; --accent-ink: #0F1513; --sig: #F29659; --sig-bg: #3A2415;
+    --ns-bg: #212B27; --warn: #E6B450; --warn-bg: #3A2E10; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1513; --surface: #171F1C; --surface-2: #212B27; --ink: #E7EEEB; --muted: #9DACA5;
+  --line: #2C3833; --accent: #8EA3F6; --accent-ink: #0F1513; --sig: #F29659; --sig-bg: #3A2415;
+  --ns-bg: #212B27; --warn: #E6B450; --warn-bg: #3A2E10; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 15px/1.5 var(--font-body);
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.1; }
+h2 { font-size: 1.15rem; }
+h3 { font-size: 1rem; }
+.sub { color: var(--muted); margin: 8px 0 0; max-width: 64ch; }
+.tabs { display: flex; gap: 4px; margin-top: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 16px; font-weight: 500; color: var(--muted); white-space: nowrap; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); background: none; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 22px; align-items: start; }
+@media (min-width: 940px) { .layout { grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 28px; } }
+.panel, .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.panel { display: flex; flex-direction: column; gap: 16px; }
+.stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+input, textarea, select {
+  font: inherit; color: var(--ink); background: var(--bg);
+  border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; min-width: 0;
+}
+textarea { font-variant-numeric: tabular-nums; resize: vertical; line-height: 1.45; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 1px;
+}
+.grp { border: 1px solid var(--line); border-radius: 6px; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.grp-head { display: flex; align-items: center; gap: 8px; }
+.grp-head input { font-weight: 500; }
+.count { font-size: 0.75rem; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.count.bad { color: var(--warn); }
+button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 12px; }
+button:hover { background: var(--surface-2); }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.verdict { display: flex; flex-direction: column; gap: 10px; }
+.verdict-top { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; justify-content: space-between; }
+.verdict h2 { font-size: 1.3rem; line-height: 1.25; }
+.stat { color: var(--muted); font-variant-numeric: tabular-nums; margin: 0; }
+.prose p { margin: 0 0 8px; max-width: 74ch; }
+.prose p:last-child { margin-bottom: 0; }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.sig { background: var(--sig-bg); color: var(--sig); }
+.pill.ns { background: var(--ns-bg); color: var(--muted); }
+.pill.info { background: var(--surface-2); color: var(--ink); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; font-weight: 400; color: var(--ink); cursor: pointer; }
+.chk input { width: auto; margin-top: 3px; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; margin-top: 8px; }
+.scr { min-width: 0; }
+.scr h4 { margin: 0 0 4px; font: 600 0.95rem var(--font-head); }
+.lbl { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 4px; }
+.warnline { color: var(--warn); margin: 0 0 8px; max-width: 74ch; }
+.chart .ptout { fill: var(--sig); stroke: var(--surface); stroke-width: 1.2; }
+.chart .qqline { stroke: var(--muted); stroke-width: 1.5; }
+.tbl-wrap { overflow-x: auto; margin-top: 12px; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.used td { font-weight: 600; }
+.hyp { display: flex; flex-wrap: wrap; gap: 4px 28px; margin: 10px 0 0; font-size: 0.95rem; }
+.hyp span { white-space: nowrap; }
+.note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; max-width: 78ch; }
+.step { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.chart { width: 100%; margin-top: 8px; }
+.chart svg { display: block; max-width: 100%; }
+.chart text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); }
+.chart .strong { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.chart .acc { fill: var(--accent); font-weight: 600; font-size: 12px; }
+.chart .gridline { stroke: var(--line); stroke-width: 1; }
+.chart .axis { stroke: var(--muted); stroke-width: 1; }
+.chart .curve { fill: none; stroke: var(--ink); stroke-width: 2; }
+.chart .reg { fill: var(--muted); fill-opacity: 0.28; }
+.chart .parea { fill: var(--sig); fill-opacity: 0.6; }
+.chart .crit { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 4 3; }
+.chart .obs { stroke: var(--accent); stroke-width: 2.5; }
+.chart .ref { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 5 3; }
+.chart .pt { fill: var(--accent); fill-opacity: 0.6; stroke: var(--surface); stroke-width: 1; }
+.chart .mean { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.chart .gl { stroke: var(--line); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; border-radius: 2px; margin-right: 6px; vertical-align: -2px; }
+.empty { text-align: center; padding: 48px 20px; color: var(--muted); }
+.empty h2 { color: var(--ink); margin-bottom: 8px; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+body { margin: 0; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <h1>Test t de Student</h1>
+    <p class="sub">Compará una media con un valor de referencia o compará dos medias. El p-valor se muestra sobre la distribución t y se interpreta en lenguaje llano.</p>
+  </header>
+
+  <div class="tabs" role="tablist" aria-label="Tipo de test">
+    <button type="button" role="tab" id="tab-una-muestra" aria-controls="panel-una-muestra" aria-selected="true">Una muestra</button>
+    <button type="button" role="tab" id="tab-dos-muestras" aria-controls="panel-dos-muestras" aria-selected="false" tabindex="-1">Dos muestras</button>
+  </div>
+
+  <!-- ===== Una muestra ===== -->
+  <main class="layout" id="panel-una-muestra" role="tabpanel" aria-labelledby="tab-una-muestra">
+    <section class="panel" aria-labelledby="h-d1">
+      <h2 id="h-d1">Datos</h2>
+      <div class="field">
+        <label for="v1-name">Variable (opcional)</label>
+        <input id="v1-name" value="Peso del paquete de yerba (g)" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="v1-vals">Valores de la muestra</label>
+        <textarea id="v1-vals" rows="5" spellcheck="false"></textarea>
+        <span class="count" id="v1-count"></span>
+      </div>
+      <div class="field">
+        <label for="v1-mu">Valor de referencia (μ₀)</label>
+        <input id="v1-mu" value="500" inputmode="decimal" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="v1-alt">Hipótesis alternativa</label>
+        <select id="v1-alt">
+          <option value="two">La media es distinta de μ₀ (bilateral)</option>
+          <option value="greater">La media es mayor que μ₀</option>
+          <option value="less">La media es menor que μ₀</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="v1-alpha">Nivel de significación (α)</label>
+        <select id="v1-alpha"><option value="0.1">0,10</option><option value="0.05" selected>0,05</option><option value="0.01">0,01</option></select>
+      </div>
+      <label class="chk"><input type="checkbox" id="v1-excl" checked><span>Excluir los valores atípicos (Grubbs) antes de evaluar la normalidad y calcular el test t</span></label>
+      <div class="row"><button type="button" id="v1-sample">Cargar ejemplo</button><button type="button" id="v1-clear">Limpiar</button></div>
+      <p class="hint">Separá los valores con espacios, saltos de línea o punto y coma. El decimal puede ser coma o punto.</p>
+      <p class="hint">Antes del test se buscan valores atípicos (Grubbs), se excluyen si la casilla está marcada y luego se evalúa la normalidad (Shapiro-Wilk) con los datos que quedan. El mismo α se usa en todos los pasos.</p>
+    </section>
+    <section class="stack" id="out1" aria-live="polite"></section>
+  </main>
+
+  <!-- ===== Dos muestras ===== -->
+  <main class="layout" id="panel-dos-muestras" role="tabpanel" aria-labelledby="tab-dos-muestras" hidden>
+    <section class="panel" aria-labelledby="h-d2">
+      <h2 id="h-d2">Datos</h2>
+      <div class="grp">
+        <div class="grp-head"><input id="v2-n1" value="Método A" aria-label="Nombre del grupo 1" autocomplete="off"><span class="count" id="v2-c1"></span></div>
+        <textarea id="v2-x1" rows="3" spellcheck="false" aria-label="Valores del grupo 1"></textarea>
+      </div>
+      <div class="grp">
+        <div class="grp-head"><input id="v2-n2" value="Método B" aria-label="Nombre del grupo 2" autocomplete="off"><span class="count" id="v2-c2"></span></div>
+        <textarea id="v2-x2" rows="3" spellcheck="false" aria-label="Valores del grupo 2"></textarea>
+      </div>
+      <div class="field">
+        <label for="v2-alt">Hipótesis alternativa</label>
+        <select id="v2-alt">
+          <option value="two">Las medias son distintas (bilateral)</option>
+          <option value="greater">La media del grupo 1 es mayor</option>
+          <option value="less">La media del grupo 1 es menor</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="v2-alpha">Nivel de significación (α)</label>
+        <select id="v2-alpha"><option value="0.1">0,10</option><option value="0.05" selected>0,05</option><option value="0.01">0,01</option></select>
+      </div>
+      <label class="chk"><input type="checkbox" id="v2-excl" checked><span>Excluir los valores atípicos (Grubbs) antes de evaluar la normalidad y calcular el test t</span></label>
+      <div class="row"><button type="button" id="v2-sample">Cargar ejemplo</button><button type="button" id="v2-clear">Limpiar</button></div>
+      <p class="hint">Primero se buscan valores atípicos (Grubbs) en cada grupo, se excluyen si la casilla está marcada y luego se evalúa la normalidad (Shapiro-Wilk) con los datos que quedan. Después se prueba si las varianzas son homogéneas (Levene): si lo son, se usa t de Student con varianzas combinadas; si no, t de Welch. El mismo α se usa en todos los pasos.</p>
+    </section>
+    <section class="stack" id="out2" aria-live="polite"></section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* ---------- Funciones especiales ---------- */
+function lgamma(x) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+    -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, tmp = x + 5.5;
+  tmp -= (x + 0.5) * Math.log(tmp);
+  let ser = 1.000000000190015;
+  for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+  return -tmp + Math.log(2.5066282746310005 * ser / x);
+}
+
+function erfcPos(x) {
+  if (x === 0) return 1;
+  if (x < 2.5) {
+    let term = x, sum = x;
+    for (let n = 1; n < 200; n++) {
+      term *= 2 * x * x / (2 * n + 1);
+      sum += term;
+      if (term < 1e-17 * sum) break;
+    }
+    return 1 - 2 / Math.sqrt(Math.PI) * Math.exp(-x * x) * sum;
+  }
+  let t = x;
+  for (let n = 60; n >= 1; n--) t = x + (n / 2) / t;
+  return Math.exp(-x * x) / Math.sqrt(Math.PI) / t;
+}
+function erfc(x) { return x >= 0 ? erfcPos(x) : 2 - erfcPos(-x); }
+function normcdf(x) {
+  if (x > 8.5) return 1;
+  if (x < -38) return 0;
+  return 0.5 * erfc(-x / Math.SQRT2);
+}
+
+function betacf(a, b, x) {
+  const MAXIT = 400, EPS = 3e-15, FPMIN = 1e-300;
+  const qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= MAXIT; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+  return 1 - bt * betacf(b, a, 1 - x) / b;
+}
+/* p-valor (cola superior) de una F con d1 y d2 grados de libertad */
+function pfUpper(F, d1, d2) {
+  if (!(F > 0)) return 1;
+  return ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2);
+}
+
+/* ---------- Rango studentizado (Tukey) ---------- */
+const ZN = 120, ZLO = -8, ZHI = 8, ZH = (ZHI - ZLO) / ZN;
+const ZG = [], PG = [], FG = [];
+for (let i = 0; i <= ZN; i++) {
+  const z = ZLO + i * ZH;
+  ZG.push(z);
+  PG.push(normcdf(z));
+  FG.push(Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI));
+}
+/* P(rango de k normales estándar <= w) */
+function rangeCdf(w, k) {
+  if (w <= 0) return 0;
+  if (w >= 16) return 1;
+  let s = 0;
+  for (let i = 0; i <= ZN; i++) {
+    const d = PG[i] - normcdf(ZG[i] - w);
+    const v = FG[i] * Math.pow(d, k - 1);
+    s += ((i === 0 || i === ZN) ? 1 : (i % 2 ? 4 : 2)) * v;
+  }
+  return Math.min(1, k * s * ZH / 3);
+}
+/* P(Q <= q) para k grupos y df grados de libertad del error */
+function ptukey(q, k, df) {
+  if (!(q > 0)) return 0;
+  if (df > 5000) return rangeCdf(q, k);
+  const SN = 240;
+  const sd = 10 / Math.sqrt(2 * df);
+  const lo = Math.max(0, 1 - sd), hi = 1 + sd;
+  const h = (hi - lo) / SN;
+  const logc = Math.log(2) + (df / 2) * Math.log(df / 2) - lgamma(df / 2);
+  let num = 0, den = 0;
+  for (let i = 0; i <= SN; i++) {
+    const s = lo + i * h;
+    let f;
+    if (s <= 0) f = df === 1 ? Math.exp(logc) : 0;
+    else f = Math.exp(logc + (df - 1) * Math.log(s) - df * s * s / 2);
+    if (f === 0) continue;
+    const c = (i === 0 || i === SN) ? 1 : (i % 2 ? 4 : 2);
+    num += c * f * rangeCdf(q * s, k);
+    den += c * f;
+  }
+  return num / den;
+}
+/* valor crítico q tal que P(Q <= q) = p */
+function qtukey(p, k, df) {
+  let lo = 0, hi = 10;
+  while (ptukey(hi, k, df) < p && hi < 5000) { lo = hi; hi *= 2; }
+  for (let i = 0; i < 42; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptukey(mid, k, df) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/* ---------- ANOVA ---------- */
+function median(a) {
+  const s = a.slice().sort((x, y) => x - y), n = s.length;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+}
+function oneWay(groups) {
+  const k = groups.length;
+  const ns = groups.map(g => g.length);
+  const N = ns.reduce((a, b) => a + b, 0);
+  const means = groups.map(g => g.reduce((a, b) => a + b, 0) / g.length);
+  let grand = 0;
+  groups.forEach(g => g.forEach(v => { grand += v; }));
+  grand /= N;
+  let ssb = 0, ssw = 0;
+  groups.forEach((g, i) => {
+    ssb += ns[i] * (means[i] - grand) * (means[i] - grand);
+    g.forEach(v => { ssw += (v - means[i]) * (v - means[i]); });
+  });
+  const dfb = k - 1, dfw = N - k;
+  const msb = ssb / dfb, msw = ssw / dfw;
+  const F = msb / msw;
+  return { k, N, ns, means, grand, ssb, ssw, sst: ssb + ssw, dfb, dfw, dfT: N - 1, msb, msw, F, p: pfUpper(F, dfb, dfw) };
+}
+
+/* Letras de grupos homogéneos (insert-absorb) */
+function compactLetters(order, sigFn) {
+  let sets = [new Set(order)];
+  for (let x = 0; x < order.length; x++) {
+    for (let y = x + 1; y < order.length; y++) {
+      const a = order[x], b = order[y];
+      if (!sigFn(a, b)) continue;
+      const next = [];
+      sets.forEach(s => {
+        if (s.has(a) && s.has(b)) {
+          const s1 = new Set(s); s1.delete(a);
+          const s2 = new Set(s); s2.delete(b);
+          next.push(s1, s2);
+        } else next.push(s);
+      });
+      sets = next.filter(s => s.size > 0);
+      sets = sets.filter((s, i) => !sets.some((t, j) => j !== i && t.size >= s.size &&
+        [...s].every(v => t.has(v)) && (t.size > s.size || j < i)));
+    }
+  }
+  const rank = new Map(order.map((g, i) => [g, i]));
+  sets.sort((s, t) => Math.min(...[...s].map(v => rank.get(v))) - Math.min(...[...t].map(v => rank.get(v))));
+  const letters = {};
+  order.forEach(g => { letters[g] = ''; });
+  sets.forEach((s, i) => {
+    const ch = String.fromCharCode(97 + i);
+    s.forEach(g => { letters[g] += ch; });
+  });
+  return letters;
+}
+
+/* data: [{name, x:[...]}] */
+function analyze(data, alpha) {
+  const g = data.filter(d => d.x.length > 0);
+  const k = g.length;
+  if (k < 2) return { error: 'groups' };
+  const N = g.reduce((s, d) => s + d.x.length, 0);
+  if (N - k < 1) return { error: 'df' };
+  const an = oneWay(g.map(d => d.x));
+  if (!(an.ssw > 0)) return { error: 'variance' };
+
+  const groups = g.map((d, i) => {
+    const n = d.x.length;
+    let mn = Infinity, mx = -Infinity;
+    d.x.forEach(v => { if (v < mn) mn = v; if (v > mx) mx = v; });
+    const ss = d.x.reduce((s, v) => s + (v - an.means[i]) * (v - an.means[i]), 0);
+    return { name: d.name, x: d.x, n, mean: an.means[i], sd: n > 1 ? Math.sqrt(ss / (n - 1)) : null, min: mn, max: mx };
+  });
+
+  const eta2 = an.ssb / an.sst;
+  const omega2 = Math.max(0, (an.ssb - an.dfb * an.msw) / (an.sst + an.msw));
+
+  /* Levene (Brown-Forsythe) */
+  let levene = null;
+  const zs = g.map(d => { const m = median(d.x); return d.x.map(v => Math.abs(v - m)); });
+  const lv = oneWay(zs);
+  if (lv.ssw > 0) levene = { F: lv.F, dfb: lv.dfb, dfw: lv.dfw, p: lv.p };
+
+  /* Tukey HSD (Tukey-Kramer si hay tamaños distintos) */
+  const qcrit = qtukey(1 - alpha, k, an.dfw);
+  const pairs = [];
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      const diff = groups[i].mean - groups[j].mean;
+      const se = Math.sqrt(an.msw / 2 * (1 / groups[i].n + 1 / groups[j].n));
+      const q = Math.abs(diff) / se;
+      const p = Math.max(0, 1 - ptukey(q, k, an.dfw));
+      pairs.push({ i, j, a: groups[i].name, b: groups[j].name, diff, se, q, p,
+        lo: diff - qcrit * se, hi: diff + qcrit * se, sig: p < alpha });
+    }
+  }
+  const order = groups.map((_, i) => i).sort((a, b) => groups[b].mean - groups[a].mean);
+  const sigSet = new Set(pairs.filter(p => p.sig).map(p => p.i + '-' + p.j));
+  const letters = compactLetters(order, (a, b) => sigSet.has(Math.min(a, b) + '-' + Math.max(a, b)));
+  groups.forEach((gr, i) => { gr.letters = letters[i]; });
+
+  return {
+    alpha, k, N, anova: an, groups, eta2, omega2, levene, qcrit, pairs,
+    balanced: groups.every(x => x.n === groups[0].n)
+  };
+}
+
+
+/* ---------- Test t ---------- */
+function meanOf(a) { let s = 0; for (const v of a) s += v; return s / a.length; }
+function sdOf(a, m) {
+  if (a.length < 2) return NaN;
+  let s = 0;
+  for (const v of a) s += (v - m) * (v - m);
+  return Math.sqrt(s / (a.length - 1));
+}
+/* P(T > t) para una t de Student con df grados de libertad */
+function ptUpper(t, df) {
+  const half = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5);
+  return t >= 0 ? half : 1 - half;
+}
+function tpdf(t, df) {
+  return Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * Math.PI) - (df + 1) / 2 * Math.log1p(t * t / df));
+}
+/* alt: 'two' | 'greater' | 'less' */
+function pValueT(t, df, alt) {
+  if (alt === 'two') return Math.min(1, 2 * ptUpper(Math.abs(t), df));
+  if (alt === 'greater') return ptUpper(t, df);
+  return ptUpper(-t, df);
+}
+/* t > 0 tal que P(T > t) = u */
+function qtUpper(u, df) {
+  let lo = 0, hi = 1;
+  while (ptUpper(hi, df) > u && hi < 1e9) hi *= 2;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptUpper(mid, df) > u) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function tCritical(alt, alpha, df) {
+  if (alt === 'two') return qtUpper(alpha / 2, df);
+  return (alt === 'greater' ? 1 : -1) * qtUpper(alpha, df);
+}
+
+function oneSampleT(x, mu0, alt, alpha) {
+  const n = x.length;
+  if (n < 2) return { error: 'n' };
+  const m = meanOf(x), s = sdOf(x, m);
+  if (!(s > 0)) return { error: 'variance' };
+  const se = s / Math.sqrt(n), t = (m - mu0) / se, df = n - 1;
+  const tq = qtUpper(alpha / 2, df);
+  return {
+    n, mean: m, sd: s, se, t, df, mu0, alt, alpha,
+    p: pValueT(t, df, alt), tcrit: tCritical(alt, alpha, df),
+    ci: [m - tq * se, m + tq * se], d: (m - mu0) / s
+  };
+}
+
+function twoSampleT(x1, x2, alt, alpha) {
+  const n1 = x1.length, n2 = x2.length;
+  if (n1 < 2 || n2 < 2) return { error: 'n' };
+  const m1 = meanOf(x1), m2 = meanOf(x2), s1 = sdOf(x1, m1), s2 = sdOf(x2, m2);
+  if (!(s1 > 0) && !(s2 > 0)) return { error: 'variance' };
+  const diff = m1 - m2;
+  const sp2 = ((n1 - 1) * s1 * s1 + (n2 - 1) * s2 * s2) / (n1 + n2 - 2);
+  const v1 = s1 * s1 / n1, v2 = s2 * s2 / n2;
+  const build = (se, df) => {
+    const t = diff / se, tq = qtUpper(alpha / 2, df);
+    return { t, df, se, diff, p: pValueT(t, df, alt), tcrit: tCritical(alt, alpha, df), ci: [diff - tq * se, diff + tq * se] };
+  };
+  const student = build(Math.sqrt(sp2 * (1 / n1 + 1 / n2)), n1 + n2 - 2);
+  const welch = build(Math.sqrt(v1 + v2), (v1 + v2) * (v1 + v2) / (v1 * v1 / (n1 - 1) + v2 * v2 / (n2 - 1)));
+
+  /* Levene (Brown-Forsythe) */
+  const z1 = x1.map(v => Math.abs(v - median(x1))), z2 = x2.map(v => Math.abs(v - median(x2)));
+  const lv = oneWay([z1, z2]);
+  const lev = lv.ssw > 0 ? { F: lv.F, dfb: lv.dfb, dfw: lv.dfw, p: lv.p } : null;
+  /* Prueba F de razón de varianzas (bilateral) */
+  let ftest = null;
+  if (s1 > 0 && s2 > 0) {
+    const f = s1 * s1 / (s2 * s2);
+    const pu = pfUpper(f, n1 - 1, n2 - 1), pl = pfUpper(1 / f, n2 - 1, n1 - 1);
+    ftest = { f, df1: n1 - 1, df2: n2 - 1, p: Math.min(1, 2 * Math.min(pu, pl)) };
+  }
+  const homogeneous = !!(lev && lev.p >= alpha);
+  return {
+    n1, n2, m1, m2, s1, s2, se1: s1 / Math.sqrt(n1), se2: s2 / Math.sqrt(n2),
+    sp: Math.sqrt(sp2), d: diff / Math.sqrt(sp2), alt, alpha,
+    lev, ftest, homogeneous, chosen: homogeneous ? 'student' : 'welch', student, welch
+  };
+}
+
+
+/* ---------- Normalidad (Shapiro-Wilk) y valores atípicos (Grubbs) ---------- */
+/* Cuantil de la normal estándar por bisección sobre la CDF */
+function qnorm(p) {
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  let lo = -40, hi = 40;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (normcdf(mid) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function polyEval(cc, x) {
+  const nord = cc.length;
+  let ret = cc[0];
+  if (nord > 1) {
+    let p = x * cc[nord - 1];
+    for (let j = nord - 2; j > 0; j--) p = (p + cc[j]) * x;
+    ret += p;
+  }
+  return ret;
+}
+/* Shapiro-Wilk con la aproximación de Royston (1995), válido para 3 <= n <= 5000 */
+function shapiroWilk(xs) {
+  const x = xs.slice().sort((a, b) => a - b), n = x.length;
+  if (n < 3 || n > 5000) return null;
+  const range = x[n - 1] - x[0];
+  if (!(range > 1e-19)) return null;
+  const nn2 = Math.floor(n / 2), a = new Array(nn2 + 1).fill(0);
+  const g = [-2.273, 0.459];
+  const c1 = [0, 0.221157, -0.147981, -2.07119, 4.434685, -2.706056];
+  const c2 = [0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633];
+  const c3 = [0.544, -0.39978, 0.025054, -6.714e-4];
+  const c4 = [1.3822, -0.77857, 0.062767, -0.0020322];
+  const c5 = [-1.5861, -0.31082, -0.083751, 0.0038915];
+  const c6 = [-0.4803, -0.082676, 0.0030302];
+  if (n === 3) {
+    a[1] = Math.SQRT1_2;
+  } else {
+    const an25 = n + 0.25;
+    let summ2 = 0;
+    for (let i = 1; i <= nn2; i++) { a[i] = qnorm((i - 0.375) / an25); summ2 += a[i] * a[i]; }
+    summ2 *= 2;
+    const ssumm2 = Math.sqrt(summ2), rsn = 1 / Math.sqrt(n);
+    const a1 = polyEval(c1, rsn) - a[1] / ssumm2;
+    let i1, fac;
+    if (n > 5) {
+      i1 = 3;
+      const a2 = -a[2] / ssumm2 + polyEval(c2, rsn);
+      fac = Math.sqrt((summ2 - 2 * a[1] * a[1] - 2 * a[2] * a[2]) / (1 - 2 * a1 * a1 - 2 * a2 * a2));
+      a[2] = a2;
+    } else {
+      i1 = 2;
+      fac = Math.sqrt((summ2 - 2 * a[1] * a[1]) / (1 - 2 * a1 * a1));
+    }
+    a[1] = a1;
+    for (let i = i1; i <= nn2; i++) a[i] /= -fac;
+  }
+  const c = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const j = n - 1 - i;
+    c[i] = i < j ? -a[1 + i] : i > j ? a[1 + j] : 0;
+  }
+  let sa = 0, sx = 0;
+  for (let i = 0; i < n; i++) { sa += c[i]; sx += x[i] / range; }
+  sa /= n; sx /= n;
+  let ssa = 0, ssx = 0, sax = 0;
+  for (let i = 0; i < n; i++) {
+    const asa = c[i] - sa, xsx = x[i] / range - sx;
+    ssa += asa * asa; ssx += xsx * xsx; sax += asa * xsx;
+  }
+  const ssassx = Math.sqrt(ssa * ssx);
+  const w1 = (ssassx - sax) * (ssassx + sax) / (ssa * ssx);
+  const W = Math.min(1, 1 - w1);
+  if (n === 3) {
+    const pw = 1.90985931710274 * (Math.asin(Math.sqrt(W)) - 1.04719755119660);
+    return { W, p: Math.max(0, pw), n };
+  }
+  let y = Math.log(w1), m, s;
+  const xx = Math.log(n);
+  if (n <= 11) {
+    const gamma = polyEval(g, n);
+    if (y >= gamma) return { W, p: 1e-99, n };
+    y = -Math.log(gamma - y);
+    m = polyEval(c3, n);
+    s = Math.exp(polyEval(c4, n));
+  } else {
+    m = polyEval(c5, xx);
+    s = Math.exp(polyEval(c6, xx));
+  }
+  return { W, p: 0.5 * erfc((y - m) / s / Math.SQRT2), n };
+}
+
+/* Prueba de Grubbs (bilateral) para el valor más extremo */
+function grubbsTest(x, alpha) {
+  const n = x.length;
+  if (n < 3) return null;
+  const m = meanOf(x), s = sdOf(x, m);
+  if (!(s > 0)) return { n, constant: true };
+  let idx = 0, best = -1;
+  for (let i = 0; i < n; i++) {
+    const dev = Math.abs(x[i] - m);
+    if (dev > best) { best = dev; idx = i; }
+  }
+  const G = best / s;
+  const denom = (n - 1) * (n - 1) - n * G * G;
+  const t2 = denom > 1e-12 ? n * (n - 2) * G * G / denom : Infinity;
+  const p = t2 === Infinity ? 0 : Math.min(1, 2 * n * ptUpper(Math.sqrt(t2), n - 2));
+  const tc = qtUpper(alpha / (2 * n), n - 2);
+  const Gcrit = (n - 1) / Math.sqrt(n) * Math.sqrt(tc * tc / (n - 2 + tc * tc));
+  return { n, mean: m, sd: s, idx, value: x[idx], G, Gcrit, p, outlier: G > Gcrit };
+}
+/* Grubbs repetido: quita el atípico detectado y vuelve a probar */
+function grubbsIter(x, alpha) {
+  let cur = x.map((v, i) => ({ v, i }));
+  const steps = [], outliers = [];
+  while (cur.length >= 3 && outliers.length < 5) {
+    const g = grubbsTest(cur.map(o => o.v), alpha);
+    if (!g || g.constant) { if (!steps.length) steps.push(g); break; }
+    g.index = cur[g.idx].i;
+    steps.push(g);
+    if (!g.outlier) break;
+    outliers.push({ value: g.value, index: g.index });
+    cur.splice(g.idx, 1);
+  }
+  return { steps, first: steps[0] || null, outliers };
+}
+/* Orden del paso previo: 1) Grubbs sobre todos los datos, 2) se quitan los atípicos si excl, 3) Shapiro-Wilk sobre lo que queda */
+function screenData(x, alpha, excl) {
+  const gi = grubbsIter(x, alpha);
+  const set = new Set(gi.outliers.map(o => o.index));
+  const cut = !!excl && set.size > 0;
+  const used = cut ? x.filter((_, i) => !set.has(i)) : x;
+  return { n: x.length, gi, set, cut, used, ex: cut ? gi.outliers.map(o => o.value) : [], sw: shapiroWilk(used) };
+}
+
+
+
+/* ================= Utilidades ================= */
+const $ = s => document.querySelector(s);
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmt(x, d) { return Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—'; }
+function fmtP(p) { return p < 0.0001 ? '< 0,0001' : fmt(p, 4); }
+function pEq(p) { return p < 0.0001 ? 'p < 0,0001' : 'p = ' + fmt(p, 4); }
+function pWords(p) { return p < 0.0001 ? 'menos de 0,0001' : fmt(p, 4); }
+function decimalsFor(sd) { return sd >= 10 ? 1 : sd >= 1 ? 2 : sd >= 0.1 ? 3 : sd >= 0.01 ? 4 : 5; }
+function parseValues(text) {
+  const vals = []; let bad = 0;
+  text.split(/[\s;]+/).filter(Boolean).forEach(t => {
+    if (/^[-+]?\d+(,\d+){2,}$/.test(t)) { t.split(',').forEach(u => vals.push(Number(u))); return; }
+    const n = Number(t.replace(',', '.'));
+    if (Number.isFinite(n)) vals.push(n); else bad++;
+  });
+  return { vals, bad };
+}
+function setCount(el, p) {
+  el.textContent = p.vals.length + (p.vals.length === 1 ? ' dato' : ' datos') + (p.bad ? ' · ' + p.bad + ' no numérico' + (p.bad > 1 ? 's' : '') : '');
+  el.classList.toggle('bad', p.bad > 0);
+}
+function effectWord(d) {
+  const a = Math.abs(d);
+  return a < 0.2 ? 'muy pequeño' : a < 0.5 ? 'pequeño' : a < 0.8 ? 'mediano' : 'grande';
+}
+function niceTicks(min, max, n) {
+  const span = (max - min) || 1, step0 = span / n;
+  const mag = Math.pow(10, Math.floor(Math.log10(step0))), norm = step0 / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+  const t0 = Math.floor(min / step + 1e-9) * step, t1 = Math.ceil(max / step - 1e-9) * step;
+  const ticks = [];
+  for (let v = t0; v <= t1 + step / 2; v += step) ticks.push(Math.round(v / step) * step);
+  return { ticks, min: t0, max: t1, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) };
+}
+function trunc(s, n) { return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s; }
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1800);
+}
+function copyText(text, anchor) {
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.readOnly = true; ta.rows = 8; ta.setAttribute('aria-label', 'Resultados para copiar');
+    anchor.closest('.card').appendChild(ta); ta.select();
+    toast('Seleccioná y copiá el texto');
+  };
+  try { navigator.clipboard.writeText(text).then(() => toast('Resultados copiados'), fallback); } catch (e) { fallback(); }
+}
+
+/* ================= Gráficos ================= */
+/* Distribución t con el área del p-valor y la región de rechazo */
+function drawTDist(el, o) {
+  const W = Math.max(280, el.clientWidth), H = 280, m = { l: 14, r: 14, t: 38, b: 42 };
+  const XM = Math.min(12, Math.max(4, Math.ceil(Math.abs(o.t) + 0.8)));
+  const ymax = tpdf(0, o.df) * 1.06, y0 = H - m.b;
+  const x = v => m.l + (W - m.l - m.r) * (Math.max(-XM, Math.min(XM, v)) + XM) / (2 * XM);
+  const y = d => y0 - (y0 - m.t) * d / ymax;
+  const curvePts = (a, b, n) => {
+    const pts = [];
+    for (let i = 0; i <= n; i++) { const v = a + (b - a) * i / n; pts.push([x(v), y(tpdf(v, o.df))]); }
+    return pts;
+  };
+  const area = (a, b) => {
+    if (b - a < 1e-9) return '';
+    const pts = curvePts(a, b, 90);
+    return 'M' + x(a).toFixed(1) + ',' + y0 + ' L' + pts.map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' L') + ' L' + x(b).toFixed(1) + ',' + y0 + 'Z';
+  };
+  const tc = o.tcrit, t = o.t;
+  let reject = [], parea = [];
+  if (o.alt === 'two') {
+    reject = [[-XM, -tc], [tc, XM]];
+    parea = [[-XM, -Math.abs(t)], [Math.abs(t), XM]];
+  } else if (o.alt === 'greater') { reject = [[tc, XM]]; parea = [[t, XM]]; }
+  else { reject = [[-XM, tc]]; parea = [[-XM, t]]; }
+  const step = XM > 6 ? 2 : 1;
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+  for (let v = -XM; v <= XM; v += step) {
+    s += '<line class="gridline" x1="' + x(v) + '" x2="' + x(v) + '" y1="' + m.t + '" y2="' + y0 + '"/>' +
+      '<text x="' + x(v) + '" y="' + (y0 + 16) + '" text-anchor="middle">' + v + '</text>';
+  }
+  reject.forEach(r => { s += '<path class="reg" d="' + area(r[0], r[1]) + '"><title>Región de rechazo (α = ' + fmt(o.alpha, 2) + ')</title></path>'; });
+  parea.forEach(r => { s += '<path class="parea" d="' + area(r[0], r[1]) + '"><title>p-valor' + (o.alt === 'two' ? ' (suma de las dos colas)' : '') + ' = ' + fmtP(o.p) + '</title></path>'; });
+  s += '<polyline class="curve" points="' + curvePts(-XM, XM, 300).map(q => q[0].toFixed(1) + ',' + q[1].toFixed(1)).join(' ') + '"/>' +
+    '<line class="axis" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y0 + '" y2="' + y0 + '"/>';
+  const critVals = o.alt === 'two' ? [-tc, tc] : [tc];
+  critVals.forEach(c => {
+    s += '<line class="crit" x1="' + x(c) + '" x2="' + x(c) + '" y1="' + (m.t - 6) + '" y2="' + y0 + '"/>' +
+      '<text x="' + x(c) + '" y="12" text-anchor="middle">' + (o.alt === 'two' && c < 0 ? '−' : '') + 't crít. ' + (o.alt === 'two' ? '±' : '') + fmt(Math.abs(c), 2) + '</text>';
+  });
+  const tx = x(t), anchor = tx < m.l + 40 ? 'start' : tx > W - m.r - 40 ? 'end' : 'middle';
+  s += '<line class="obs" x1="' + tx + '" x2="' + tx + '" y1="' + (m.t - 6) + '" y2="' + y0 + '"/>' +
+    '<text class="acc" x="' + tx + '" y="28" text-anchor="' + anchor + '">t = ' + fmt(t, 3) + '</text>' +
+    '<text x="' + (W / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Estadístico t (' + fmt(o.df, Number.isInteger(o.df) ? 0 : 1) + ' gl)</text>';
+  el.innerHTML = s + '</svg>';
+}
+function tdistBlock(id) {
+  return '<div class="chart" id="' + id + '" role="img" aria-label="Distribución t con el p-valor sombreado"></div>' +
+    '<div class="legend"><span><i style="background:var(--sig);opacity:.6"></i>p-valor: probabilidad de un t tan extremo o más, si H₀ fuera cierta</span>' +
+    '<span><i style="background:var(--muted);opacity:.3"></i>Región de rechazo (área α)</span>' +
+    '<span><i style="background:var(--accent);height:3px;vertical-align:3px"></i>t observado</span></div>';
+}
+
+/* Datos individuales y media por grupo, con línea de referencia opcional */
+function drawPoints(el, groups, ref) {
+  const W = Math.max(280, el.clientWidth), H = 280, m = { l: 48, r: 14, t: 18, b: 40 };
+  let mn = Infinity, mx = -Infinity;
+  groups.forEach(g => g.x.forEach(v => { if (v < mn) mn = v; if (v > mx) mx = v; }));
+  if (ref) { mn = Math.min(mn, ref.value); mx = Math.max(mx, ref.value); }
+  if (mn === mx) { mn -= 1; mx += 1; }
+  const pad = (mx - mn) * 0.1;
+  const nt = niceTicks(mn - pad, mx + pad, 5);
+  const y = v => m.t + (H - m.t - m.b) * (1 - (v - nt.min) / (nt.max - nt.min));
+  const band = (W - m.l - m.r) / groups.length;
+  const maxChars = Math.max(6, Math.floor(band / 6.5));
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+  nt.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(t) + '" y2="' + y(t) + '"/>' +
+      '<text x="' + (m.l - 8) + '" y="' + (y(t) + 4) + '" text-anchor="end">' + fmt(t, nt.dec) + '</text>';
+  });
+  groups.forEach((g, gi) => {
+    const cx = m.l + band * (gi + 0.5), spread = Math.min(band * 0.5, 80);
+    g.x.forEach((v, i) => {
+      const jx = (((i * 0.618034 + gi * 0.37) % 1) - 0.5) * spread;
+      const isOut = g.out && g.out.has(i);
+      s += '<circle class="' + (isOut ? 'ptout' : 'pt') + '" cx="' + (cx + jx).toFixed(1) + '" cy="' + y(v).toFixed(1) + '" r="' + (isOut ? 5 : 4) + '"><title>' + esc(g.name) + ': ' + fmt(v, 3) + (isOut ? ' (atípico según Grubbs)' : '') + '</title></circle>';
+    });
+    const hw = Math.min(band * 0.32, 44);
+    s += '<line class="mean" x1="' + (cx - hw) + '" x2="' + (cx + hw) + '" y1="' + y(g.mean) + '" y2="' + y(g.mean) + '"><title>Media de ' + esc(g.name) + ': ' + fmt(g.mean, 3) + '</title></line>' +
+      '<text x="' + cx + '" y="' + (H - 16) + '" text-anchor="middle"><title>' + esc(g.name) + '</title>' + esc(trunc(g.name, maxChars)) + '</text>';
+  });
+  if (ref) {
+    s += '<line class="ref" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + y(ref.value) + '" y2="' + y(ref.value) + '"/>' +
+      '<text class="acc" x="' + (W - m.r) + '" y="' + (y(ref.value) - 6) + '" text-anchor="end">' + esc(ref.label) + '</text>';
+  }
+  el.innerHTML = s + '</svg>';
+}
+function pointsLegend(hasRef, hasOut) {
+  return '<div class="legend"><span><i style="background:var(--accent);opacity:.6;border-radius:50%"></i>Dato individual</span>' +
+    (hasOut ? '<span><i style="background:var(--sig);border-radius:50%"></i>Atípico (Grubbs)</span>' : '') +
+    '<span><i style="background:var(--ink);height:3px;width:16px;vertical-align:3px"></i>Media</span>' +
+    (hasRef ? '<span><i style="background:var(--accent);height:3px;width:16px;vertical-align:3px"></i>Valor de referencia μ₀</span>' : '') + '</div>';
+}
+
+/* ================= Textos ================= */
+const ALT_SYM = { two: '≠', greater: '>', less: '<' };
+function confPct(alpha) { return Math.round((1 - alpha) * 100); }
+function decisionLine(p, alpha) {
+  return p < alpha
+    ? 'Como p (' + pWords(p) + ') es menor que α (' + fmt(alpha, 2) + '), se rechaza H₀.'
+    : 'Como p (' + pWords(p) + ') no es menor que α (' + fmt(alpha, 2) + '), no se rechaza H₀.';
+}
+const NO_PROOF = 'No rechazar H₀ no demuestra que sea cierta: la muestra puede ser demasiado chica o variable para detectar una diferencia.';
+
+/* ================= Revisión previa: normalidad y valores atípicos ================= */
+function pill(cls, txt) { return '<span class="pill ' + cls + '">' + txt + '</span>'; }
+function nVal(n) { return n + ' valor' + (n > 1 ? 'es' : '') + ' atípico' + (n > 1 ? 's' : ''); }
+
+function pillsFor(items, A) {
+  const rejected = items.filter(it => it.scr.sw && it.scr.sw.p < A);
+  const notEval = items.filter(it => !it.scr.sw);
+  const nOut = items.reduce((s, it) => s + it.scr.gi.outliers.length, 0);
+  let nm;
+  if (rejected.length) nm = pill('warn', 'Normalidad rechazada' + (items.length > 1 ? ' en ' + rejected.map(it => esc(it.name)).join(' y ') : ''));
+  else if (notEval.length === items.length) nm = pill('info', 'Normalidad no evaluable');
+  else nm = pill('ns', 'Normalidad no rechazada');
+  const ot = nOut ? pill('warn', 'Atípicos: ' + nOut + ' detectado' + (nOut > 1 ? 's' : '')) : pill('ns', 'Atípicos: ninguno');
+  return '<span class="pills">' + ot + nm + '</span>';
+}
+
+/* Gráfico cuantil-cuantil normal; los atípicos se marcan en naranja */
+function drawQQ(el, x, flag) {
+  const n = x.length;
+  const mean = meanOf(x), sd = sdOf(x, mean);
+  if (n < 3 || !(sd > 0)) { el.innerHTML = ''; return; }
+  const W = Math.max(240, el.clientWidth), H = 250, m = { l: 48, r: 14, t: 12, b: 42 };
+  const idx = x.map((_, i) => i).sort((a, b) => x[a] - x[b]);
+  const zs = idx.map((_, k) => qnorm((k + 1 - 0.375) / (n + 0.25)));
+  const zmin = zs[0], zmax = zs[n - 1];
+  const ymin = Math.min(x[idx[0]], mean + sd * zmin), ymax = Math.max(x[idx[n - 1]], mean + sd * zmax);
+  const py = (ymax - ymin) * 0.06;
+  const nx = niceTicks(zmin - 0.2, zmax + 0.2, 4), ny = niceTicks(ymin - py, ymax + py, 4);
+  const X = v => m.l + (W - m.l - m.r) * (v - nx.min) / (nx.max - nx.min);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - (v - ny.min) / (ny.max - ny.min));
+  let s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">';
+  ny.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>' +
+      '<text x="' + (m.l - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + fmt(t, ny.dec) + '</text>';
+  });
+  nx.ticks.forEach(t => {
+    s += '<text x="' + X(t) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + fmt(t, nx.dec) + '</text>';
+  });
+  s += '<line class="qqline" x1="' + X(zmin) + '" x2="' + X(zmax) + '" y1="' + Y(mean + sd * zmin) + '" y2="' + Y(mean + sd * zmax) + '"/>';
+  idx.forEach((i, k) => {
+    const out = flag && flag.has(i);
+    s += '<circle class="' + (out ? 'ptout' : 'pt') + '" cx="' + X(zs[k]).toFixed(1) + '" cy="' + Y(x[i]).toFixed(1) + '" r="' + (out ? 5 : 4) + '"><title>' + fmt(x[i], 3) + (out ? ' (atípico según Grubbs)' : '') + '</title></circle>';
+  });
+  s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Cuantiles teóricos de la normal</text></svg>';
+  el.innerHTML = s;
+}
+
+function screenBlock(title, qqId, scr, A, d) {
+  const sw = scr.sw, f = scr.gi.first, o = scr.gi.outliers, nUsed = scr.used.length;
+  let h = '<div class="scr">' + (title ? '<h4>' + esc(title) + '</h4>' : '');
+  h += '<p class="lbl" style="margin-top:6px">Primero: valores atípicos (Grubbs)</p>';
+  if (!f) {
+    h += '<p class="note" style="margin-top:0">Se necesitan al menos 3 datos para aplicar la prueba de Grubbs.</p>';
+  } else if (f.constant) {
+    h += '<p class="note" style="margin-top:0">Todos los datos son iguales: no hay valores atípicos.</p>';
+  } else {
+    h += '<div class="tbl-wrap" style="margin-top:4px"><table><thead><tr><th>Valor más extremo</th><th>Posición</th><th>G</th><th>G crítico</th><th>p</th><th>Resultado</th></tr></thead><tbody><tr>' +
+      '<td>' + fmt(f.value, d) + '</td><td>' + (f.index + 1) + '</td><td>' + fmt(f.G, 3) + '</td><td>' + fmt(f.Gcrit, 3) + '</td><td>' + fmtP(f.p) + '</td>' +
+      '<td>' + pill(f.outlier ? 'warn' : 'ns', f.outlier ? 'Atípico' : 'No atípico') + '</td></tr></tbody></table></div>' +
+      '<p class="note">' + (f.outlier
+        ? 'Grubbs detecta un valor atípico: ' + fmt(f.value, d) + ' (posición ' + (f.index + 1) + ').' + (o.length > 1 ? ' Al repetir la prueba sin él también se detectan: ' + o.slice(1).map(v => fmt(v.value, d)).join(', ') + '.' : '') +
+          (scr.cut ? ' ' + (o.length > 1 ? 'Se excluyen todos' : 'Se excluye') + ' antes de evaluar la normalidad y de calcular el test.' : ' Se mantienen en el cálculo porque la exclusión está desactivada.')
+        : 'Grubbs no detecta valores atípicos: el valor más extremo (' + fmt(f.value, d) + ') no supera el G crítico.') + '</p>';
+  }
+  h += '<p class="lbl">Después: normalidad (Shapiro-Wilk)' + (scr.cut ? ', sin los atípicos' : '') + '</p>';
+  if (!sw) {
+    h += '<p class="note" style="margin-top:0">' + (nUsed < 3 ? 'Se necesitan al menos 3 datos para evaluar la normalidad.' : 'Todos los datos son iguales, así que la normalidad no se puede evaluar.') + '</p>';
+  } else {
+    h += '<p class="stat">W = ' + fmt(sw.W, 4) + ' · ' + pEq(sw.p) + ' · n = ' + nUsed + '</p>' +
+      '<p class="note" style="margin-top:4px">' + (sw.p >= A
+        ? 'No hay evidencia contra la normalidad (p ≥ α = ' + fmt(A, 2) + '): es razonable suponer que los datos provienen de una distribución normal.'
+        : 'Se rechaza la normalidad (p < α = ' + fmt(A, 2) + '): los datos se apartan de una distribución normal.') +
+      (nUsed < 8 ? ' Con menos de 8 datos la prueba tiene poco poder para detectar desvíos.' : '') + '</p>';
+  }
+  h += '<div class="chart" id="' + qqId + '" style="max-width:560px" role="img" aria-label="Gráfico cuantil-cuantil normal"></div>';
+  return h + '</div>';
+}
+
+function screenCard(items, A, d, blocks, note) {
+  return '<div class="card"><div class="step"><h3>Paso 1: valores atípicos y normalidad</h3>' + pillsFor(items, A) + '</div>' +
+    '<p class="note" style="margin-top:6px">Primero se buscan valores atípicos con Grubbs (H₀: no hay atípicos). Si la exclusión está activada, se quitan, y recién después se evalúa la normalidad (H₀: los datos provienen de una distribución normal) con los datos que quedan. Ambas pruebas usan α = ' + fmt(A, 2) + '.</p>' +
+    '<div class="cols">' + blocks + '</div>' + (note || '') + '</div>';
+}
+
+function screenWarnings(items, A, d) {
+  const out = [];
+  const bad = items.filter(it => it.scr.sw && it.scr.sw.p < A);
+  if (bad.length) out.push('Se rechaza la normalidad en ' + bad.map(it => it.name).join(' y ') + '. El test t es bastante robusto con muestras grandes (n ≳ 30); con muestras chicas conviene considerar un test no paramétrico (Wilcoxon o Mann-Whitney).');
+  items.forEach(it => {
+    const o = it.scr.gi.outliers;
+    if (!o.length) return;
+    const list = o.map(v => fmt(v.value, d)).join(', ');
+    out.push(it.ex.length
+      ? (o.length > 1 ? 'Se excluyeron ' : 'Se excluyó ') + nVal(o.length) + ' de ' + it.name + ' (' + list + ') antes de evaluar la normalidad y calcular el test.'
+      : 'Se detectaron ' + nVal(o.length) + ' en ' + it.name + ' (' + list + ') y se mantuvieron en el cálculo. Probá la opción de excluirlos para ver si cambia la conclusión.');
+  });
+  return out.map(t => '<p class="warnline">' + t + '</p>').join('');
+}
+
+function screenText(name, scr, A, d) {
+  const sw = scr.sw, f = scr.gi.first;
+  return [
+    'Atipicos (Grubbs) ' + name + '\t' + (f && !f.constant ? 'G = ' + fmt(f.G, 3) + ', G critico = ' + fmt(f.Gcrit, 3) + ', p = ' + fmtP(f.p) + ' -> ' + (scr.gi.outliers.length ? 'atipicos: ' + scr.gi.outliers.map(o => fmt(o.value, d)).join(', ') + (scr.cut ? ' (excluidos)' : ' (mantenidos)') : 'ninguno') : 'no evaluable'),
+    'Normalidad (Shapiro-Wilk) ' + name + (scr.cut ? ' sin atipicos' : '') + '\t' + (sw ? 'W = ' + fmt(sw.W, 4) + ', p = ' + fmtP(sw.p) + ' -> ' + (sw.p < A ? 'se rechaza normalidad' : 'no se rechaza normalidad') : 'no evaluable')
+  ];
+}
+
+/* ================= Pestaña 1: una muestra ================= */
+const SAMPLE1 = '498,2 501,5 497,8 499,1 496,9 500,3 498,7 497,2 499,8 498,1 507,4';
+const err1 = {
+  n: ['Faltan datos', 'Ingresá al menos dos valores para estimar la variabilidad de la muestra.'],
+  variance: ['Todos los valores son iguales', 'Sin variación en la muestra no se puede calcular el estadístico t. Revisá los datos.'],
+  mu: ['Falta el valor de referencia', 'Escribí un número en μ₀, por ejemplo 500.']
+};
+let last1 = null, last2 = null;
+
+function emptyCard(pair) { return '<div class="card empty"><h2>' + pair[0] + '</h2><p>' + pair[1] + '</p></div>'; }
+
+function run1() {
+  const p = parseValues($('#v1-vals').value);
+  setCount($('#v1-count'), p);
+  const muP = parseValues($('#v1-mu').value);
+  const out = $('#out1');
+  if (muP.vals.length !== 1 || muP.bad) { last1 = null; out.innerHTML = emptyCard(err1.mu); return; }
+  const alt = $('#v1-alt').value, alpha = Number($('#v1-alpha').value);
+  const scr = screenData(p.vals, alpha, $('#v1-excl').checked);
+  const r = oneSampleT(scr.used, muP.vals[0], alt, alpha);
+  if (r.error) { last1 = null; out.innerHTML = emptyCard(err1[r.error]); return; }
+  r.name = $('#v1-name').value.trim() || 'la variable';
+  r.x = scr.used; r.all = p.vals; r.scr = scr; r.ex = scr.ex; r.out = scr.set;
+  last1 = r;
+  renderOne(r);
+}
+
+function renderOne(r) {
+  const out = $('#out1'), d = decimalsFor(r.sd), A = r.alpha, scr = r.scr;
+  const rej = r.p < A, mu = fmt(r.mu0, Math.max(d, 0)), name = esc(r.name);
+  const verdictText = {
+    two: rej ? 'La media difiere significativamente de ' + mu : 'No hay evidencia de que la media difiera de ' + mu,
+    greater: rej ? 'La media es significativamente mayor que ' + mu : 'No hay evidencia de que la media sea mayor que ' + mu,
+    less: rej ? 'La media es significativamente menor que ' + mu : 'No hay evidencia de que la media sea menor que ' + mu
+  }[r.alt];
+  const dirWord = { two: 'una diferencia tan grande o mayor (en cualquier dirección)', greater: 'una media muestral tan alta o más', less: 'una media muestral tan baja o menos' }[r.alt];
+  const ciIn = r.ci[0] <= r.mu0 && r.mu0 <= r.ci[1];
+  const items = [{ name, scr, ex: r.ex }];
+  const dAll = decimalsFor(sdOf(r.all, meanOf(r.all)) || r.sd);
+  let h = screenCard(items, A, dAll, screenBlock(null, 'c1-qq', scr, A, dAll),
+    r.ex.length ? '<p class="note">' + (r.ex.length > 1 ? 'Se excluyeron ' : 'Se excluyó ') + nVal(r.ex.length) + ' del cálculo del test t (n pasa de ' + r.all.length + ' a ' + r.x.length + ').</p>' : '');
+
+  h += '<div class="card verdict"><div class="verdict-top"><div><h2>' + verdictText + '</h2>' +
+    '<p class="stat">t(' + r.df + ') = ' + fmt(r.t, 3) + ' · ' + pEq(r.p) + ' · α = ' + fmt(A, 2) + '</p></div>' +
+    '<button type="button" id="copy1">Copiar resultados</button></div>' +
+    '<div class="prose">' + screenWarnings(items, A, dAll) +
+    '<p>La media de la muestra es <b>' + fmt(r.mean, d) + '</b> (n = ' + r.n + '). Si la media poblacional de ' + name + ' realmente fuera ' + mu + ', la probabilidad de obtener ' + dirWord + ' solo por azar sería <b>' + pWords(r.p) + '</b>. ' + decisionLine(r.p, A) + '</p>' +
+    (rej ? '' : '<p>' + NO_PROOF + '</p>') +
+    '<p>Con ' + confPct(A) + ' % de confianza, la media poblacional está entre ' + fmt(r.ci[0], d) + ' y ' + fmt(r.ci[1], d) + (r.alt === 'two' ? (ciIn ? ', un rango que incluye ' + mu + '.' : ', un rango que no incluye ' + mu + '.') : '.') + ' El tamaño del efecto es ' + effectWord(r.d) + ' (d de Cohen = ' + fmt(r.d, 2) + ').</p>' +
+    '</div></div>';
+
+  h += '<div class="card"><h3>Paso 2: test t para una muestra</h3>' +
+    '<p class="hyp"><span>H₀: μ = ' + mu + '</span><span>H₁: μ ' + ALT_SYM[r.alt] + ' ' + mu + '</span></p>' +
+    '<p class="note" style="margin-top:4px">μ es la media poblacional de ' + name + '.</p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>n</th><th>Media</th><th>DE</th><th>EE</th><th>t</th><th>gl</th><th>p</th><th>IC ' + confPct(A) + ' %</th></tr></thead><tbody><tr>' +
+    '<td>' + r.n + '</td><td>' + fmt(r.mean, d) + '</td><td>' + fmt(r.sd, d) + '</td><td>' + fmt(r.se, d + 1) + '</td><td>' + fmt(r.t, 3) + '</td><td>' + r.df + '</td><td>' + fmtP(r.p) + '</td>' +
+    '<td>[' + fmt(r.ci[0], d) + '; ' + fmt(r.ci[1], d) + ']</td></tr></tbody></table></div>' +
+    '<p class="note">El intervalo de confianza es bilateral para la media poblacional, también en las pruebas unilaterales. EE: error estándar de la media.</p></div>';
+
+  h += '<div class="card"><h3>El p-valor en la distribución t</h3>' + tdistBlock('c1-t') +
+    '<p class="note">' + (r.p < A
+      ? 'El estadístico observado cae dentro de la región de rechazo: el área naranja (p) es menor que el área gris (α).'
+      : 'El estadístico observado no llega a la región de rechazo: el área naranja (p) es mayor que el área gris (α).') +
+    (r.p < 0.01 ? ' Con un p tan chico, el área naranja es casi invisible.' : '') + '</p></div>';
+
+  h += '<div class="card"><h3>Datos de la muestra</h3><div class="chart" id="c1-p" role="img" aria-label="Datos individuales, media y valor de referencia"></div>' + pointsLegend(true, scr.gi.outliers.length > 0) + '</div>';
+  out.innerHTML = h;
+  $('#copy1').addEventListener('click', e => copyText(textOne(r, dAll), e.target));
+  draw1();
+}
+function draw1() {
+  const r = last1; if (!r || $('#panel-una-muestra').hidden) return;
+  const a = $('#c1-t'), b = $('#c1-p'), q = $('#c1-qq');
+  if (a) drawTDist(a, r);
+  if (q) drawQQ(q, r.scr.used, r.scr.cut ? null : r.out);
+  if (b) drawPoints(b, [{ name: r.name, x: r.all, mean: r.mean, out: r.out }], { value: r.mu0, label: 'μ₀ = ' + fmt(r.mu0, decimalsFor(r.sd)) });
+}
+function textOne(r, dAll) {
+  const d = decimalsFor(r.sd);
+  return ['Test t para una muestra', 'Variable\t' + r.name]
+    .concat(screenText(r.name, r.scr, r.alpha, dAll))
+    .concat(r.ex.length ? ['Valores excluidos del test\t' + r.ex.map(v => fmt(v, dAll)).join(', ')] : [])
+    .concat(['H0: mu = ' + fmt(r.mu0, d) + '\tH1: mu ' + ALT_SYM[r.alt] + ' ' + fmt(r.mu0, d),
+      'n\tMedia\tDE\tEE\tt\tgl\tp\tIC inf.\tIC sup.\td',
+      [r.n, fmt(r.mean, d), fmt(r.sd, d), fmt(r.se, d + 1), fmt(r.t, 3), r.df, fmtP(r.p), fmt(r.ci[0], d), fmt(r.ci[1], d), fmt(r.d, 2)].join('\t'),
+      'alfa = ' + fmt(r.alpha, 2) + ' -> ' + (r.p < r.alpha ? 'se rechaza H0' : 'no se rechaza H0')]).join('\n');
+}
+
+/* ================= Pestaña 2: dos muestras ================= */
+const SAMPLE2 = { n1: 'Método A', x1: '12,1 13,4 11,8 12,9 13,0 12,5 12,2 13,1', n2: 'Método B', x2: '14,8 17,9 12,4 19,6 15,2 21,3 13,7 18,4 16,1' };
+const err2 = {
+  n: ['Faltan datos', 'Cada grupo necesita al menos dos valores para estimar su variabilidad.'],
+  variance: ['No hay variación en ninguno de los grupos', 'Si todos los valores de ambos grupos son constantes, el estadístico t no se puede calcular.']
+};
+function run2() {
+  const p1 = parseValues($('#v2-x1').value), p2 = parseValues($('#v2-x2').value);
+  setCount($('#v2-c1'), p1); setCount($('#v2-c2'), p2);
+  const out = $('#out2');
+  const alt = $('#v2-alt').value, alpha = Number($('#v2-alpha').value), excl = $('#v2-excl').checked;
+  const scr1 = screenData(p1.vals, alpha, excl), scr2 = screenData(p2.vals, alpha, excl);
+  const r = twoSampleT(scr1.used, scr2.used, alt, alpha);
+  if (r.error) { last2 = null; out.innerHTML = emptyCard(err2[r.error]); return; }
+  r.n1name = $('#v2-n1').value.trim() || 'Grupo 1';
+  r.n2name = $('#v2-n2').value.trim() || 'Grupo 2';
+  r.x1 = scr1.used; r.x2 = scr2.used; r.all1 = p1.vals; r.all2 = p2.vals;
+  r.scr1 = scr1; r.scr2 = scr2; r.ex1 = scr1.ex; r.ex2 = scr2.ex; r.out1 = scr1.set; r.out2 = scr2.set;
+  last2 = r;
+  renderTwo(r);
+}
+function renderTwo(r) {
+  const out = $('#out2'), A = r.alpha, d = decimalsFor(Math.max(r.s1, r.s2) || 1);
+  const used = r[r.chosen], useName = r.chosen === 'student' ? 't de Student (varianzas combinadas)' : 't de Welch (varianzas distintas)';
+  const rej = used.p < A, a = esc(r.n1name), b = esc(r.n2name);
+  const verdictText = {
+    two: rej ? 'Las medias de ' + a + ' y ' + b + ' difieren significativamente' : 'No hay evidencia de que las medias de ' + a + ' y ' + b + ' difieran',
+    greater: rej ? 'La media de ' + a + ' es significativamente mayor que la de ' + b : 'No hay evidencia de que la media de ' + a + ' sea mayor que la de ' + b,
+    less: rej ? 'La media de ' + a + ' es significativamente menor que la de ' + b : 'No hay evidencia de que la media de ' + a + ' sea menor que la de ' + b
+  }[r.alt];
+  const dirWord = { two: 'una diferencia tan grande o mayor (en cualquier dirección)', greater: 'una diferencia a favor de ' + a + ' tan grande o mayor', less: 'una diferencia a favor de ' + b + ' tan grande o mayor' }[r.alt];
+  const lev = r.lev;
+  const varLine = lev
+    ? (r.homogeneous
+      ? 'Levene no detecta diferencia entre las varianzas (p = ' + fmt(lev.p, 4) + ' ≥ α), así que se aplicó el test t de Student con varianzas combinadas.'
+      : 'Levene detecta varianzas distintas (' + pEq(lev.p) + ' < α), así que se aplicó el test t de Welch, que no supone varianzas iguales.')
+    : 'No se pudo evaluar la homogeneidad de varianzas con estos datos, así que se aplicó el test t de Welch, que no la supone.';
+  const sign = used.diff >= 0 ? 'mayor' : 'menor';
+  const items = [{ name: a, scr: r.scr1, ex: r.ex1 }, { name: b, scr: r.scr2, ex: r.ex2 }];
+  const dAll = decimalsFor(Math.max(sdOf(r.all1, meanOf(r.all1)) || 0, sdOf(r.all2, meanOf(r.all2)) || 0) || 1);
+  const exNote = (r.ex1.length || r.ex2.length)
+    ? '<p class="note">Se excluyó del cálculo del test t: ' + [r.ex1.length ? nVal(r.ex1.length) + ' de ' + a : '', r.ex2.length ? nVal(r.ex2.length) + ' de ' + b : ''].filter(Boolean).join(' y ') + '.</p>' : '';
+  let h = screenCard(items, A, dAll,
+    screenBlock(r.n1name, 'c2-qq1', r.scr1, A, dAll) + screenBlock(r.n2name, 'c2-qq2', r.scr2, A, dAll), exNote);
+
+  h += '<div class="card verdict"><div class="verdict-top"><div><h2>' + verdictText + '</h2>' +
+    '<p class="stat">t(' + fmt(used.df, Number.isInteger(used.df) ? 0 : 2) + ') = ' + fmt(used.t, 3) + ' · ' + pEq(used.p) + ' · α = ' + fmt(A, 2) + '</p></div>' +
+    '<button type="button" id="copy2">Copiar resultados</button></div>' +
+    '<p class="stat"><span class="pill info">Test aplicado: ' + useName + '</span></p>' +
+    '<div class="prose">' + screenWarnings(items, A, dAll) + '<p>' + varLine + '</p>' +
+    '<p>La media de ' + a + ' (' + fmt(r.m1, d) + ') es ' + fmt(Math.abs(used.diff), d) + ' unidades ' + sign + ' que la de ' + b + ' (' + fmt(r.m2, d) + '). Si las medias poblacionales fueran iguales, la probabilidad de obtener ' + dirWord + ' solo por azar sería <b>' + pWords(used.p) + '</b>. ' + decisionLine(used.p, A) + '</p>' +
+    (rej ? '' : '<p>' + NO_PROOF + '</p>') +
+    '<p>Con ' + confPct(A) + ' % de confianza, la diferencia de medias (' + a + ' − ' + b + ') está entre ' + fmt(used.ci[0], d) + ' y ' + fmt(used.ci[1], d) + '. El tamaño del efecto es ' + effectWord(r.d) + ' (d de Cohen = ' + fmt(r.d, 2) + ').</p></div></div>';
+
+  h += '<div class="card"><div class="step"><h3>Paso 2: ¿las varianzas son homogéneas?</h3><span class="pill ' + (r.homogeneous ? 'ns' : 'sig') + '">' + (r.homogeneous ? 'Homogéneas' : lev ? 'Distintas' : 'No evaluable') + '</span></div>' +
+    '<p class="hyp"><span>H₀: σ₁² = σ₂²</span><span>H₁: σ₁² ≠ σ₂²</span></p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Prueba</th><th>Estadístico</th><th>gl</th><th>p</th></tr></thead><tbody>' +
+    '<tr><td>Levene (Brown-Forsythe)</td><td>F = ' + (lev ? fmt(lev.F, 3) : '—') + '</td><td>' + (lev ? lev.dfb + '; ' + lev.dfw : '—') + '</td><td>' + (lev ? fmtP(lev.p) : '—') + '</td></tr>' +
+    '<tr><td>Razón de varianzas (F)</td><td>' + (r.ftest ? 'F = ' + fmt(r.ftest.f, 3) : '—') + '</td><td>' + (r.ftest ? r.ftest.df1 + '; ' + r.ftest.df2 : '—') + '</td><td>' + (r.ftest ? fmtP(r.ftest.p) : '—') + '</td></tr>' +
+    '</tbody></table></div>' +
+    '<p class="note">La decisión se toma con Levene (' + (lev ? 'p ' + (r.homogeneous ? '≥' : '<') + ' α = ' + fmt(A, 2) : 'no disponible') + '), que es menos sensible a la falta de normalidad que la prueba F. Desvíos estándar: ' + a + ' = ' + fmt(r.s1, d + 1) + ', ' + b + ' = ' + fmt(r.s2, d + 1) + '.</p></div>';
+
+  const row = (key, name) => {
+    const u = r[key];
+    return '<tr' + (r.chosen === key ? ' class="used"' : '') + '><td>' + name + (r.chosen === key ? ' <span class="pill sig">Aplicado</span>' : '') + '</td><td>' + fmt(u.diff, d) + '</td><td>' + fmt(u.se, d + 1) + '</td><td>' + fmt(u.t, 3) + '</td><td>' + fmt(u.df, Number.isInteger(u.df) ? 0 : 2) + '</td><td>' + fmtP(u.p) + '</td><td>[' + fmt(u.ci[0], d) + '; ' + fmt(u.ci[1], d) + ']</td></tr>';
+  };
+  h += '<div class="card"><h3>Paso 3: test t para comparar las medias</h3>' +
+    '<p class="hyp"><span>H₀: μ₁ = μ₂</span><span>H₁: μ₁ ' + ALT_SYM[r.alt] + ' μ₂</span></p>' +
+    '<p class="note" style="margin-top:4px">μ₁ es la media poblacional de ' + a + ' y μ₂ la de ' + b + '.</p>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Test</th><th>Dif. de medias</th><th>EE</th><th>t</th><th>gl</th><th>p</th><th>IC ' + confPct(A) + ' %</th></tr></thead><tbody>' +
+    row('student', 't de Student') + row('welch', 't de Welch') + '</tbody></table></div>' +
+    '<p class="note">Se muestran ambos tests para comparar; solo el marcado «Aplicado» es el que corresponde según el paso 2. El intervalo es bilateral para μ₁ − μ₂, también en pruebas unilaterales.</p></div>';
+
+  h += '<div class="card"><h3>El p-valor en la distribución t</h3>' + tdistBlock('c2-t') +
+    '<p class="note">Distribución t del test aplicado (' + (r.chosen === 'student' ? 'Student' : 'Welch') + '). ' + (used.p < A
+      ? 'El estadístico observado cae dentro de la región de rechazo: el área naranja (p) es menor que el área gris (α).'
+      : 'El estadístico observado no llega a la región de rechazo: el área naranja (p) es mayor que el área gris (α).') +
+    (used.p < 0.01 ? ' Con un p tan chico, el área naranja es casi invisible.' : '') + '</p></div>';
+
+  h += '<div class="card"><h3>Datos por grupo</h3>' +
+    '<div class="tbl-wrap"><table><thead><tr><th>Grupo</th><th>n</th><th>Media</th><th>DE</th><th>EE</th></tr></thead><tbody>' +
+    '<tr><td>' + a + '</td><td>' + r.n1 + '</td><td>' + fmt(r.m1, d) + '</td><td>' + fmt(r.s1, d) + '</td><td>' + fmt(r.se1, d + 1) + '</td></tr>' +
+    '<tr><td>' + b + '</td><td>' + r.n2 + '</td><td>' + fmt(r.m2, d) + '</td><td>' + fmt(r.s2, d) + '</td><td>' + fmt(r.se2, d + 1) + '</td></tr></tbody></table></div>' +
+    '<div class="chart" id="c2-p" role="img" aria-label="Datos individuales y media de cada grupo"></div>' + pointsLegend(false, r.scr1.gi.outliers.length + r.scr2.gi.outliers.length > 0) + '</div>';
+  out.innerHTML = h;
+  $('#copy2').addEventListener('click', e => copyText(textTwo(r, dAll), e.target));
+  draw2();
+}
+function draw2() {
+  const r = last2; if (!r || $('#panel-dos-muestras').hidden) return;
+  const used = r[r.chosen];
+  const a = $('#c2-t'), b = $('#c2-p'), q1 = $('#c2-qq1'), q2 = $('#c2-qq2');
+  if (a) drawTDist(a, { t: used.t, df: used.df, alt: r.alt, alpha: r.alpha, tcrit: used.tcrit, p: used.p });
+  if (q1) drawQQ(q1, r.scr1.used, r.scr1.cut ? null : r.out1);
+  if (q2) drawQQ(q2, r.scr2.used, r.scr2.cut ? null : r.out2);
+  if (b) drawPoints(b, [{ name: r.n1name, x: r.all1, mean: r.m1, out: r.out1 }, { name: r.n2name, x: r.all2, mean: r.m2, out: r.out2 }], null);
+}
+function textTwo(r, dAll) {
+  const d = decimalsFor(Math.max(r.s1, r.s2) || 1), L = [];
+  L.push('Test t para dos muestras (' + r.n1name + ' vs ' + r.n2name + ')');
+  screenText(r.n1name, r.scr1, r.alpha, dAll).concat(screenText(r.n2name, r.scr2, r.alpha, dAll)).forEach(t => L.push(t));
+  if (r.ex1.length) L.push('Valores excluidos de ' + r.n1name + '\t' + r.ex1.map(v => fmt(v, dAll)).join(', '));
+  if (r.ex2.length) L.push('Valores excluidos de ' + r.n2name + '\t' + r.ex2.map(v => fmt(v, dAll)).join(', '));
+  L.push('Levene (Brown-Forsythe)\tF = ' + (r.lev ? fmt(r.lev.F, 3) + ', p = ' + fmtP(r.lev.p) : 'no disponible'));
+  L.push('Razon de varianzas (F)\t' + (r.ftest ? 'F = ' + fmt(r.ftest.f, 3) + ', p = ' + fmtP(r.ftest.p) : 'no disponible'));
+  L.push('Test aplicado\t' + (r.chosen === 'student' ? 't de Student' : 't de Welch'));
+  L.push('Test\tDif. medias\tEE\tt\tgl\tp\tIC inf.\tIC sup.');
+  ['student', 'welch'].forEach(k => { const u = r[k]; L.push([k === 'student' ? 'Student' : 'Welch', fmt(u.diff, d), fmt(u.se, d + 1), fmt(u.t, 3), fmt(u.df, 2), fmtP(u.p), fmt(u.ci[0], d), fmt(u.ci[1], d)].join('\t')); });
+  L.push('alfa = ' + fmt(r.alpha, 2) + ' -> ' + (r[r.chosen].p < r.alpha ? 'se rechaza H0' : 'no se rechaza H0'));
+  return L.join('\n');
+}
+
+
+/* ================= Pestañas ================= */
+const TABS = ['una-muestra', 'dos-muestras'];
+function showTab(name, focus) {
+  if (!TABS.includes(name)) name = TABS[0];
+  TABS.forEach(t => {
+    const on = t === name;
+    $('#tab-' + t).setAttribute('aria-selected', on ? 'true' : 'false');
+    $('#tab-' + t).tabIndex = on ? 0 : -1;
+    $('#panel-' + t).hidden = !on;
+    if (on && focus) $('#tab-' + t).focus();
+  });
+  try { if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name); } catch (e) { /* sin historial */ }
+  requestAnimationFrame(() => { draw1(); draw2(); });
+}
+TABS.forEach((t, i) => {
+  const b = $('#tab-' + t);
+  b.addEventListener('click', () => showTab(t));
+  b.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      e.preventDefault();
+      showTab(TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length], true);
+    }
+  });
+});
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+
+/* ================= Eventos ================= */
+let t1, t2;
+const sched1 = () => { clearTimeout(t1); t1 = setTimeout(run1, 200); };
+const sched2 = () => { clearTimeout(t2); t2 = setTimeout(run2, 200); };
+['#v1-vals', '#v1-mu', '#v1-name'].forEach(s => $(s).addEventListener('input', sched1));
+['#v1-alt', '#v1-alpha', '#v1-excl'].forEach(s => $(s).addEventListener('change', run1));
+['#v2-x1', '#v2-x2', '#v2-n1', '#v2-n2'].forEach(s => $(s).addEventListener('input', sched2));
+['#v2-alt', '#v2-alpha', '#v2-excl'].forEach(s => $(s).addEventListener('change', run2));
+$('#v1-sample').addEventListener('click', () => { $('#v1-vals').value = SAMPLE1; $('#v1-mu').value = '500'; $('#v1-name').value = 'Peso del paquete de yerba (g)'; run1(); });
+$('#v1-clear').addEventListener('click', () => { $('#v1-vals').value = ''; run1(); $('#v1-vals').focus(); });
+$('#v2-sample').addEventListener('click', () => { $('#v2-n1').value = SAMPLE2.n1; $('#v2-x1').value = SAMPLE2.x1; $('#v2-n2').value = SAMPLE2.n2; $('#v2-x2').value = SAMPLE2.x2; run2(); });
+$('#v2-clear').addEventListener('click', () => { $('#v2-x1').value = ''; $('#v2-x2').value = ''; run2(); $('#v2-x1').focus(); });
+
+let lastW = 0;
+if (window.ResizeObserver) {
+  new ResizeObserver(() => {
+    const w = document.querySelector('.wrap').clientWidth;
+    if (w !== lastW) { lastW = w; requestAnimationFrame(() => { draw1(); draw2(); }); }
+  }).observe(document.querySelector('.wrap'));
+} else window.addEventListener('resize', () => { draw1(); draw2(); });
+
+$('#v1-vals').value = SAMPLE1;
+$('#v2-x1').value = SAMPLE2.x1;
+$('#v2-x2').value = SAMPLE2.x2;
+run1(); run2();
+showTab(location.hash.slice(1));
+</script>
+
+</body>
+</html>
