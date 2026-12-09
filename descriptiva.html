@@ -1381,6 +1381,15 @@ const EX = [
   { n: 'Masa de comprimido (mg)', v: [50.1, 49.8, 50.4, 50.0, 49.7, 50.2, 50.3, 49.9, 50.1, 50.5, 49.6, 50.0, 50.2, 49.8, 50.1, 50.4, 49.9, 50.0, 50.3, 49.7, 50.2, 50.1, 49.8, 50.0] }
 ];
 
+/* Resultado informado: incertidumbre (EEM = s/√n) con 2 cifras significativas y la media con los mismos decimales */
+function meanSE(mean, se) {
+  if (!(se > 0) || !Number.isFinite(mean)) return null;
+  const se2 = Number(se.toPrecision(2)), dec = 1 - Math.floor(Math.log10(se2));
+  let m, u;
+  if (dec >= 0) { m = mean.toFixed(dec); u = se2.toFixed(dec); }
+  else { const f = Math.pow(10, -dec); m = String(Math.round(mean / f) * f); u = String(Math.round(se2 / f) * f); }
+  return { m: m.replace('.', ','), u: u.replace('.', ','), text: m.replace('.', ',') + ' ± ' + u.replace('.', ','), dec };
+}
 /* ================= Estadísticos ================= */
 function describe(x) {
   const n = x.length, mean = meanOf(x), sd = n > 1 ? sdOf(x, mean) : NaN, bs = boxStats(x);
@@ -1479,6 +1488,7 @@ function statRows(a, b, unit) {
   const ci = (c, f) => c ? f(c) : '—';
   const rows = [
     ['n', d => String(d.n)],
+    ['Resultado: media ± EEM', d => { const q = meanSE(d.mean, d.se); return q ? '<strong>' + q.text + '</strong>' : '—'; }],
     ['Media', d => sg(d.mean, 6)],
     ['Mediana', d => sg(d.median, 6)],
     ['Desviación estándar (s)', d => sg(d.sd, 5)],
@@ -1505,13 +1515,14 @@ function run() {
   const sb = screenBlock('d', 'Valores atípicos y normalidad', p.vals, cfg, { label: i => 'Dato ' + (i + 1) });
   const r = sb.r, x = r.x, removed = r.removed.map(i => r.raw[i]);
   const dsc = describe(x), dall = removed.length ? describe(p.vals) : null;
-  const o = r.out, nOut = removed.length;
+  const o = r.out, nOut = removed.length, rep = meanSE(dsc.mean, dsc.se);
   let h = '';
   h += sb.html;
   h += '<div class="card"><div class="step"><h2>Resumen</h2><span class="pills">' + pill('info', 'n = ' + dsc.n) + pill('info', 'RSD = ' + fmt(dsc.rsd, 2) + ' %') +
     (r.norm ? pill(r.normal ? 'ok' : 'warn', r.normal ? 'Distribución compatible con la normal' : 'Normalidad rechazada') : '') + (o.flagged ? pill('warn', 'Atípico pendiente: ' + sg(o.value, 5)) : pill('ok', 'Sin atípicos')) + '</span></div>' +
-    '<p class="stat" style="font-size:1.25rem;color:var(--ink);font-weight:600;margin-top:10px">' + esc(name) + ': ' + sg(dsc.mean, 6) + ' ± ' + sg(dsc.sd, 4) + '</p>' +
-    '<div class="prose"><p>La media es <strong>' + sg(dsc.mean, 6) + '</strong> con una desviación estándar de ' + sg(dsc.sd, 4) + ' (RSD ' + fmt(dsc.rsd, 2) + ' %). ' +
+    '<p class="stat" style="font-size:1.25rem;color:var(--ink);font-weight:600;margin-top:10px">' + esc(name) + ': ' + (rep ? rep.text : sg(dsc.mean, 6)) + '</p>' +
+    '<p class="note" style="margin-top:2px">Se informa como media ± EEM, con EEM = s / √n (' + sg(dsc.se, 4) + '), la incertidumbre con 2 cifras significativas y la media con los mismos decimales.</p>' +
+    '<div class="prose"><p>La media es <strong>' + (rep ? rep.m : sg(dsc.mean, 6)) + '</strong>, con una desviación estándar de ' + sg(dsc.sd, 4) + ' (RSD ' + fmt(dsc.rsd, 2) + ' %) y un error estándar de la media de ' + (rep ? rep.u : sg(dsc.se, 2)) + '. ' +
     (dsc.ci95 ? 'Con 95 % de confianza la media verdadera está entre ' + sg(dsc.ci95.lo, 6) + ' y ' + sg(dsc.ci95.hi, 6) + '; con 99 %, entre ' + sg(dsc.ci99.lo, 6) + ' y ' + sg(dsc.ci99.hi, 6) + ' (más ancho, porque pedimos más certeza). ' : '') +
     (r.normal ? 'Los datos son compatibles con una distribución normal, por lo que la media y la desviación estándar describen bien la serie y los intervalos t son válidos.' : r.norm ? 'Se rechaza la normalidad: conviene describir la serie con la mediana (' + sg(dsc.median, 6) + ') y la desviación robusta (' + sg(dsc.sRob, 5) + '), y tomar con cautela los intervalos t.' : '') + '</p>' +
     (nOut ? '<p>Se excluyeron ' + nOut + ' valor' + (nOut > 1 ? 'es' : '') + ' atípico' + (nOut > 1 ? 's' : '') + ' (' + removed.map(v => sg(v, 5)).join(', ') + '); la tabla compara los estadísticos con y sin ellos.</p>' : '') + '</div>' +
@@ -1542,7 +1553,8 @@ let DRAW_FNS = [];
 function copyBody() {
   if (!LAST) return '';
   const { dsc, r, name } = LAST, c = dsc;
-  return [name, 'n = ' + c.n + ' · media = ' + sg(c.mean, 6) + ' · mediana = ' + sg(c.median, 6), 's = ' + sg(c.sd, 5) + ' · RSD = ' + fmt(c.rsd, 2) + ' %',
+  const q = meanSE(c.mean, c.se);
+  return [name + (q ? ': ' + q.text + ' (media ± EEM, EEM = s/√n)' : ''), 'n = ' + c.n + ' · media = ' + sg(c.mean, 6) + ' · mediana = ' + sg(c.median, 6), 's = ' + sg(c.sd, 5) + ' · RSD = ' + fmt(c.rsd, 2) + ' %',
     c.ci95 ? 'IC 95 %: ' + sg(c.ci95.lo, 6) + ' a ' + sg(c.ci95.hi, 6) + ' · IC 99 %: ' + sg(c.ci99.lo, 6) + ' a ' + sg(c.ci99.hi, 6) : '',
     r.norm ? 'Shapiro-Wilk: W = ' + fmt(r.norm.W, 4) + ', ' + pEq(r.norm.p) : '', r.removed.length ? 'Atípicos excluidos: ' + r.removed.map(i => sg(r.raw[i], 5)).join(', ') : 'Sin exclusiones'].filter(Boolean).join('\n');
 }
@@ -1564,7 +1576,8 @@ let lastW = 0;
 if (window.ResizeObserver) new ResizeObserver(() => { const w = $('.wrap').clientWidth; if (w !== lastW) { lastW = w; requestAnimationFrame(() => DRAW_FNS.forEach(fn => { try { fn(); } catch (e) { } })); } }).observe($('.wrap'));
 $('#formulas').innerHTML =
   '<div class="formula">\\(\\displaystyle \\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i,\\qquad s = \\sqrt{\\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}{n-1}}\\)</div>' +
-  '<div class="formula">\\(\\displaystyle RSD = \\frac{s}{|\\bar{x}|}\\times 100,\\qquad EE = \\frac{s}{\\sqrt{n}}\\)</div>' +
+  '<div class="formula">\\(\\displaystyle RSD = \\frac{s}{|\\bar{x}|}\\times 100,\\qquad EEM = \\frac{s}{\\sqrt{n}}\\)</div>' +
+  '<div class="formula">\\(\\displaystyle \\text{Resultado} = \\bar{x} \\pm EEM\\qquad(EEM \\text{ con 2 cifras significativas; } \\bar{x} \\text{ con los mismos decimales})\\)</div>' +
   '<div class="formula">\\(\\displaystyle IC = \\bar{x} \\pm t_{\\alpha/2;\\,n-1}\\,\\frac{s}{\\sqrt{n}}\\qquad(\\alpha = 0{,}05 \\text{ para 95 \\%};\\ \\alpha = 0{,}01 \\text{ para 99 \\%})\\)</div>' +
   '<div class="formula">\\(\\displaystyle RIC = Q_3 - Q_1,\\qquad \\text{bigotes dentro de } [Q_1 - 1{,}5\\,RIC,\; Q_3 + 1{,}5\\,RIC]\\)</div>' +
   '<div class="formula">\\(\\displaystyle s_{\\mathrm{rob}} = 1{,}4826\\cdot MAD,\\qquad MAD = \\operatorname{mediana}\\,|x_i - \\tilde{x}|\\)</div>' +
