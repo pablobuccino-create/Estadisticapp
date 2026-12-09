@@ -1,0 +1,1510 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Regresión lineal</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #F1F4F2; --surface: #FFFFFF; --surface-2: #E8EDEA; --ink: #15201C; --muted: #57675F; --line: #D2DAD6;
+  --accent: #2D4FB5; --accent-ink: #FFFFFF; --sig: #B8470B; --sig-bg: #FBE9DB; --ns-bg: #E8EDEA;
+  --warn: #8A5A00; --warn-bg: #FBF0D2; --ok: #1E7A45; --ok-bg: #DDF1E5; --bad: #B3261E; --bad-bg: #FBE0DD;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1513; --surface: #171F1C; --surface-2: #212B27; --ink: #E7EEEB; --muted: #9DACA5; --line: #2C3833;
+    --accent: #8EA3F6; --accent-ink: #0F1513; --sig: #F29659; --sig-bg: #3A2415; --ns-bg: #212B27;
+    --warn: #E6B450; --warn-bg: #3A2E10; --ok: #5FCB8A; --ok-bg: #16301F; --bad: #F2877E; --bad-bg: #3B1A17; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1513; --surface: #171F1C; --surface-2: #212B27; --ink: #E7EEEB; --muted: #9DACA5; --line: #2C3833;
+  --accent: #8EA3F6; --accent-ink: #0F1513; --sig: #F29659; --sig-bg: #3A2415; --ns-bg: #212B27;
+  --warn: #E6B450; --warn-bg: #3A2E10; --ok: #5FCB8A; --ok-bg: #16301F; --bad: #F2877E; --bad-bg: #3B1A17; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.1; }
+h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
+.sub { color: var(--muted); margin: 8px 0 0; max-width: 70ch; }
+.tabs { display: flex; gap: 4px; margin-top: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 16px; font-weight: 500; color: var(--muted); white-space: nowrap; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); background: none; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
+@media (min-width: 940px) { .layout { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; } }
+.panel, .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.settings { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 260px)); gap: 12px 16px; align-items: end; }
+label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+input, textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; min-width: 0; }
+textarea { font-variant-numeric: tabular-nums; resize: vertical; line-height: 1.45; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, .pt-click:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.count { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count.bad { color: var(--warn); }
+button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 12px; }
+button:hover:not(:disabled) { background: var(--surface-2); }
+button:disabled { opacity: .45; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; font-weight: 400; color: var(--ink); cursor: pointer; }
+.chk input { width: auto; margin-top: 3px; }
+.stat { color: var(--muted); font-variant-numeric: tabular-nums; margin: 4px 0 0; }
+.note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; max-width: 78ch; }
+.prose p { margin: 0 0 8px; max-width: 74ch; }
+.prose p:last-child { margin-bottom: 0; }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.sig { background: var(--sig-bg); color: var(--sig); }
+.pill.ns { background: var(--ns-bg); color: var(--muted); }
+.pill.info { background: var(--surface-2); color: var(--ink); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.step { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; margin-top: 8px; }
+.scr { min-width: 0; }
+.lbl { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 4px; }
+.warnbox { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 10px 12px; margin: 10px 0 0; font-size: 0.88rem; }
+.actions { margin-top: 14px; }
+details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 500; font-size: 0.9rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 10px; }
+.scr th, .scr td { white-space: normal; padding: 6px 6px; font-size: 0.82rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+tbody tr:last-child td { border-bottom: 0; }
+tr.used td { font-weight: 600; }
+table.kv td:last-child { text-align: left; white-space: normal; color: var(--muted); font-size: 0.85rem; }
+table.kv td:nth-child(2) { font-weight: 600; }
+@media (max-width: 640px) {
+  table.kv, table.kv tbody, table.kv tr, table.kv td { display: block; width: 100%; }
+  table.kv tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  table.kv td { border: 0; padding: 1px 4px; text-align: left !important; white-space: normal; }
+}
+.vcard { display: flex; flex-direction: column; gap: 10px; border-left-width: 6px; }
+.vcard.v-ok { border-left-color: var(--ok); } .vcard.v-warn { border-left-color: var(--warn); } .vcard.v-bad { border-left-color: var(--bad); }
+.vbadge { display: inline-flex; align-items: center; gap: 8px; font: 600 1.05rem var(--font-head); padding: 6px 14px; border-radius: 999px; letter-spacing: 0.02em; }
+.vbadge b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--surface); font-size: 0.85rem; }
+.vbadge.v-ok { background: var(--ok-bg); color: var(--ok); } .vbadge.v-ok b { background: var(--ok); }
+.vbadge.v-warn { background: var(--warn-bg); color: var(--warn); } .vbadge.v-warn b { background: var(--warn); }
+.vbadge.v-bad { background: var(--bad-bg); color: var(--bad); } .vbadge.v-bad b { background: var(--bad); }
+.vbadge.v-na { background: var(--surface-2); color: var(--muted); } .vbadge.v-na b { background: var(--muted); }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 20px; }
+.sumgrid .card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.sumgrid a { color: var(--accent); font-weight: 500; }
+.formula { font-family: "Inter", sans-serif; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 6px 0; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; }
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty h2 { color: var(--ink); margin-bottom: 8px; }
+.chart { width: 100%; margin-top: 8px; }
+.chart svg { display: block; max-width: 100%; }
+.chart text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); }
+.chart .strong { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.chart .acc { fill: var(--accent); font-weight: 600; font-size: 12px; }
+.chart .gl { stroke: var(--line); stroke-width: 1; }
+.chart .pt { fill: var(--accent); fill-opacity: 0.65; stroke: var(--surface); stroke-width: 1; }
+.chart .ptout { fill: var(--sig); stroke: var(--surface); stroke-width: 1.2; }
+.chart .ptx { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.chart .qqline { stroke: var(--muted); stroke-width: 1.5; }
+.chart .band { fill: var(--ok-bg); opacity: .75; }
+.chart .limit { stroke: var(--ok); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.chart .limit2 { stroke: var(--sig); stroke-width: 1.5; }
+.chart .cline { stroke: var(--ink); stroke-width: 2; }
+.chart .zero { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 3; }
+.chart .regline { stroke: var(--sig); stroke-width: 2; }
+.chart .obs { stroke: var(--ink); stroke-width: 2.5; }
+.chart .obsfill { fill: var(--ink); }
+.chart .z-ok { fill: var(--ok-bg); } .chart .z-warn { fill: var(--warn-bg); } .chart .z-fail { fill: var(--bad-bg); }
+.chart .zt-ok { fill: var(--ok); font-weight: 600; } .chart .zt-warn { fill: var(--warn); font-weight: 600; } .chart .zt-fail { fill: var(--bad); font-weight: 600; }
+.chart .rbar { stroke-width: 4; stroke-linecap: round; } .chart .rcap { stroke-width: 2; }
+.chart .rw-lab line, .chart .rw-lab { stroke: var(--accent); } .chart .rw-lab .rdot { fill: var(--accent); stroke: var(--surface); }
+.chart .rw-ref line { stroke: var(--ok); } .chart .rw-ref .rdot { fill: var(--ok); stroke: var(--surface); }
+.chart .bar-ok { fill: var(--ok); } .chart .bar-ref { fill: var(--muted); } .chart .bar-warn { fill: var(--warn); } .chart .bar-fail { fill: var(--bad); }
+.chart .pt-click { cursor: pointer; }
+.chart .bandci { fill: var(--accent); opacity: .16; }
+.chart .bandpred { fill: var(--muted); opacity: .14; }
+.chart .l-ols { stroke: var(--accent); stroke-width: 2.2; fill: none; }
+.chart .l-wls { stroke: var(--sig); stroke-width: 2.2; fill: none; stroke-dasharray: 7 4; }
+.chart .l-ts { stroke: var(--ok); stroke-width: 2; fill: none; stroke-dasharray: 2 4; stroke-linecap: round; }
+.chart .l-siegel { stroke: var(--ink); stroke-width: 2; fill: none; }
+.chart .l-lms { stroke: var(--warn); stroke-width: 2; fill: none; stroke-dasharray: 9 3 2 3; }
+.chart .eb { stroke: var(--muted); stroke-width: 1.4; }
+.chart .xmark { stroke: var(--sig); stroke-width: 3; stroke-linecap: round; }
+.chart .xdot { fill: var(--sig); stroke: var(--surface); stroke-width: 1.5; }
+.chart .hline { stroke: var(--sig); stroke-width: 1.2; stroke-dasharray: 3 3; }
+.sw { display: inline-block; width: 22px; height: 0; border-top: 3px solid; vertical-align: 3px; margin-right: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+.back { display: inline-block; margin-bottom: 14px; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--accent); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Todas las herramientas</a>
+    <h1>Regresión lineal analítica</h1>
+    <p class="sub">Calibración, adiciones estándar, regresión ponderada y regresión robusta con las ecuaciones de Miller y Miller (<em>Estadística y Quimiometría para Química Analítica</em>): errores estándar, intervalos de confianza, interpolación inversa y límites de detección.</p>
+  </header>
+
+  <section class="card settings" aria-label="Criterios generales">
+    <div class="field"><label for="g-conf">Nivel de confianza</label>
+      <select id="g-conf"><option value="0.9">90 % (α = 0,10)</option><option value="0.95" selected>95 % (α = 0,05)</option><option value="0.99">99 % (α = 0,01)</option></select></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Tipo de regresión">
+    <button type="button" role="tab" id="tab-calibracion" aria-controls="panel-calibracion" aria-selected="true">Calibración (MCO)</button>
+    <button type="button" role="tab" id="tab-adiciones" aria-controls="panel-adiciones" aria-selected="false" tabindex="-1">Adiciones estándar</button>
+    <button type="button" role="tab" id="tab-ponderada" aria-controls="panel-ponderada" aria-selected="false" tabindex="-1">Regresión ponderada</button>
+    <button type="button" role="tab" id="tab-robusta" aria-controls="panel-robusta" aria-selected="false" tabindex="-1">Regresión robusta</button>
+  </div>
+
+  <main class="layout" id="panel-calibracion" role="tabpanel" aria-labelledby="tab-calibracion">
+    <section class="panel" aria-labelledby="h-cal">
+      <h2 id="h-cal">Curva de calibración</h2>
+      <div class="field"><label for="cal-ex">Ejemplo</label>
+        <select id="cal-ex"><option value="0">Fluorescencia: calibración lineal</option><option value="1">Con réplicas</option><option value="2">Con curvatura (falta de ajuste)</option><option value="3">Con un punto atípico</option></select></div>
+      <div class="field"><label for="cal-data">Datos: x e y en cada línea</label><textarea id="cal-data" rows="9" spellcheck="false"></textarea><span class="count" id="cal-count"></span></div>
+      <div class="two">
+        <div class="field"><label for="cal-xn">Nombre de x</label><input id="cal-xn" autocomplete="off"></div>
+        <div class="field"><label for="cal-yn">Nombre de y</label><input id="cal-yn" autocomplete="off"></div>
+      </div>
+      <div class="field"><label for="cal-y0">Señal de la muestra problema (réplicas de y₀)</label><textarea id="cal-y0" rows="2" spellcheck="false"></textarea><span class="count" id="cal-y0c"></span></div>
+      <div class="field"><label for="cal-band">Bandas en el gráfico</label>
+        <select id="cal-band"><option value="conf" selected>Banda de confianza de la recta</option><option value="pred">Banda de predicción</option><option value="none">Sin banda</option></select></div>
+      <div class="row"><button type="button" id="cal-load">Cargar ejemplo</button><button type="button" id="cal-clear">Limpiar</button></div>
+      <p class="hint">Una línea por medición. Si hay réplicas podés poner varias señales después de x (por ejemplo «4 9,0 9,2 9,1») o repetir la línea. Hacé clic en un punto del gráfico para excluirlo.</p>
+    </section>
+    <section class="stack" id="out-cal" aria-live="polite"></section>
+  </main>
+
+  <main class="layout" id="panel-adiciones" role="tabpanel" aria-labelledby="tab-adiciones" hidden>
+    <section class="panel" aria-labelledby="h-add">
+      <h2 id="h-add">Método de las adiciones estándar</h2>
+      <div class="field"><label for="add-ex">Ejemplo</label>
+        <select id="add-ex"><option value="0">Cinco adiciones, buena linealidad</option><option value="1">Pocas adiciones y más dispersión</option></select></div>
+      <div class="field"><label for="add-data">Datos: concentración añadida y señal</label><textarea id="add-data" rows="8" spellcheck="false"></textarea><span class="count" id="add-count"></span></div>
+      <div class="two">
+        <div class="field"><label for="add-xn">Unidad de la adición</label><input id="add-xn" autocomplete="off"></div>
+        <div class="field"><label for="add-yn">Nombre de la señal</label><input id="add-yn" autocomplete="off"></div>
+      </div>
+      <div class="row"><button type="button" id="add-load">Cargar ejemplo</button><button type="button" id="add-clear">Limpiar</button></div>
+      <p class="hint">La primera línea suele ser la muestra sin adición (x = 0). La concentración de la muestra es el valor absoluto de la intersección de la recta con el eje x.</p>
+    </section>
+    <section class="stack" id="out-add" aria-live="polite"></section>
+  </main>
+
+  <main class="layout" id="panel-ponderada" role="tabpanel" aria-labelledby="tab-ponderada" hidden>
+    <section class="panel" aria-labelledby="h-w">
+      <h2 id="h-w">Regresión ponderada</h2>
+      <div class="field"><label for="w-ex">Ejemplo</label>
+        <select id="w-ex"><option value="0">Dispersión creciente con la concentración</option><option value="1">Dispersión constante</option></select></div>
+      <div class="field"><label for="w-data">Datos: x y réplicas de y en cada línea</label><textarea id="w-data" rows="9" spellcheck="false"></textarea><span class="count" id="w-count"></span></div>
+      <div class="field"><label for="w-y0">Señal de la muestra problema (réplicas de y₀)</label><textarea id="w-y0" rows="2" spellcheck="false"></textarea></div>
+      <div class="row"><button type="button" id="w-load">Cargar ejemplo</button><button type="button" id="w-clear">Limpiar</button></div>
+      <p class="hint">Cada línea es un nivel de concentración: x seguido de al menos 2 réplicas de la señal. Los pesos son wᵢ = sᵢ⁻² / (Σ sᵢ⁻² / n), con sᵢ la desviación estándar de las réplicas de cada nivel.</p>
+    </section>
+    <section class="stack" id="out-w" aria-live="polite"></section>
+  </main>
+
+  <main class="layout" id="panel-robusta" role="tabpanel" aria-labelledby="tab-robusta" hidden>
+    <section class="panel" aria-labelledby="h-rb">
+      <h2 id="h-rb">Regresión robusta</h2>
+      <div class="field"><label for="rb-ex">Ejemplo</label>
+        <select id="rb-ex"><option value="0">Un punto atípico</option><option value="1">Sin atípicos</option><option value="2">Dos puntos atípicos</option></select></div>
+      <div class="field"><label for="rb-data">Datos: x e y en cada línea</label><textarea id="rb-data" rows="9" spellcheck="false"></textarea><span class="count" id="rb-count"></span></div>
+      <div class="row"><button type="button" id="rb-load">Cargar ejemplo</button><button type="button" id="rb-clear">Limpiar</button></div>
+      <p class="hint">Compara la recta de mínimos cuadrados con tres métodos resistentes a atípicos: mediana de pendientes de Theil-Sen, mediana repetida de Siegel y mediana mínima de cuadrados (LMS).</p>
+    </section>
+    <section class="stack" id="out-rb" aria-live="polite"></section>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* ---------- Funciones especiales ---------- */
+function lgamma(x) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+    -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, tmp = x + 5.5;
+  tmp -= (x + 0.5) * Math.log(tmp);
+  let ser = 1.000000000190015;
+  for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+  return -tmp + Math.log(2.5066282746310005 * ser / x);
+}
+
+function erfcPos(x) {
+  if (x === 0) return 1;
+  if (x < 2.5) {
+    let term = x, sum = x;
+    for (let n = 1; n < 200; n++) {
+      term *= 2 * x * x / (2 * n + 1);
+      sum += term;
+      if (term < 1e-17 * sum) break;
+    }
+    return 1 - 2 / Math.sqrt(Math.PI) * Math.exp(-x * x) * sum;
+  }
+  let t = x;
+  for (let n = 60; n >= 1; n--) t = x + (n / 2) / t;
+  return Math.exp(-x * x) / Math.sqrt(Math.PI) / t;
+}
+function erfc(x) { return x >= 0 ? erfcPos(x) : 2 - erfcPos(-x); }
+function normcdf(x) {
+  if (x > 8.5) return 1;
+  if (x < -38) return 0;
+  return 0.5 * erfc(-x / Math.SQRT2);
+}
+
+function betacf(a, b, x) {
+  const MAXIT = 400, EPS = 3e-15, FPMIN = 1e-300;
+  const qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= MAXIT; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+  return 1 - bt * betacf(b, a, 1 - x) / b;
+}
+/* p-valor (cola superior) de una F con d1 y d2 grados de libertad */
+function pfUpper(F, d1, d2) {
+  if (!(F > 0)) return 1;
+  return ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2);
+}
+
+/* ---------- Rango studentizado (Tukey) ---------- */
+const ZN = 120, ZLO = -8, ZHI = 8, ZH = (ZHI - ZLO) / ZN;
+const ZG = [], PG = [], FG = [];
+for (let i = 0; i <= ZN; i++) {
+  const z = ZLO + i * ZH;
+  ZG.push(z);
+  PG.push(normcdf(z));
+  FG.push(Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI));
+}
+/* P(rango de k normales estándar <= w) */
+function rangeCdf(w, k) {
+  if (w <= 0) return 0;
+  if (w >= 16) return 1;
+  let s = 0;
+  for (let i = 0; i <= ZN; i++) {
+    const d = PG[i] - normcdf(ZG[i] - w);
+    const v = FG[i] * Math.pow(d, k - 1);
+    s += ((i === 0 || i === ZN) ? 1 : (i % 2 ? 4 : 2)) * v;
+  }
+  return Math.min(1, k * s * ZH / 3);
+}
+/* P(Q <= q) para k grupos y df grados de libertad del error */
+function ptukey(q, k, df) {
+  if (!(q > 0)) return 0;
+  if (df > 5000) return rangeCdf(q, k);
+  const SN = 240;
+  const sd = 10 / Math.sqrt(2 * df);
+  const lo = Math.max(0, 1 - sd), hi = 1 + sd;
+  const h = (hi - lo) / SN;
+  const logc = Math.log(2) + (df / 2) * Math.log(df / 2) - lgamma(df / 2);
+  let num = 0, den = 0;
+  for (let i = 0; i <= SN; i++) {
+    const s = lo + i * h;
+    let f;
+    if (s <= 0) f = df === 1 ? Math.exp(logc) : 0;
+    else f = Math.exp(logc + (df - 1) * Math.log(s) - df * s * s / 2);
+    if (f === 0) continue;
+    const c = (i === 0 || i === SN) ? 1 : (i % 2 ? 4 : 2);
+    num += c * f * rangeCdf(q * s, k);
+    den += c * f;
+  }
+  return num / den;
+}
+/* valor crítico q tal que P(Q <= q) = p */
+function qtukey(p, k, df) {
+  let lo = 0, hi = 10;
+  while (ptukey(hi, k, df) < p && hi < 5000) { lo = hi; hi *= 2; }
+  for (let i = 0; i < 42; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptukey(mid, k, df) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/* ---------- ANOVA ---------- */
+function median(a) {
+  const s = a.slice().sort((x, y) => x - y), n = s.length;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+}
+function oneWay(groups) {
+  const k = groups.length;
+  const ns = groups.map(g => g.length);
+  const N = ns.reduce((a, b) => a + b, 0);
+  const means = groups.map(g => g.reduce((a, b) => a + b, 0) / g.length);
+  let grand = 0;
+  groups.forEach(g => g.forEach(v => { grand += v; }));
+  grand /= N;
+  let ssb = 0, ssw = 0;
+  groups.forEach((g, i) => {
+    ssb += ns[i] * (means[i] - grand) * (means[i] - grand);
+    g.forEach(v => { ssw += (v - means[i]) * (v - means[i]); });
+  });
+  const dfb = k - 1, dfw = N - k;
+  const msb = ssb / dfb, msw = ssw / dfw;
+  const F = msb / msw;
+  return { k, N, ns, means, grand, ssb, ssw, sst: ssb + ssw, dfb, dfw, dfT: N - 1, msb, msw, F, p: pfUpper(F, dfb, dfw) };
+}
+
+/* Letras de grupos homogéneos (insert-absorb) */
+function compactLetters(order, sigFn) {
+  let sets = [new Set(order)];
+  for (let x = 0; x < order.length; x++) {
+    for (let y = x + 1; y < order.length; y++) {
+      const a = order[x], b = order[y];
+      if (!sigFn(a, b)) continue;
+      const next = [];
+      sets.forEach(s => {
+        if (s.has(a) && s.has(b)) {
+          const s1 = new Set(s); s1.delete(a);
+          const s2 = new Set(s); s2.delete(b);
+          next.push(s1, s2);
+        } else next.push(s);
+      });
+      sets = next.filter(s => s.size > 0);
+      sets = sets.filter((s, i) => !sets.some((t, j) => j !== i && t.size >= s.size &&
+        [...s].every(v => t.has(v)) && (t.size > s.size || j < i)));
+    }
+  }
+  const rank = new Map(order.map((g, i) => [g, i]));
+  sets.sort((s, t) => Math.min(...[...s].map(v => rank.get(v))) - Math.min(...[...t].map(v => rank.get(v))));
+  const letters = {};
+  order.forEach(g => { letters[g] = ''; });
+  sets.forEach((s, i) => {
+    const ch = String.fromCharCode(97 + i);
+    s.forEach(g => { letters[g] += ch; });
+  });
+  return letters;
+}
+
+/* data: [{name, x:[...]}] */
+function analyze(data, alpha) {
+  const g = data.filter(d => d.x.length > 0);
+  const k = g.length;
+  if (k < 2) return { error: 'groups' };
+  const N = g.reduce((s, d) => s + d.x.length, 0);
+  if (N - k < 1) return { error: 'df' };
+  const an = oneWay(g.map(d => d.x));
+  if (!(an.ssw > 0)) return { error: 'variance' };
+
+  const groups = g.map((d, i) => {
+    const n = d.x.length;
+    let mn = Infinity, mx = -Infinity;
+    d.x.forEach(v => { if (v < mn) mn = v; if (v > mx) mx = v; });
+    const ss = d.x.reduce((s, v) => s + (v - an.means[i]) * (v - an.means[i]), 0);
+    return { name: d.name, x: d.x, n, mean: an.means[i], sd: n > 1 ? Math.sqrt(ss / (n - 1)) : null, min: mn, max: mx };
+  });
+
+  const eta2 = an.ssb / an.sst;
+  const omega2 = Math.max(0, (an.ssb - an.dfb * an.msw) / (an.sst + an.msw));
+
+  /* Levene (Brown-Forsythe) */
+  let levene = null;
+  const zs = g.map(d => { const m = median(d.x); return d.x.map(v => Math.abs(v - m)); });
+  const lv = oneWay(zs);
+  if (lv.ssw > 0) levene = { F: lv.F, dfb: lv.dfb, dfw: lv.dfw, p: lv.p };
+
+  /* Tukey HSD (Tukey-Kramer si hay tamaños distintos) */
+  const qcrit = qtukey(1 - alpha, k, an.dfw);
+  const pairs = [];
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      const diff = groups[i].mean - groups[j].mean;
+      const se = Math.sqrt(an.msw / 2 * (1 / groups[i].n + 1 / groups[j].n));
+      const q = Math.abs(diff) / se;
+      const p = Math.max(0, 1 - ptukey(q, k, an.dfw));
+      pairs.push({ i, j, a: groups[i].name, b: groups[j].name, diff, se, q, p,
+        lo: diff - qcrit * se, hi: diff + qcrit * se, sig: p < alpha });
+    }
+  }
+  const order = groups.map((_, i) => i).sort((a, b) => groups[b].mean - groups[a].mean);
+  const sigSet = new Set(pairs.filter(p => p.sig).map(p => p.i + '-' + p.j));
+  const letters = compactLetters(order, (a, b) => sigSet.has(Math.min(a, b) + '-' + Math.max(a, b)));
+  groups.forEach((gr, i) => { gr.letters = letters[i]; });
+
+  return {
+    alpha, k, N, anova: an, groups, eta2, omega2, levene, qcrit, pairs,
+    balanced: groups.every(x => x.n === groups[0].n)
+  };
+}
+
+
+/* ---------- Test t ---------- */
+function meanOf(a) { let s = 0; for (const v of a) s += v; return s / a.length; }
+function sdOf(a, m) {
+  if (a.length < 2) return NaN;
+  let s = 0;
+  for (const v of a) s += (v - m) * (v - m);
+  return Math.sqrt(s / (a.length - 1));
+}
+/* P(T > t) para una t de Student con df grados de libertad */
+function ptUpper(t, df) {
+  const half = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5);
+  return t >= 0 ? half : 1 - half;
+}
+function tpdf(t, df) {
+  return Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * Math.PI) - (df + 1) / 2 * Math.log1p(t * t / df));
+}
+/* alt: 'two' | 'greater' | 'less' */
+function pValueT(t, df, alt) {
+  if (alt === 'two') return Math.min(1, 2 * ptUpper(Math.abs(t), df));
+  if (alt === 'greater') return ptUpper(t, df);
+  return ptUpper(-t, df);
+}
+/* t > 0 tal que P(T > t) = u */
+function qtUpper(u, df) {
+  let lo = 0, hi = 1;
+  while (ptUpper(hi, df) > u && hi < 1e9) hi *= 2;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptUpper(mid, df) > u) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function tCritical(alt, alpha, df) {
+  if (alt === 'two') return qtUpper(alpha / 2, df);
+  return (alt === 'greater' ? 1 : -1) * qtUpper(alpha, df);
+}
+
+function oneSampleT(x, mu0, alt, alpha) {
+  const n = x.length;
+  if (n < 2) return { error: 'n' };
+  const m = meanOf(x), s = sdOf(x, m);
+  if (!(s > 0)) return { error: 'variance' };
+  const se = s / Math.sqrt(n), t = (m - mu0) / se, df = n - 1;
+  const tq = qtUpper(alpha / 2, df);
+  return {
+    n, mean: m, sd: s, se, t, df, mu0, alt, alpha,
+    p: pValueT(t, df, alt), tcrit: tCritical(alt, alpha, df),
+    ci: [m - tq * se, m + tq * se], d: (m - mu0) / s
+  };
+}
+
+function twoSampleT(x1, x2, alt, alpha) {
+  const n1 = x1.length, n2 = x2.length;
+  if (n1 < 2 || n2 < 2) return { error: 'n' };
+  const m1 = meanOf(x1), m2 = meanOf(x2), s1 = sdOf(x1, m1), s2 = sdOf(x2, m2);
+  if (!(s1 > 0) && !(s2 > 0)) return { error: 'variance' };
+  const diff = m1 - m2;
+  const sp2 = ((n1 - 1) * s1 * s1 + (n2 - 1) * s2 * s2) / (n1 + n2 - 2);
+  const v1 = s1 * s1 / n1, v2 = s2 * s2 / n2;
+  const build = (se, df) => {
+    const t = diff / se, tq = qtUpper(alpha / 2, df);
+    return { t, df, se, diff, p: pValueT(t, df, alt), tcrit: tCritical(alt, alpha, df), ci: [diff - tq * se, diff + tq * se] };
+  };
+  const student = build(Math.sqrt(sp2 * (1 / n1 + 1 / n2)), n1 + n2 - 2);
+  const welch = build(Math.sqrt(v1 + v2), (v1 + v2) * (v1 + v2) / (v1 * v1 / (n1 - 1) + v2 * v2 / (n2 - 1)));
+
+  /* Levene (Brown-Forsythe) */
+  const z1 = x1.map(v => Math.abs(v - median(x1))), z2 = x2.map(v => Math.abs(v - median(x2)));
+  const lv = oneWay([z1, z2]);
+  const lev = lv.ssw > 0 ? { F: lv.F, dfb: lv.dfb, dfw: lv.dfw, p: lv.p } : null;
+  /* Prueba F de razón de varianzas (bilateral) */
+  let ftest = null;
+  if (s1 > 0 && s2 > 0) {
+    const f = s1 * s1 / (s2 * s2);
+    const pu = pfUpper(f, n1 - 1, n2 - 1), pl = pfUpper(1 / f, n2 - 1, n1 - 1);
+    ftest = { f, df1: n1 - 1, df2: n2 - 1, p: Math.min(1, 2 * Math.min(pu, pl)) };
+  }
+  const homogeneous = !!(lev && lev.p >= alpha);
+  return {
+    n1, n2, m1, m2, s1, s2, se1: s1 / Math.sqrt(n1), se2: s2 / Math.sqrt(n2),
+    sp: Math.sqrt(sp2), d: diff / Math.sqrt(sp2), alt, alpha,
+    lev, ftest, homogeneous, chosen: homogeneous ? 'student' : 'welch', student, welch
+  };
+}
+
+
+/* ---------- Normalidad (Shapiro-Wilk) y valores atípicos (Grubbs) ---------- */
+/* Cuantil de la normal estándar por bisección sobre la CDF */
+function qnorm(p) {
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  let lo = -40, hi = 40;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (normcdf(mid) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function polyEval(cc, x) {
+  const nord = cc.length;
+  let ret = cc[0];
+  if (nord > 1) {
+    let p = x * cc[nord - 1];
+    for (let j = nord - 2; j > 0; j--) p = (p + cc[j]) * x;
+    ret += p;
+  }
+  return ret;
+}
+/* Shapiro-Wilk con la aproximación de Royston (1995), válido para 3 <= n <= 5000 */
+function shapiroWilk(xs) {
+  const x = xs.slice().sort((a, b) => a - b), n = x.length;
+  if (n < 3 || n > 5000) return null;
+  const range = x[n - 1] - x[0];
+  if (!(range > 1e-19)) return null;
+  const nn2 = Math.floor(n / 2), a = new Array(nn2 + 1).fill(0);
+  const g = [-2.273, 0.459];
+  const c1 = [0, 0.221157, -0.147981, -2.07119, 4.434685, -2.706056];
+  const c2 = [0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633];
+  const c3 = [0.544, -0.39978, 0.025054, -6.714e-4];
+  const c4 = [1.3822, -0.77857, 0.062767, -0.0020322];
+  const c5 = [-1.5861, -0.31082, -0.083751, 0.0038915];
+  const c6 = [-0.4803, -0.082676, 0.0030302];
+  if (n === 3) {
+    a[1] = Math.SQRT1_2;
+  } else {
+    const an25 = n + 0.25;
+    let summ2 = 0;
+    for (let i = 1; i <= nn2; i++) { a[i] = qnorm((i - 0.375) / an25); summ2 += a[i] * a[i]; }
+    summ2 *= 2;
+    const ssumm2 = Math.sqrt(summ2), rsn = 1 / Math.sqrt(n);
+    const a1 = polyEval(c1, rsn) - a[1] / ssumm2;
+    let i1, fac;
+    if (n > 5) {
+      i1 = 3;
+      const a2 = -a[2] / ssumm2 + polyEval(c2, rsn);
+      fac = Math.sqrt((summ2 - 2 * a[1] * a[1] - 2 * a[2] * a[2]) / (1 - 2 * a1 * a1 - 2 * a2 * a2));
+      a[2] = a2;
+    } else {
+      i1 = 2;
+      fac = Math.sqrt((summ2 - 2 * a[1] * a[1]) / (1 - 2 * a1 * a1));
+    }
+    a[1] = a1;
+    for (let i = i1; i <= nn2; i++) a[i] /= -fac;
+  }
+  const c = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const j = n - 1 - i;
+    c[i] = i < j ? -a[1 + i] : i > j ? a[1 + j] : 0;
+  }
+  let sa = 0, sx = 0;
+  for (let i = 0; i < n; i++) { sa += c[i]; sx += x[i] / range; }
+  sa /= n; sx /= n;
+  let ssa = 0, ssx = 0, sax = 0;
+  for (let i = 0; i < n; i++) {
+    const asa = c[i] - sa, xsx = x[i] / range - sx;
+    ssa += asa * asa; ssx += xsx * xsx; sax += asa * xsx;
+  }
+  const ssassx = Math.sqrt(ssa * ssx);
+  const w1 = (ssassx - sax) * (ssassx + sax) / (ssa * ssx);
+  const W = Math.min(1, 1 - w1);
+  if (n === 3) {
+    const pw = 1.90985931710274 * (Math.asin(Math.sqrt(W)) - 1.04719755119660);
+    return { W, p: Math.max(0, pw), n };
+  }
+  let y = Math.log(w1), m, s;
+  const xx = Math.log(n);
+  if (n <= 11) {
+    const gamma = polyEval(g, n);
+    if (y >= gamma) return { W, p: 1e-99, n };
+    y = -Math.log(gamma - y);
+    m = polyEval(c3, n);
+    s = Math.exp(polyEval(c4, n));
+  } else {
+    m = polyEval(c5, xx);
+    s = Math.exp(polyEval(c6, xx));
+  }
+  return { W, p: 0.5 * erfc((y - m) / s / Math.SQRT2), n };
+}
+
+/* Prueba de Grubbs (bilateral) para el valor más extremo */
+function grubbsTest(x, alpha) {
+  const n = x.length;
+  if (n < 3) return null;
+  const m = meanOf(x), s = sdOf(x, m);
+  if (!(s > 0)) return { n, constant: true };
+  let idx = 0, best = -1;
+  for (let i = 0; i < n; i++) {
+    const dev = Math.abs(x[i] - m);
+    if (dev > best) { best = dev; idx = i; }
+  }
+  const G = best / s;
+  const denom = (n - 1) * (n - 1) - n * G * G;
+  const t2 = denom > 1e-12 ? n * (n - 2) * G * G / denom : Infinity;
+  const p = t2 === Infinity ? 0 : Math.min(1, 2 * n * ptUpper(Math.sqrt(t2), n - 2));
+  const tc = qtUpper(alpha / (2 * n), n - 2);
+  const Gcrit = (n - 1) / Math.sqrt(n) * Math.sqrt(tc * tc / (n - 2 + tc * tc));
+  return { n, mean: m, sd: s, idx, value: x[idx], G, Gcrit, p, outlier: G > Gcrit };
+}
+/* Grubbs repetido: quita el atípico detectado y vuelve a probar */
+function grubbsIter(x, alpha) {
+  let cur = x.map((v, i) => ({ v, i }));
+  const steps = [], outliers = [];
+  while (cur.length >= 3 && outliers.length < 5) {
+    const g = grubbsTest(cur.map(o => o.v), alpha);
+    if (!g || g.constant) { if (!steps.length) steps.push(g); break; }
+    g.index = cur[g.idx].i;
+    steps.push(g);
+    if (!g.outlier) break;
+    outliers.push({ value: g.value, index: g.index });
+    cur.splice(g.idx, 1);
+  }
+  return { steps, first: steps[0] || null, outliers };
+}
+/* Orden del paso previo: 1) Grubbs sobre todos los datos, 2) se quitan los atípicos si excl, 3) Shapiro-Wilk sobre lo que queda */
+function screenData(x, alpha, excl) {
+  const gi = grubbsIter(x, alpha);
+  const set = new Set(gi.outliers.map(o => o.index));
+  const cut = !!excl && set.size > 0;
+  const used = cut ? x.filter((_, i) => !set.has(i)) : x;
+  return { n: x.length, gi, set, cut, used, ex: cut ? gi.outliers.map(o => o.value) : [], sw: shapiroWilk(used) };
+}
+
+
+/* ---------- Exactitud: chi², F, Wilcoxon, regresión, Horwitz, Dixon, depuración y casos ---------- */
+
+/* Gamma incompleta regularizada superior Q(a, x) */
+function gammaQ(a, x) {
+  if (x <= 0) return 1;
+  const lg = lgamma(a);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum;
+    for (let n = 0; n < 2000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; }
+    return 1 - sum * Math.exp(-x + a * Math.log(x) - lg);
+  }
+  let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;
+  for (let i = 1; i < 2000; i++) {
+    const an = -i * (i - a);
+    b += 2;
+    d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 1e-16) break;
+  }
+  return Math.exp(-x + a * Math.log(x) - lg) * h;
+}
+function chi2Upper(x, k) { return gammaQ(k / 2, x / 2); }
+/* x tal que P(chi²_k > x) = alpha */
+function chi2CritUpper(alpha, k) {
+  let lo = 0, hi = Math.max(1, k);
+  while (chi2Upper(hi, k) > alpha && hi < 1e9) hi *= 2;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (chi2Upper(mid, k) > alpha) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+/* f tal que P(F > f) = alpha */
+function fCritUpper(alpha, d1, d2) {
+  let lo = 0, hi = 1;
+  while (pfUpper(hi, d1, d2) > alpha && hi < 1e12) hi *= 2;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (pfUpper(mid, d1, d2) > alpha) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+
+/* ---------- Dispersión robusta ---------- */
+function madOf(x) { const m = median(x); return median(x.map(v => Math.abs(v - m))); }
+
+/* ---------- Wilcoxon de rangos con signo (contra 0), ceros descartados ---------- */
+function wilcoxonSigned(d) {
+  const nz = d.filter(v => v !== 0), n = nz.length;
+  if (n < 1) return null;
+  const ab = nz.map((v, i) => ({ a: Math.abs(v), s: v > 0 ? 1 : -1, i })).sort((p, q) => p.a - q.a);
+  const ranks = new Array(n);
+  let ties = 0, hasTies = false;
+  for (let i = 0; i < n;) {
+    let j = i;
+    while (j + 1 < n && ab[j + 1].a === ab[i].a) j++;
+    const r = (i + j) / 2 + 1, t = j - i + 1;
+    if (t > 1) { hasTies = true; ties += t * t * t - t; }
+    for (let k = i; k <= j; k++) ranks[k] = r;
+    i = j + 1;
+  }
+  let wp = 0, wm = 0;
+  for (let k = 0; k < n; k++) { if (ab[k].s > 0) wp += ranks[k]; else wm += ranks[k]; }
+  const zeros = d.length - n;
+  const exact = n <= 50 && !hasTies && zeros === 0;
+  let p, z = null;
+  if (exact) {
+    const tot = n * (n + 1) / 2, cnt = new Float64Array(tot + 1);
+    cnt[0] = 1;
+    for (let r = 1; r <= n; r++) for (let s = tot; s >= r; s--) cnt[s] += cnt[s - r];
+    const total = Math.pow(2, n), w = Math.min(wp, wm);
+    let cum = 0;
+    for (let s = 0; s <= w; s++) cum += cnt[s];
+    p = Math.min(1, 2 * cum / total);
+  } else {
+    const mu = n * (n + 1) / 4, sd = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - ties / 48);
+    const dd = wp - mu;
+    z = (Math.abs(dd) - 0.5) / sd;
+    p = z <= 0 ? 1 : Math.min(1, 2 * (1 - normcdf(z)));
+  }
+  return { n, wp, wm, w: Math.min(wp, wm), p, exact, z, zeros };
+}
+
+/* ---------- Regresión lineal simple y = a + b x con IC ---------- */
+function linReg(x, y, alpha) {
+  const n = x.length;
+  if (n < 3) return null;
+  const mx = meanOf(x), my = meanOf(y);
+  let sxx = 0, sxy = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxx += (x[i] - mx) * (x[i] - mx); sxy += (x[i] - mx) * (y[i] - my); syy += (y[i] - my) * (y[i] - my); }
+  if (!(sxx > 0)) return null;
+  const b = sxy / sxx, a = my - b * mx;
+  let sse = 0;
+  for (let i = 0; i < n; i++) { const e = y[i] - (a + b * x[i]); sse += e * e; }
+  const df = n - 2, s = Math.sqrt(sse / df), seb = s / Math.sqrt(sxx), sea = s * Math.sqrt(1 / n + mx * mx / sxx);
+  const tc = qtUpper(alpha / 2, df);
+  const r2 = syy > 0 ? 1 - sse / syy : 1;
+  return { n, df, slope: b, intercept: a, seSlope: seb, seInt: sea, s, tc, r2, r: syy > 0 ? sxy / Math.sqrt(sxx * syy) : NaN,
+    ciSlope: [b - tc * seb, b + tc * seb], ciInt: [a - tc * sea, a + tc * sea], mx, my, sxx };
+}
+
+/* ---------- Horwitz (C = fracción másica adimensional) ---------- */
+function horwitzSD(C, thompson) {
+  if (thompson) { if (C < 1.2e-7) return 0.22 * C; if (C > 0.138) return 0.01 * Math.sqrt(C); }
+  return 0.02 * Math.pow(C, 0.8495);
+}
+function horwitzRSD(C, thompson) { return horwitzSD(C, thompson) / C * 100; }
+
+/* ---------- Dixon (Q = r10, bilateral, n = 3..30), valores críticos por simulación ---------- */
+const DIXON = {"0.10":[0.942,0.766,0.642,0.563,0.507,0.467,0.436,0.412,0.391,0.375,0.361,0.349,0.338,0.329,0.321,0.313,0.306,0.301,0.295,0.289,0.285,0.28,0.276,0.273,0.269,0.266,0.262,0.259],"0.05":[0.97,0.829,0.71,0.628,0.569,0.525,0.492,0.466,0.443,0.426,0.41,0.397,0.385,0.375,0.366,0.357,0.35,0.344,0.337,0.331,0.326,0.321,0.317,0.313,0.309,0.305,0.301,0.298],"0.01":[0.994,0.921,0.824,0.742,0.681,0.633,0.596,0.566,0.541,0.521,0.502,0.487,0.473,0.462,0.451,0.441,0.433,0.425,0.418,0.411,0.405,0.399,0.394,0.39,0.385,0.38,0.376,0.372]};
+function dixonTest(x, alpha) {
+  const n = x.length;
+  if (n < 3 || n > 30) return { unavailable: n < 3 ? 'n' : 'n30' };
+  const s = x.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+  const range = s[n - 1].v - s[0].v;
+  if (!(range > 0)) return { constant: true };
+  const qlo = (s[1].v - s[0].v) / range, qhi = (s[n - 1].v - s[n - 2].v) / range;
+  const hi = qhi >= qlo, Q = hi ? qhi : qlo, pt = hi ? s[n - 1] : s[0];
+  const key = alpha <= 0.02 ? '0.01' : alpha <= 0.075 ? '0.05' : '0.10';
+  const crit = DIXON[key][n - 3];
+  return { stat: Q, crit, pos: pt.i, value: pt.v, flagged: Q > crit, flaggedPos: Q > crit ? [pt.i] : [], p: null };
+}
+
+/* ---------- Depuración de una serie: normalidad, atípicos y enfoque ---------- */
+/* cfg: { alpha, outTest: 'grubbs' | 'z' | 'dixon', mode: 'auto' | 'param' | 'robust' } */
+function screenSeries(x, cfg) {
+  const n = x.length, alpha = cfg.alpha;
+  const mean = n ? meanOf(x) : NaN, sd = n > 1 ? sdOf(x, mean) : NaN;
+  const med = n ? median(x) : NaN, mad = n ? madOf(x) : NaN;
+  let sRob = 1.4826 * mad, madZero = false;
+  if (!(sRob > 0) && sd > 0) { sRob = sd; madZero = true; }
+  const norm = n >= 3 ? shapiroWilk(x) : null;
+  const mode = cfg.mode === 'auto' ? (norm && norm.p < alpha ? 'robust' : 'param') : cfg.mode;
+  const center = mode === 'robust' ? med : mean, spread = mode === 'robust' ? sRob : sd;
+  let out;
+  if (cfg.outTest === 'dixon') out = dixonTest(x, alpha);
+  else if (cfg.outTest === 'z') {
+    if (n < 3) out = { unavailable: 'n' };
+    else if (!(spread > 0)) out = { constant: true };
+    else {
+      const zc = qnorm(1 - alpha / 2), zs = x.map(v => (v - center) / spread);
+      let pos = 0;
+      zs.forEach((z, i) => { if (Math.abs(z) > Math.abs(zs[pos])) pos = i; });
+      const fl = [];
+      zs.forEach((z, i) => { if (Math.abs(z) > zc) fl.push(i); });
+      out = { stat: Math.abs(zs[pos]), crit: zc, pos, value: x[pos], flagged: fl.length > 0, flaggedPos: fl, zs, p: null };
+    }
+  } else {
+    const g = grubbsTest(x, alpha);
+    if (!g) out = { unavailable: 'n' };
+    else if (g.constant) out = { constant: true };
+    else out = { stat: g.G, crit: g.Gcrit, pos: g.idx, value: g.value, flagged: g.outlier, flaggedPos: g.outlier ? [g.idx] : [], p: g.p, gMean: g.mean, gSd: g.sd };
+  }
+  out.method = cfg.outTest;
+  return { x, n, mean, sd, median: med, mad, sRob, madZero, norm, normal: !!(norm && norm.p >= alpha), mode, center, spread,
+    rsd: center !== 0 && spread >= 0 ? spread / Math.abs(center) * 100 : NaN, out };
+}
+
+/* ---------- Caso 1: MRC ---------- */
+function case1Calc(r, p) {
+  const n = r.n, alpha = p.alpha, u = p.U / p.k;
+  if (n < 2) return { error: 'n' };
+  if (!(r.spread > 0)) return { error: 'spread' };
+  const s = r.spread, c = r.center, res = { n, mode: r.mode, center: c, s, xref: p.xref, U: p.U, k: p.k, u, bias: c - p.xref };
+  if (r.mode === 'param') {
+    const se = s / Math.sqrt(n), df = n - 1, t = (c - p.xref) / se, tc = qtUpper(alpha / 2, df);
+    res.test = { kind: 't', se, df, t, tcrit: tc, p: pValueT(t, df, 'two'), ci: [c - tc * se, c + tc * se] };
+  } else {
+    const w = wilcoxonSigned(r.x.map(v => v - p.xref));
+    res.test = w ? { kind: 'w', w: w.w, wp: w.wp, wm: w.wm, n: w.n, p: w.p, exact: w.exact, z: w.z } : { kind: 'w', p: NaN };
+  }
+  if (u > 0) {
+    const chi = (n - 1) * s * s / (u * u);
+    res.chi = { chi, df: n - 1, crit: chi2CritUpper(alpha, n - 1), p: chi2Upper(chi, n - 1) };
+  }
+  const C = p.xref * p.factor;
+  res.C = C;
+  res.sigmaH = horwitzSD(C, p.thompson) / p.factor;
+  res.rsdH = horwitzRSD(C, p.thompson);
+  res.z = (c - p.xref) / res.sigmaH;
+  res.Ic = Math.abs(c - p.xref) / Math.sqrt(s * s + u * u);
+  const zOk = Math.abs(res.z) <= 2, icOk = res.Ic < 1;
+  res.zClass = zOk ? 'ok' : Math.abs(res.z) < 3 ? 'dudoso' : 'fail';
+  res.verdict = icOk && zOk ? 'ok' : (icOk || zOk ? 'review' : 'fail');
+  return res;
+}
+
+/* ---------- Caso 2: fortificación y recuperación ---------- */
+function case2Calc(base, spike, p) {
+  const alpha = p.alpha;
+  if (base.n < 1 || spike.n < 2) return { error: 'n' };
+  if (!(p.added > 0)) return { error: 'added' };
+  const b = base.center, rec = spike.x.map(y => (y - b) / p.added * 100), n = rec.length;
+  const mode = spike.mode;
+  const mR = meanOf(rec), sR = sdOf(rec, mR), medR = median(rec);
+  let sRob = 1.4826 * madOf(rec), madZero = false;
+  if (!(sRob > 0) && sR > 0) { sRob = sR; madZero = true; }
+  const center = mode === 'robust' ? medR : mR, spread = mode === 'robust' ? sRob : sR;
+  if (!(spread > 0)) return { error: 'spread' };
+  const res = { n, mode, base: b, baseMode: base.mode, rec, center, spread, madZero, rmin: p.rmin, rmax: p.rmax, added: p.added };
+  res.rsd = spread / Math.abs(center) * 100;
+  const C = p.added * p.factor;
+  res.C = C;
+  res.rsdH = horwitzRSD(C, p.thompson);
+  res.horrat = res.rsd / res.rsdH;
+  res.inRange = center >= p.rmin && center <= p.rmax;
+  if (mode === 'param') {
+    const se = spread / Math.sqrt(n), df = n - 1, tc = qtUpper(alpha / 2, df), t = (center - 100) / se;
+    res.test = { kind: 't', se, df, t, tcrit: tc, p: pValueT(t, df, 'two'), ci: [center - tc * se, center + tc * se] };
+  } else {
+    const w = wilcoxonSigned(rec.map(v => v - 100));
+    res.test = w ? { kind: 'w', w: w.w, n: w.n, p: w.p, exact: w.exact } : { kind: 'w', p: NaN };
+  }
+  res.verdict = !res.inRange ? 'fail' : res.rsd <= res.rsdH ? 'ok' : res.rsd <= 2 * res.rsdH ? 'review' : 'fail';
+  return res;
+}
+
+/* ---------- Caso 3: métodos pareados. d: resultado de screenSeries sobre D; xs, ys: pares activos ---------- */
+function case3Calc(xs, ys, d, alpha) {
+  const n = xs.length;
+  if (n < 3 || d.n !== n) return { error: 'n' };
+  const res = { n, mode: d.mode, dMean: d.mean, dSd: d.sd, dMedian: d.median, dSRob: d.sRob };
+  if (d.mode === 'param') {
+    if (!(d.sd > 0)) return { error: 'spread' };
+    const se = d.sd / Math.sqrt(n), df = n - 1, t = d.mean / se, tc = qtUpper(alpha / 2, df);
+    res.test = { kind: 't', se, df, t, tcrit: tc, p: pValueT(t, df, 'two'), ci: [d.mean - tc * se, d.mean + tc * se] };
+  } else {
+    const w = wilcoxonSigned(d.x);
+    res.test = w ? { kind: 'w', w: w.w, wp: w.wp, wm: w.wm, n: w.n, p: w.p, exact: w.exact, z: w.z, zeros: w.zeros } : { kind: 'w', p: NaN };
+  }
+  res.reg = linReg(xs, ys, alpha);
+  const mx = meanOf(xs), my = meanOf(ys), vx = sdOf(xs, mx) ** 2, vy = sdOf(ys, my) ** 2;
+  if (vx > 0 && vy > 0) {
+    const F = vy / vx, pu = pfUpper(F, n - 1, n - 1), pl = pfUpper(1 / F, n - 1, n - 1);
+    const fc = fCritUpper(alpha / 2, n - 1, n - 1);
+    res.f = { F, df: n - 1, p: Math.min(1, 2 * Math.min(pu, pl)), hi: fc, lo: 1 / fc, vx, vy };
+  }
+  const checks = [];
+  checks.push(res.test.p >= alpha);
+  if (res.reg) { checks.push(res.reg.ciSlope[0] <= 1 && 1 <= res.reg.ciSlope[1]); checks.push(res.reg.ciInt[0] <= 0 && 0 <= res.reg.ciInt[1]); }
+  if (res.f) checks.push(res.f.p >= alpha);
+  res.checks = { bias: checks[0], slope: res.reg ? checks[1] : null, int: res.reg ? checks[2] : null, f: res.f ? checks[checks.length - 1] : null };
+  const fails = checks.filter(v => !v).length;
+  res.fails = fails;
+  res.verdict = fails === 0 ? 'ok' : fails === 1 ? 'review' : 'fail';
+  return res;
+}
+
+
+/* ===== Regresión lineal al estilo Miller & Miller (calibración) ===== */
+function sumsOf(x, y) {
+  const n = x.length, mx = meanOf(x), my = meanOf(y);
+  let sxx = 0, sxy = 0, syy = 0;
+  for (let i = 0; i < n; i++) { const dx = x[i] - mx; sxx += dx * dx; sxy += dx * (y[i] - my); syy += (y[i] - my) * (y[i] - my); }
+  return { n, mx, my, sxx, sxy, syy };
+}
+function olsFull(x, y, alpha) {
+  const n = x.length;
+  if (n < 3) return null;
+  const S = sumsOf(x, y);
+  if (!(S.sxx > 0)) return null;
+  const b = S.sxy / S.sxx, a = S.my - b * S.mx, df = n - 2;
+  const yh = x.map(v => a + b * v), e = y.map((v, i) => v - yh[i]);
+  let sse = 0, ssr = 0, sx2 = 0;
+  for (let i = 0; i < n; i++) { sse += e[i] * e[i]; ssr += (yh[i] - S.my) * (yh[i] - S.my); sx2 += x[i] * x[i]; }
+  const s = Math.sqrt(sse / df), tc = qtUpper(alpha / 2, df);
+  const sb = s / Math.sqrt(S.sxx), sa = s * Math.sqrt(sx2 / (n * S.sxx));
+  const r = S.syy > 0 ? S.sxy / Math.sqrt(S.sxx * S.syy) : NaN, r2 = S.syy > 0 ? 1 - sse / S.syy : 1;
+  const res = { n, df, a, b, s, sa, sb, tc, r, r2, ciA: [a - tc * sa, a + tc * sa], ciB: [b - tc * sb, b + tc * sb], sse, ssr, sst: S.syy, mx: S.mx, my: S.my, sxx: S.sxx, yh, e, alpha };
+  res.F = s > 0 ? ssr / (sse / df) : Infinity; res.pF = s > 0 ? pfUpper(res.F, 1, df) : 0;
+  if (Math.abs(r) < 1 && df > 0) { res.tr = Math.abs(r) * Math.sqrt(df) / Math.sqrt(1 - r * r); res.pr = pValueT(res.tr, df, 'two'); } else { res.tr = Infinity; res.pr = 0; }
+  res.tA = sa > 0 ? a / sa : NaN; res.pA = sa > 0 ? pValueT(res.tA, df, 'two') : NaN;
+  res.tB1 = sb > 0 ? (b - 1) / sb : NaN; res.pB1 = sb > 0 ? pValueT(res.tB1, df, 'two') : NaN;
+  res.h = x.map(v => 1 / n + (v - S.mx) * (v - S.mx) / S.sxx);
+  res.rs = e.map((v, i) => s > 0 ? v / (s * Math.sqrt(Math.max(1e-12, 1 - res.h[i]))) : 0);
+  // falta de ajuste con réplicas
+  const g = new Map();
+  x.forEach((v, i) => { const k = String(v); if (!g.has(k)) g.set(k, []); g.get(k).push(y[i]); });
+  const k = g.size;
+  if (k < n && k > 2) {
+    let sspe = 0;
+    g.forEach(arr => { const m = meanOf(arr); arr.forEach(v => { sspe += (v - m) * (v - m); }); });
+    const dpe = n - k, dlof = k - 2, sslof = Math.max(0, sse - sspe);
+    if (sspe > 0) { const F = (sslof / dlof) / (sspe / dpe); res.lof = { k, sspe, dpe, sslof, dlof, F, p: pfUpper(F, dlof, dpe), msLof: sslof / dlof, msPe: sspe / dpe }; }
+  }
+  return res;
+}
+function bandAt(f, xv, kind) {
+  const q = f.s * f.tc * Math.sqrt((kind === 'pred' ? 1 : 0) + 1 / f.n + (xv - f.mx) * (xv - f.mx) / f.sxx);
+  const yv = f.a + f.b * xv; return [yv - q, yv + q];
+}
+/* Interpolación inversa: x0 a partir de la media de m réplicas de y0 */
+function predictX(f, y0, m, alpha) {
+  const x0 = (y0 - f.a) / f.b;
+  const sx = f.s / Math.abs(f.b) * Math.sqrt(1 / m + 1 / f.n + (y0 - f.my) * (y0 - f.my) / (f.b * f.b * f.sxx));
+  const tc = qtUpper(alpha / 2, f.df);
+  return { x0, sx, ci: [x0 - tc * sx, x0 + tc * sx], tc, y0, m };
+}
+function lodLoq(f) { return { lodY: f.a + 3 * f.s, lod: 3 * f.s / f.b, loq: 10 * f.s / f.b }; }
+/* Adiciones estándar: concentración = a/b (valor absoluto de la intersección con el eje x) */
+function stdAdd(f, alpha) {
+  const xe = f.a / f.b;
+  const se = f.s / Math.abs(f.b) * Math.sqrt(1 / f.n + f.my * f.my / (f.b * f.b * f.sxx));
+  const tc = qtUpper(alpha / 2, f.df);
+  return { xe, se, tc, ci: [xe - tc * se, xe + tc * se] };
+}
+/* Regresión ponderada (Miller & Miller): w_i = s_i^-2 / (Σ s_i^-2 / n) sobre las medias de cada nivel */
+function wlsFit(levels, alpha) {
+  const n = levels.length;
+  if (n < 3) return null;
+  const inv = levels.map(l => 1 / (l.s * l.s));
+  const sum = inv.reduce((p, c) => p + c, 0);
+  const w = inv.map(v => v * n / sum);
+  const xs = levels.map(l => l.x), ys = levels.map(l => l.y);
+  let swx = 0, swy = 0, swxx = 0, swxy = 0;
+  for (let i = 0; i < n; i++) { swx += w[i] * xs[i]; swy += w[i] * ys[i]; swxx += w[i] * xs[i] * xs[i]; swxy += w[i] * xs[i] * ys[i]; }
+  const xw = swx / n, yw = swy / n, Sxx = swxx - n * xw * xw;
+  const b = (swxy - n * xw * yw) / Sxx, a = yw - b * xw, df = n - 2;
+  let sse = 0;
+  const e = ys.map((v, i) => v - (a + b * xs[i]));
+  for (let i = 0; i < n; i++) sse += w[i] * e[i] * e[i];
+  const s = Math.sqrt(sse / df), tc = qtUpper(alpha / 2, df);
+  const sb = s / Math.sqrt(Sxx), sa = s * Math.sqrt(swxx / (n * Sxx));
+  const f = { n, df, a, b, s, sa, sb, tc, ciA: [a - tc * sa, a + tc * sa], ciB: [b - tc * sb, b + tc * sb], w, xw, yw, Sxx, e };
+  // desviación estándar en función de x (recta s = c + d·x) para ponderar el punto interpolado
+  const sl = linReg(xs, levels.map(l => l.s), alpha);
+  f.sfun = sl ? (xv => Math.max(1e-12, sl.intercept + sl.slope * xv)) : (() => meanOf(levels.map(l => l.s)));
+  f.invSum = sum;
+  return f;
+}
+function wlsPredict(f, y0, m, alpha) {
+  let x0 = (y0 - f.a) / f.b, w0 = 1;
+  for (let it = 0; it < 5; it++) { const s0 = f.sfun(Math.max(0, x0)); w0 = (1 / (s0 * s0)) / (f.invSum / f.n); }
+  const sx = f.s / Math.abs(f.b) * Math.sqrt(1 / (w0 * m) + 1 / f.n + (y0 - f.yw) * (y0 - f.yw) / (f.b * f.b * f.Sxx));
+  return { x0, sx, w0, ci: [x0 - f.tc * sx, x0 + f.tc * sx] };
+}
+/* Regresiones robustas: mediana repetida de Siegel, Theil-Sen y mediana mínima de cuadrados (LMS) */
+function robustFits(x, y) {
+  const n = x.length, out = {};
+  const sl = [];
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (x[i] !== x[j]) sl.push((y[j] - y[i]) / (x[j] - x[i]));
+  if (!sl.length) return null;
+  const bT = median(sl); out.theil = { b: bT, a: median(y.map((v, i) => v - bT * x[i])) };
+  const rep = [];
+  for (let i = 0; i < n; i++) { const t = []; for (let j = 0; j < n; j++) if (j !== i && x[i] !== x[j]) t.push((y[j] - y[i]) / (x[j] - x[i])); if (t.length) rep.push(median(t)); }
+  const bS = median(rep); out.siegel = { b: bS, a: median(y.map((v, i) => v - bS * x[i])) };
+  let best = null;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    if (x[i] === x[j]) continue;
+    const b = (y[j] - y[i]) / (x[j] - x[i]), a = y[i] - b * x[i];
+    const med = median(x.map((v, k) => { const r = y[k] - a - b * v; return r * r; }));
+    if (!best || med < best.med) best = { a, b, med };
+  }
+  out.lms = best;
+  return out;
+}
+
+/* ================= Utilidades ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmt(x, d) { return Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—'; }
+function sg(x, n) {
+  n = n || 4;
+  if (!Number.isFinite(x)) return '—';
+  if (x === 0) return '0';
+  const a = Math.abs(x);
+  if (a < 1e-4 || a >= 1e9) return x.toExponential(n - 1).replace('.', ',');
+  return String(Number(x.toPrecision(n))).replace('.', ',');
+}
+function fmtP(p) { return !Number.isFinite(p) ? '—' : p < 0.0001 ? '< 0,0001' : fmt(p, 4); }
+function pEq(p) { return !Number.isFinite(p) ? 'p = —' : p < 0.0001 ? 'p < 0,0001' : 'p = ' + fmt(p, 4); }
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function expFmt(c) {
+  if (!(c > 0)) return '—';
+  const e = Math.floor(Math.log10(c)), m = c / Math.pow(10, e);
+  return fmt(m, 2) + '·10' + String(e).split('').map(ch => SUP[ch] || ch).join('');
+}
+function parseValues(text) {
+  const vals = []; let bad = 0;
+  text.split(/[\s;]+/).filter(Boolean).forEach(t => {
+    const n = Number(t.replace(',', '.'));
+    if (Number.isFinite(n)) vals.push(n); else bad++;
+  });
+  return { vals, bad };
+}
+function parseNum(s) {
+  const t = String(s).trim().replace(',', '.');
+  return t === '' ? NaN : Number(t);
+}
+function setCount(el, p) {
+  el.textContent = p.vals.length + (p.vals.length === 1 ? ' dato' : ' datos') + (p.bad ? ' · ' + p.bad + ' no numérico' + (p.bad > 1 ? 's' : '') : '');
+  el.classList.toggle('bad', p.bad > 0);
+}
+function niceTicks(min, max, n) {
+  const span = (max - min) || 1, step0 = span / n;
+  const mag = Math.pow(10, Math.floor(Math.log10(step0))), norm = step0 / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+  const t0 = Math.floor(min / step + 1e-9) * step, t1 = Math.ceil(max / step - 1e-9) * step;
+  const ticks = [];
+  for (let v = t0; v <= t1 + step / 2; v += step) ticks.push(Math.round(v / step) * step);
+  return { ticks, min: t0, max: t1, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) };
+}
+function trunc(s, n) { return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s; }
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1800);
+}
+function copyText(text, anchor) {
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.readOnly = true; ta.rows = 8; ta.setAttribute('aria-label', 'Texto para copiar');
+    anchor.closest('.card').appendChild(ta); ta.select();
+    toast('Seleccioná y copiá el texto');
+  };
+  try { navigator.clipboard.writeText(text).then(() => toast('Copiado'), fallback); } catch (e) { fallback(); }
+}
+function pill(cls, txt) { return '<span class="pill ' + cls + '">' + txt + '</span>'; }
+const UNITS = [
+  { id: 'pct', label: '% (m/m)', short: '%', f: 1e-2 },
+  { id: 'gkg', label: 'g/kg', short: 'g/kg', f: 1e-3 },
+  { id: 'mgkg', label: 'mg/kg · mg/L · ppm', short: 'mg/kg', f: 1e-6 },
+  { id: 'ugkg', label: 'µg/kg · µg/L · ppb', short: 'µg/kg', f: 1e-9 },
+  { id: 'ngkg', label: 'ng/kg · ng/L · ppt', short: 'ng/kg', f: 1e-12 }
+];
+function unitOptions(sel) {
+  return UNITS.map(u => '<option value="' + u.id + '"' + (u.id === sel ? ' selected' : '') + '>' + u.label + '</option>').join('');
+}
+function unitOf(id) { return UNITS.find(u => u.id === id) || UNITS[2]; }
+
+/* ================= Configuración global ================= */
+function getCfg() {
+  const conf = Number($('#g-conf').value);
+  return { alpha: 1 - conf, conf, outTest: $('#g-out').value, mode: $('#g-mode').value, thompson: $('#g-thompson').checked };
+}
+const OUT_NAMES = { grubbs: 'Grubbs', z: 'z-score', dixon: 'Dixon (Q)' };
+
+
+/* ================= Datos de ejemplo ================= */
+const rowsText = rows => rows.map(r => r.join('\t')).join('\n');
+const zipRows = (x, y) => x.map((v, i) => [v, y[i]]);
+const CAL_X = [0, 2, 4, 6, 8, 10, 12], CAL_Y = [2.1, 5.0, 9.0, 12.6, 17.3, 21.0, 24.7];
+const EX_CAL = [
+  { d: zipRows(CAL_X, CAL_Y), y0: '10.5 10.9', xn: 'Concentración (µg/mL)', yn: 'Intensidad de fluorescencia' },
+  { d: [[1, 1.1], [1, 1.0], [2, 2.3], [2, 2.0], [3, 3.2], [3, 3.5], [4, 4.1], [4, 3.9], [5, 5.6], [5, 5.2], [6, 6.0], [6, 6.4]], y0: '3.8 4.0 3.9', xn: 'Concentración (mg/L)', yn: 'Absorbancia (×100)' },
+  { d: [[1, 9.0, 9.2, 9.15], [2, 16.3, 16.5, 16.45], [3, 21.8, 22.0, 21.95], [4, 25.5, 25.7, 25.65], [5, 27.4, 27.6, 27.55]], y0: '20.1 20.3', xn: 'Concentración (mg/L)', yn: 'Señal' },
+  { d: zipRows(CAL_X, [2.1, 5.0, 9.0, 12.6, 21.8, 21.0, 24.7]), y0: '10.5 10.9', xn: 'Concentración (µg/mL)', yn: 'Intensidad de fluorescencia' }
+];
+const EX_ADD = [
+  { d: [[0, 0.158], [10, 0.332], [20, 0.504], [30, 0.681], [40, 0.842]], xn: 'mg/L', yn: 'Absorbancia' },
+  { d: [[0, 12.1], [5, 15.4], [10, 17.2], [15, 21.1]], xn: 'µg/L', yn: 'Intensidad' }
+];
+const EX_W = [
+  { d: [[0, 1.95, 2.05, 2.0], [2, 5.85, 6.1, 6.05], [4, 9.8, 10.25, 10.0], [6, 13.7, 14.3, 14.0], [8, 17.6, 18.4, 18.1], [10, 21.5, 22.6, 21.9], [12, 25.2, 26.8, 25.9]], y0: '7.1 7.3' },
+  { d: [[0, 2.0, 2.2, 1.9], [2, 6.0, 5.8, 6.2], [4, 10.1, 9.9, 10.0], [6, 14.1, 13.8, 14.0], [8, 18.2, 17.9, 17.9], [10, 22.1, 21.8, 22.2], [12, 26.0, 25.8, 26.3]], y0: '7.1 7.3' }
+];
+const EX_RB = [
+  zipRows(CAL_X, [2.1, 5.0, 9.0, 12.6, 26.0, 21.0, 24.7]),
+  zipRows(CAL_X, CAL_Y),
+  zipRows(CAL_X, [2.1, 5.0, 9.0, 12.6, 26.0, 21.0, 19.5])
+];
+
+/* ================= Entrada ================= */
+function parseRows(text) {
+  const rows = []; let bad = 0;
+  text.split(/\r?\n/).forEach(line => {
+    const t = line.trim(); if (!t) return;
+    const nums = []; let ok = true;
+    t.split(/[\s;]+/).filter(Boolean).forEach(tok => { const n = Number(tok.replace(',', '.')); if (Number.isFinite(n)) nums.push(n); else ok = false; });
+    if (!ok || nums.length < 2) bad++; else rows.push(nums);
+  });
+  return { rows, bad };
+}
+function flatPoints(rows) {
+  const pts = [];
+  rows.forEach(r => { for (let k = 1; k < r.length; k++) pts.push({ x: r[0], y: r[k], i: pts.length }); });
+  return pts;
+}
+function countRows(el, n, bad, what) {
+  el.textContent = n + (n === 1 ? ' ' + what : ' ' + what + 's') + (bad ? ' · ' + bad + ' línea' + (bad > 1 ? 's' : '') + ' inválida' + (bad > 1 ? 's' : '') : '');
+  el.classList.toggle('bad', bad > 0);
+}
+function confOf() { const c = Number($('#g-conf').value); return { conf: c, alpha: 1 - c, pct: fmt(c * 100, 0) }; }
+const EXC = { cal: { sig: '', set: new Set() } };
+function excSet(key, sig) { const e = EXC[key]; if (e.sig !== sig) { e.sig = sig; e.set = new Set(); } return e.set; }
+
+/* ================= Gráficos ================= */
+const DRAWS = { cal: [], add: [], w: [], rb: [] };
+function emptyCard(title, msg) { return '<div class="card empty"><h2>' + esc(title) + '</h2><p>' + esc(msg) + '</p></div>'; }
+function kv(rows) { return '<div class="tbl-wrap"><table class="kv"><tbody>' + rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td><td>' + (r[2] || '') + '</td></tr>').join('') + '</tbody></table></div>'; }
+function svgOpen(W, H) { return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">'; }
+
+/* Dispersión con rectas, bandas, barras de error y marca de intersección */
+function drawFit(el, o) {
+  const W = Math.max(260, el.clientWidth), H = Math.min(Math.max(300, W * 0.7), 400), m = { l: 56, r: 14, t: 14, b: 44 };
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  o.pts.forEach(p => { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y - (p.err || 0)); y1 = Math.max(y1, p.y + (p.err || 0)); });
+  if (o.xmark) { x0 = Math.min(x0, o.xmark.lo); x1 = Math.max(x1, o.xmark.hi); }
+  if (o.xmin !== undefined) x0 = Math.min(x0, o.xmin);
+  if (o.zeroY) { y0 = Math.min(y0, 0); y1 = Math.max(y1, 0); }
+  if (o.hy !== undefined) { y0 = Math.min(y0, o.hy); y1 = Math.max(y1, o.hy); }
+  if (x0 === x1) { x0 -= 1; x1 += 1; } if (y0 === y1) { y0 -= 1; y1 += 1; }
+  const px = (x1 - x0) * 0.05, py = (y1 - y0) * 0.06;
+  const nx = niceTicks(x0 - px, x1 + px, 6), ny = niceTicks(y0 - py, y1 + py, 5);
+  const X = v => m.l + (W - m.l - m.r) * (v - nx.min) / (nx.max - nx.min), Y = v => m.t + (H - m.t - m.b) * (1 - (v - ny.min) / (ny.max - ny.min));
+  const clipY = v => Math.max(m.t, Math.min(H - m.b, v));
+  let s = svgOpen(W, H);
+  ny.ticks.forEach(t => { s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/><text x="' + (m.l - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + fmt(t, ny.dec) + '</text>'; });
+  nx.ticks.forEach(t => { s += '<line class="gl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/><text x="' + X(t) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + fmt(t, nx.dec) + '</text>'; });
+  if (o.zeroY) s += '<line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '"/>';
+  if (o.band && o.fit) {
+    const N = 40, up = [], lo = [];
+    for (let k = 0; k <= N; k++) { const xv = nx.min + (nx.max - nx.min) * k / N, b = bandAt(o.fit, xv, o.band); up.push([X(xv), clipY(Y(b[1]))]); lo.push([X(xv), clipY(Y(b[0]))]); }
+    s += '<polygon class="' + (o.band === 'pred' ? 'bandpred' : 'bandci') + '" points="' + up.concat(lo.reverse()).map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ') + '"/>';
+  }
+  (o.lines || []).forEach(l => {
+    s += '<line class="' + l.cls + '" x1="' + X(nx.min) + '" x2="' + X(nx.max) + '" y1="' + Y(l.a + l.b * nx.min) + '" y2="' + Y(l.a + l.b * nx.max) + '"><title>' + esc(l.label) + '</title></line>';
+  });
+  if (o.hy !== undefined) s += '<line class="hline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.hy) + '" y2="' + Y(o.hy) + '"><title>' + esc(o.hlabel || '') + '</title></line>';
+  if (o.xmark) {
+    const my = o.xmark.y !== undefined ? Y(o.xmark.y) : H - m.b;
+    s += '<line class="xmark" x1="' + X(o.xmark.lo) + '" x2="' + X(o.xmark.hi) + '" y1="' + my + '" y2="' + my + '"><title>' + esc(o.xmark.tip) + '</title></line>' +
+      '<circle class="xdot" cx="' + X(o.xmark.x) + '" cy="' + my + '" r="6"><title>' + esc(o.xmark.tip) + '</title></circle>' +
+      '<text class="acc" x="' + X(o.xmark.x) + '" y="' + (my - 12) + '" text-anchor="middle">' + esc(o.xmark.label) + '</text>';
+  }
+  o.pts.forEach(p => {
+    if (p.err) s += '<line class="eb" x1="' + X(p.x) + '" x2="' + X(p.x) + '" y1="' + Y(p.y - p.err) + '" y2="' + Y(p.y + p.err) + '"/>';
+    const tip = (p.tip || ('Punto ' + (p.i + 1) + ': x = ' + sg(p.x, 5) + ', y = ' + sg(p.y, 5))) + (p.excl ? ' (excluido)' : '') + (o.click ? ' · clic para ' + (p.excl ? 'incluir' : 'excluir') : '');
+    const cls = p.excl ? 'ptx' : p.flag ? 'ptout' : 'pt';
+    const circ = '<circle class="' + cls + '" cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="' + (p.flag ? 5.5 : 4.5) + '"/>';
+    s += o.click ? '<g class="pt-click" data-reg="' + o.click + '" data-i="' + p.i + '" tabindex="0" role="button" aria-label="' + esc(tip) + '"><title>' + esc(tip) + '</title><circle cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="12" fill="transparent"/>' + circ + '</g>'
+      : '<g><title>' + esc(tip) + '</title>' + circ + '</g>';
+  });
+  s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(o.xl) + '</text><text transform="translate(12,' + ((m.t + H - m.b) / 2) + ') rotate(-90)" text-anchor="middle">' + esc(o.yl) + '</text></svg>';
+  el.innerHTML = s;
+}
+/* Residuos estandarizados frente a x */
+function drawResid(el, o) {
+  const W = Math.max(260, el.clientWidth), H = 230, m = { l: 48, r: 14, t: 12, b: 40 };
+  let x0 = Math.min.apply(null, o.x), x1 = Math.max.apply(null, o.x);
+  if (x0 === x1) { x0 -= 1; x1 += 1; }
+  const lim = Math.max(3, Math.ceil(Math.max.apply(null, o.r.map(Math.abs)) + 0.3));
+  const nx = niceTicks(x0 - (x1 - x0) * 0.05, x1 + (x1 - x0) * 0.05, 6);
+  const X = v => m.l + (W - m.l - m.r) * (v - nx.min) / (nx.max - nx.min), Y = v => m.t + (H - m.t - m.b) * (1 - (v + lim) / (2 * lim));
+  let s = svgOpen(W, H);
+  [-lim, -2, 0, 2, lim].filter((v, i, a) => a.indexOf(v) === i).forEach(t => { s += '<line class="' + (t === 0 ? 'zero' : Math.abs(t) === 2 ? 'limit' : 'gl') + '" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/><text x="' + (m.l - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + t + '</text>'; });
+  nx.ticks.forEach(t => { s += '<text x="' + X(t) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + fmt(t, nx.dec) + '</text>'; });
+  o.x.forEach((xv, i) => { const out = Math.abs(o.r[i]) > 2; s += '<circle class="' + (out ? 'ptout' : 'pt') + '" cx="' + X(xv).toFixed(1) + '" cy="' + Y(o.r[i]).toFixed(1) + '" r="4.5"><title>x = ' + sg(xv, 5) + ' · residuo estandarizado = ' + fmt(o.r[i], 2) + '</title></circle>'; });
+  s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(o.xl) + '</text></svg>';
+  el.innerHTML = s;
+}
+
+/* ================= Calibración ================= */
+let R = {};
+function eqText(a, b, xn) { return 'y = ' + sg(a, 5) + (b >= 0 ? ' + ' : ' − ') + sg(Math.abs(b), 5) + '·x'; }
+function ciHas(ci, v) { return ci[0] <= v && v <= ci[1]; }
+function residTable(f, pts) {
+  return '<details><summary>Tabla de residuos (' + f.n + ' puntos)</summary><div class="tbl-wrap"><table><thead><tr><th>x</th><th>y</th><th>ŷ</th><th>Residuo</th><th>Estandarizado</th><th></th></tr></thead><tbody>' +
+    pts.map((p, k) => '<tr><td>' + sg(p.x, 5) + '</td><td>' + sg(p.y, 5) + '</td><td>' + sg(f.yh[k], 5) + '</td><td>' + sg(f.e[k], 4) + '</td><td>' + fmt(f.rs[k], 2) + '</td><td>' + (Math.abs(f.rs[k]) > 2 ? pill('warn', '|r| > 2') : '') + '</td></tr>').join('') + '</tbody></table></div></details>';
+}
+function coefTable(f, pc, noNote) {
+  const tB = f.b / f.sb, pB = pValueT(tB, f.df, 'two');
+  return '<div class="tbl-wrap"><table><thead><tr><th>Parámetro</th><th>Valor</th><th>Error estándar</th><th>t</th><th>p</th><th>IC ' + pc + ' %</th></tr></thead><tbody>' +
+    '<tr><td>Ordenada a</td><td>' + sg(f.a, 5) + '</td><td>' + sg(f.sa, 4) + '</td><td>' + fmt(f.tA, 3) + '</td><td>' + fmtP(f.pA) + '</td><td>' + sg(f.ciA[0], 4) + ' a ' + sg(f.ciA[1], 4) + '</td></tr>' +
+    '<tr><td>Pendiente b</td><td>' + sg(f.b, 5) + '</td><td>' + sg(f.sb, 4) + '</td><td>' + fmt(tB, 3) + '</td><td>' + fmtP(pB) + '</td><td>' + sg(f.ciB[0], 4) + ' a ' + sg(f.ciB[1], 4) + '</td></tr></tbody></table></div>' +
+    (noNote ? '<p class="note">t y p contrastan cada parámetro frente a 0.</p>' : '<p class="note">t y p contrastan cada parámetro frente a 0. La ordenada es compatible con 0 si su intervalo de confianza incluye al cero: ' + (ciHas(f.ciA, 0) ? 'aquí sí lo incluye.' : 'aquí no lo incluye, hay una señal de fondo (blanco) significativa.') + '</p>');
+}
+function runCal() {
+  const out = $('#out-cal'), C = confOf(), A = C.alpha;
+  const P = parseRows($('#cal-data').value), pts0 = flatPoints(P.rows);
+  countRows($('#cal-count'), pts0.length, P.bad, 'punto');
+  const Y0 = parseValues($('#cal-y0').value); setCount($('#cal-y0c'), Y0);
+  R.cal = null; DRAWS.cal = [];
+  if (pts0.length < 4) { out.innerHTML = emptyCard('Ingresá los datos de calibración', 'Hacen falta al menos 4 puntos (una línea por medición: x e y).'); return; }
+  const ex = excSet('cal', JSON.stringify(pts0.map(p => [p.x, p.y]))), act = pts0.filter(p => !ex.has(p.i));
+  const xn = $('#cal-xn').value || 'x', yn = $('#cal-yn').value || 'y';
+  const f = olsFull(act.map(p => p.x), act.map(p => p.y), A);
+  if (!f) { out.innerHTML = emptyCard('No se puede ajustar', 'Se necesitan al menos 3 puntos activos y al menos 2 valores distintos de x.'); return; }
+  const rsFull = new Map(); act.forEach((p, k) => rsFull.set(p.i, f.rs[k]));
+  const gr = f.n >= 3 ? grubbsTest(f.e, A) : null;
+  const flagged = act.filter((p, k) => Math.abs(f.rs[k]) > 2).length;
+  const lof = f.lof, lofBad = lof && lof.p < A;
+  const pc = C.pct;
+  let h = '<div class="card vcard ' + (lofBad ? 'v-warn' : 'v-ok') + '"><div class="step"><h2>Recta de calibración</h2></div>' +
+    '<p class="stat" style="font-size:1.25rem;color:var(--ink);font-weight:600">' + esc(eqText(f.a, f.b)) + '</p>' +
+    '<div class="pills">' + pill('info', 'r = ' + fmt(f.r, 5)) + pill('info', 'r² = ' + fmt(f.r2, 5)) + pill(f.pr < A ? 'ok' : 'warn', 'r ≠ 0: ' + pEq(f.pr)) +
+    (lof ? pill(lofBad ? 'bad' : 'ok', lofBad ? 'Falta de ajuste (' + pEq(lof.p) + ')' : 'Sin falta de ajuste (' + pEq(lof.p) + ')') : pill('info', 'Linealidad: sin réplicas para evaluarla')) +
+    pill(ciHas(f.ciA, 0) ? 'ok' : 'warn', ciHas(f.ciA, 0) ? 'Ordenada compatible con 0' : 'Ordenada distinta de 0') +
+    (flagged ? pill('warn', flagged + ' residuo(s) con |r| > 2') : pill('ns', 'Sin residuos extremos')) + '</div>' +
+    '<div class="prose"><p>' + (lofBad ? 'El modelo lineal no describe bien los datos: la variación entre niveles no explicada por la recta supera el error experimental. Un r² cercano a 1 no demuestra linealidad; mirá el gráfico de residuos y considerá acortar el rango o usar un modelo curvo.' :
+      'La relación entre señal y concentración es lineal dentro del error experimental' + (lof ? ' (prueba de falta de ajuste no significativa).' : '. Con réplicas en cada nivel podrías confirmarlo con la prueba de falta de ajuste.') + ' Recordá que un r² alto por sí solo no demuestra linealidad.') + '</p></div></div>';
+  h += '<div class="card"><div class="step"><h3>Datos y recta ajustada</h3></div><div class="chart" id="cal-fit" role="img" aria-label="Datos de calibración con la recta ajustada y su banda"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Dato</span><span><i style="background:var(--sig);border-radius:50%"></i>Dato con |residuo estandarizado| > 2</span><span><i style="background:transparent;border:1.5px solid var(--muted);border-radius:50%"></i>Excluido</span><span><span class="sw" style="border-color:var(--accent)"></span>Recta de mínimos cuadrados</span></div>' +
+    '<p class="hint" style="margin-top:6px">Hacé clic en un punto para excluirlo o volver a incluirlo.</p>' +
+    '<div class="row actions"><button type="button" data-act="cal-worst"' + (flagged ? '' : ' disabled') + '>Excluir el residuo más extremo</button><button type="button" data-act="cal-reset"' + (ex.size ? '' : ' disabled') + '>Restablecer datos</button></div>' +
+    (ex.size ? '<p class="note">Se excluyeron ' + ex.size + ' de ' + pts0.length + ' puntos' + (ex.size / pts0.length > 0.1 ? '. <strong>Es más del 10 % de los datos</strong>: revisá la causa antes de descartar más.' : '.') + '</p>' : '') + '</div>';
+  h += '<div class="card"><h3>Residuos estandarizados</h3><div class="chart" id="cal-res" role="img" aria-label="Residuos estandarizados frente a x"></div>' +
+    '<p class="note">Los residuos de una buena calibración se reparten al azar alrededor de 0, sin forma de arco ni abanico. Un arco indica curvatura; un abanico (más dispersión a mayor x) indica heterocedasticidad y sugiere la regresión ponderada. Las líneas marcan ±2.' +
+    (gr && !gr.constant ? ' Grubbs sobre los residuos: G = ' + fmt(gr.G, 3) + ' (crítico ' + fmt(gr.Gcrit, 3) + ') → ' + (gr.outlier ? 'residuo atípico en x = ' + sg(act[gr.idx].x, 5) + '.' : 'sin residuos atípicos.') : '') + '</p>' + residTable(f, act) + '</div>';
+  h += '<div class="card"><h3>Coeficientes</h3>' + coefTable(f, pc) + '</div>';
+  h += '<div class="card"><h3>Estadísticos y análisis de la varianza</h3>' + kv([
+    ['n · gl', f.n + ' · ' + f.df, 'Puntos activos y grados de libertad residuales (n − 2)'],
+    ['Coeficiente de correlación r', fmt(f.r, 5), 'Contraste de r = 0: t = ' + fmt(f.tr, 2) + ', ' + pEq(f.pr)],
+    ['Desvío residual s_y/x', sg(f.s, 5), 's_y/x = √[Σ(yᵢ − ŷᵢ)² / (n − 2)]'],
+    ['F de la regresión', Number.isFinite(f.F) ? fmt(f.F, 2) : '—', pEq(f.pF)]]) +
+    '<div class="tbl-wrap"><table><thead><tr><th>Fuente</th><th>Suma de cuadrados</th><th>gl</th><th>Cuadrado medio</th><th>F</th><th>p</th></tr></thead><tbody>' +
+    '<tr><td>Regresión</td><td>' + sg(f.ssr, 5) + '</td><td>1</td><td>' + sg(f.ssr, 5) + '</td><td>' + (Number.isFinite(f.F) ? fmt(f.F, 2) : '—') + '</td><td>' + fmtP(f.pF) + '</td></tr>' +
+    '<tr><td>Residual</td><td>' + sg(f.sse, 5) + '</td><td>' + f.df + '</td><td>' + sg(f.sse / f.df, 5) + '</td><td></td><td></td></tr>' +
+    (lof ? '<tr><td>&nbsp;&nbsp;Falta de ajuste</td><td>' + sg(lof.sslof, 5) + '</td><td>' + lof.dlof + '</td><td>' + sg(lof.msLof, 5) + '</td><td>' + fmt(lof.F, 2) + '</td><td>' + fmtP(lof.p) + '</td></tr><tr><td>&nbsp;&nbsp;Error puro</td><td>' + sg(lof.sspe, 5) + '</td><td>' + lof.dpe + '</td><td>' + sg(lof.msPe, 5) + '</td><td></td><td></td></tr>' : '') +
+    '<tr><td>Total</td><td>' + sg(f.sst, 5) + '</td><td>' + (f.n - 1) + '</td><td></td><td></td><td></td></tr></tbody></table></div>' +
+    '<p class="note">' + (lof ? 'La falta de ajuste compara la variación de los promedios de cada nivel respecto de la recta con la variación entre réplicas (' + lof.k + ' niveles de x).' : 'Para evaluar la falta de ajuste hacen falta réplicas en al menos algunos niveles y más de 2 niveles distintos.') + '</p></div>';
+  // interpolación
+  let pr = null, lod = lodLoq(f);
+  h += '<div class="card"><h3>Interpolación de la muestra problema y límites</h3>';
+  if (Y0.vals.length >= 1) {
+    const m = Y0.vals.length, y0 = meanOf(Y0.vals); pr = predictX(f, y0, m, A);
+    const inRange = pr.x0 >= Math.min.apply(null, act.map(p => p.x)) && pr.x0 <= Math.max.apply(null, act.map(p => p.x));
+    h += kv([['ȳ₀ (m = ' + m + ')', sg(y0, 5), 'Media de las réplicas de la muestra problema'],
+      ['x₀ = (ȳ₀ − a) / b', sg(pr.x0, 5) + ' ' + esc(xn.replace(/^.*\(/, '').replace(/\)$/, '') === xn ? '' : xn.replace(/^.*\(/, '').replace(/\)$/, '')), inRange ? 'Dentro del rango de la calibración' : 'Fuera del rango calibrado: extrapolación, no confiable'],
+      ['s_x₀', sg(pr.sx, 4), 's_x₀ = (s_y/x / |b|)·√[1/m + 1/n + (ȳ₀ − ȳ)² / (b²·Σ(xᵢ − x̄)²)]'],
+      ['IC ' + pc + ' % de x₀', sg(pr.ci[0], 4) + ' a ' + sg(pr.ci[1], 4), 'x₀ ± t(' + f.df + ')·s_x₀, con t = ' + fmt(pr.tc, 3)]]);
+  } else h += '<p class="note" style="margin-top:0">Ingresá las réplicas de la señal de la muestra para calcular su concentración y el intervalo de confianza.</p>';
+  h += '<p class="lbl">Límites de detección y cuantificación</p>' + kv([
+    ['y del blanco + 3·s_y/x', sg(lod.lodY, 5), 'Señal mínima distinguible del blanco'],
+    ['Límite de detección (3·s_y/x / b)', sg(lod.lod, 4), 'Se usa s_y/x como estimación de la desviación del blanco'],
+    ['Límite de cuantificación (10·s_y/x / b)', sg(lod.loq, 4), '']]) + '</div>';
+  h += '<div class="card"><div class="row"><button type="button" data-copy="cal">Copiar resultados</button></div><details><summary>Fórmulas</summary><div class="prose">' +
+    '<div class="formula">b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²,  a = ȳ − b·x̄</div><div class="formula">s_y/x = √[Σ(yᵢ − ŷᵢ)² / (n − 2)]</div><div class="formula">s_b = s_y/x / √Σ(xᵢ − x̄)²,  s_a = s_y/x·√[Σxᵢ² / (n·Σ(xᵢ − x̄)²)]</div><div class="formula">IC = estimador ± t(n−2)·error estándar</div><div class="formula">t = |r|·√(n − 2) / √(1 − r²)</div></div></details></div>';
+  out.innerHTML = h;
+  const band = $('#cal-band').value === 'none' ? null : $('#cal-band').value;
+  DRAWS.cal.push(() => {
+    const a = $('#cal-fit'), b = $('#cal-res');
+    const pts = pts0.map(p => ({ x: p.x, y: p.y, i: p.i, excl: ex.has(p.i), flag: !ex.has(p.i) && Math.abs(rsFull.get(p.i)) > 2 }));
+    const o = { pts, fit: f, band, lines: [{ a: f.a, b: f.b, cls: 'l-ols', label: eqText(f.a, f.b) }], xl: xn, yl: yn, click: 'cal' };
+    if (pr) { o.hy = pr.y0; o.hlabel = 'ȳ₀ = ' + sg(pr.y0, 5); o.xmark = { y: pr.y0, x: pr.x0, lo: pr.ci[0], hi: pr.ci[1], label: 'x₀ = ' + sg(pr.x0, 4), tip: 'x₀ = ' + sg(pr.x0, 5) + ' (IC ' + sg(pr.ci[0], 4) + ' a ' + sg(pr.ci[1], 4) + ')' }; }
+    if (a) drawFit(a, o);
+    if (b) drawResid(b, { x: act.map(p => p.x), r: f.rs, xl: xn });
+  });
+  R.cal = { f, pr, lod, pc, act, lof };
+}
+
+/* ================= Adiciones estándar ================= */
+function runAdd() {
+  const out = $('#out-add'), C = confOf(), A = C.alpha;
+  const P = parseRows($('#add-data').value), pts = flatPoints(P.rows);
+  countRows($('#add-count'), pts.length, P.bad, 'punto');
+  R.add = null; DRAWS.add = [];
+  if (pts.length < 4) { out.innerHTML = emptyCard('Ingresá las adiciones', 'Hacen falta al menos 4 puntos (concentración añadida y señal).'); return; }
+  const f = olsFull(pts.map(p => p.x), pts.map(p => p.y), A), xn = $('#add-xn').value || 'unidades', yn = $('#add-yn').value || 'Señal';
+  if (!f) { out.innerHTML = emptyCard('No se puede ajustar', 'Se necesitan al menos 2 valores distintos de concentración añadida.'); return; }
+  if (!(f.b > 0)) { out.innerHTML = emptyCard('Pendiente no positiva', 'La señal debería aumentar con la concentración añadida para estimar la concentración de la muestra.'); return; }
+  const s = stdAdd(f, A), pc = C.pct, lof = f.lof;
+  const sensible = f.a > 0;
+  let h = '<div class="card vcard ' + (f.pr < A ? 'v-ok' : 'v-bad') + '"><div class="step"><h2>Concentración en la muestra</h2></div>' +
+    '<p class="stat" style="font-size:1.4rem;color:var(--ink);font-weight:600">' + sg(s.xe, 5) + ' ' + esc(xn) + '</p>' +
+    '<p class="stat">IC ' + pc + ' %: ' + sg(s.ci[0], 4) + ' a ' + sg(s.ci[1], 4) + ' ' + esc(xn) + ' · s = ' + sg(s.se, 4) + '</p>' +
+    '<div class="pills">' + pill('info', 'r² = ' + fmt(f.r2, 5)) + pill(f.pr < A ? 'ok' : 'warn', 'r ≠ 0: ' + pEq(f.pr)) + (lof ? pill(lof.p < A ? 'bad' : 'ok', lof.p < A ? 'Falta de ajuste' : 'Sin falta de ajuste') : '') + (sensible ? '' : pill('warn', 'Ordenada ≤ 0')) + '</div>' +
+    '<div class="prose"><p>La recta cruza el eje x en −' + sg(s.xe, 5) + ' ' + esc(xn) + ': esa es la concentración de analito en la solución medida. Si la muestra se diluyó antes de medirla, multiplicá el resultado por el factor de dilución.</p>' +
+    '<p>El método supone una recta, sin interferencias de fondo que no se compensen con el blanco, y una extrapolación hacia atrás. Por eso el intervalo es más ancho que en una calibración con interpolación.</p></div></div>';
+  h += '<div class="card"><h3>Recta y extrapolación al eje x</h3><div class="chart" id="add-fit" role="img" aria-label="Recta de adiciones estándar extrapolada hasta cortar el eje x"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Dato</span><span><span class="sw" style="border-color:var(--accent)"></span>Recta</span><span><i style="background:var(--sig);border-radius:50%"></i>Intersección con el eje x e IC</span></div></div>';
+  h += '<div class="card"><h3>Coeficientes</h3>' + coefTable(f, pc, true) + '<p class="lbl">Resultado</p>' + kv([
+    ['Intersección con x = −a/b', sg(-s.xe, 5), 'Concentración = a/b = ' + sg(s.xe, 5) + ' ' + esc(xn)],
+    ['s_xE', sg(s.se, 4), 's = (s_y/x / b)·√[1/n + ȳ² / (b²·Σ(xᵢ − x̄)²)]'],
+    ['IC ' + pc + ' %', sg(s.ci[0], 4) + ' a ' + sg(s.ci[1], 4), 'xE ± t(' + f.df + ')·s, con t = ' + fmt(s.tc, 3)],
+    ['s_y/x · gl', sg(f.s, 4) + ' · ' + f.df, '']]) + '</div>';
+  h += '<div class="card"><div class="row"><button type="button" data-copy="add">Copiar resultados</button></div></div>';
+  out.innerHTML = h;
+  DRAWS.add.push(() => {
+    const a = $('#add-fit');
+    if (a) drawFit(a, { pts: pts.map(p => ({ x: p.x, y: p.y, i: p.i })), fit: f, lines: [{ a: f.a, b: f.b, cls: 'l-ols', label: eqText(f.a, f.b) }], xmin: -s.xe * 1.25, zeroY: true,
+      xmark: { x: -s.xe, lo: -s.ci[1], hi: -s.ci[0], y: 0, label: 'x = −' + sg(s.xe, 4), tip: 'Intersección −' + sg(s.xe, 5) + ' (IC −' + sg(s.ci[1], 4) + ' a −' + sg(s.ci[0], 4) + ')' }, xl: 'Concentración añadida (' + xn + ')', yl: yn });
+  });
+  R.add = { f, s, xn, pc };
+}
+
+/* ================= Regresión ponderada ================= */
+function runW() {
+  const out = $('#out-w'), C = confOf(), A = C.alpha;
+  const P = parseRows($('#w-data').value), Y0 = parseValues($('#w-y0').value);
+  R.w = null; DRAWS.w = [];
+  const levels = []; let few = 0;
+  P.rows.forEach(r => { if (r.length < 3) { few++; return; } const ys = r.slice(1); levels.push({ x: r[0], y: meanOf(ys), s: sdOf(ys, meanOf(ys)), n: ys.length, ys }); });
+  countRows($('#w-count'), levels.length, P.bad + few, 'nivel');
+  if (levels.length < 4) { out.innerHTML = emptyCard('Ingresá los niveles con réplicas', 'Hacen falta al menos 4 niveles; cada línea con x y 2 o más réplicas de la señal.'); return; }
+  if (levels.some(l => !(l.s > 0))) { out.innerHTML = emptyCard('Réplicas idénticas', 'Algún nivel tiene desviación estándar 0, por lo que su peso sería infinito. Revisá las réplicas.'); return; }
+  const w = wlsFit(levels, A), ols = olsFull(levels.map(l => l.x), levels.map(l => l.y), A);
+  if (!w || !ols) { out.innerHTML = emptyCard('No se puede ajustar', 'Revisá que haya al menos 3 niveles distintos de x.'); return; }
+  const smax = levels.reduce((p, c) => c.s > p.s ? c : p), smin = levels.reduce((p, c) => c.s < p.s ? c : p);
+  const Fh = smax.s * smax.s / (smin.s * smin.s), pFh = Math.min(1, pfUpper(Fh, smax.n - 1, smin.n - 1));
+  const hetero = pFh < A, pc = C.pct;
+  let pw = null, po = null;
+  if (Y0.vals.length >= 1) { const m = Y0.vals.length, y0 = meanOf(Y0.vals); pw = wlsPredict(w, y0, m, A); po = predictX(ols, y0, m, A); pw.y0 = y0; pw.m = m; }
+  let h = '<div class="card vcard ' + (hetero ? 'v-warn' : 'v-ok') + '"><div class="step"><h2>Regresión ponderada (WLS)</h2></div>' +
+    '<p class="stat" style="font-size:1.2rem;color:var(--ink);font-weight:600">WLS: ' + esc(eqText(w.a, w.b)) + '  ·  MCO: ' + esc(eqText(ols.a, ols.b)) + '</p>' +
+    '<div class="pills">' + pill(hetero ? 'warn' : 'ok', hetero ? 'Dispersión no constante (' + pEq(pFh) + ')' : 'Dispersión homogénea (' + pEq(pFh) + ')') + pill('info', 'F = ' + fmt(Fh, 2)) + '</div>' +
+    '<div class="prose"><p>' + (hetero ? 'La dispersión de las réplicas cambia significativamente entre el nivel de menor y el de mayor concentración. En ese caso los mínimos cuadrados ordinarios dan igual peso a todos los puntos y desaprovechan los más precisos: conviene ponderar.' : 'No hay evidencia de que la dispersión cambie con la concentración. La regresión ordinaria y la ponderada deberían dar resultados parecidos; la ordinaria es más simple.') + '</p>' +
+    (pw ? '<p>Para la muestra problema (ȳ₀ = ' + sg(pw.y0, 5) + '): x₀ = ' + sg(pw.x0, 5) + ' con IC ' + pc + ' % de ' + sg(pw.ci[0], 4) + ' a ' + sg(pw.ci[1], 4) + ' (ponderada) frente a ' + sg(po.ci[0], 4) + ' a ' + sg(po.ci[1], 4) + ' (ordinaria).</p>' : '') + '</div></div>';
+  h += '<div class="card"><h3>Niveles y pesos</h3><div class="tbl-wrap"><table><thead><tr><th>x</th><th>Réplicas</th><th>ȳ</th><th>s</th><th>Peso wᵢ</th></tr></thead><tbody>' +
+    levels.map((l, i) => '<tr><td>' + sg(l.x, 5) + '</td><td>' + l.n + '</td><td>' + sg(l.y, 5) + '</td><td>' + sg(l.s, 4) + '</td><td>' + fmt(w.w[i], 3) + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<p class="note">wᵢ = sᵢ⁻² / (Σ sᵢ⁻² / n): los pesos suman n y los niveles con réplicas más precisas pesan más. Prueba de homogeneidad: F = s²(máx) / s²(mín) = ' + fmt(Fh, 2) + ' con ' + (smax.n - 1) + ' y ' + (smin.n - 1) + ' gl, ' + pEq(pFh) + '.</p></div>';
+  h += '<div class="card"><h3>Ajuste: ponderado frente a ordinario</h3><div class="chart" id="w-fit" role="img" aria-label="Medias por nivel con barras de desviación y las rectas ponderada y ordinaria"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Media del nivel ± s</span><span><span class="sw" style="border-color:var(--sig);border-top-style:dashed"></span>Ponderada (WLS)</span><span><span class="sw" style="border-color:var(--accent)"></span>Ordinaria (MCO)</span></div></div>';
+  h += '<div class="card"><h3>Coeficientes</h3><div class="tbl-wrap"><table><thead><tr><th>Método</th><th>a</th><th>EE(a)</th><th>b</th><th>EE(b)</th><th>s_y/x</th><th>IC de b (' + pc + ' %)</th></tr></thead><tbody>' +
+    '<tr class="used"><td>Ponderada</td><td>' + sg(w.a, 5) + '</td><td>' + sg(w.sa, 4) + '</td><td>' + sg(w.b, 5) + '</td><td>' + sg(w.sb, 4) + '</td><td>' + sg(w.s, 4) + '</td><td>' + sg(w.ciB[0], 4) + ' a ' + sg(w.ciB[1], 4) + '</td></tr>' +
+    '<tr><td>Ordinaria</td><td>' + sg(ols.a, 5) + '</td><td>' + sg(ols.sa, 4) + '</td><td>' + sg(ols.b, 5) + '</td><td>' + sg(ols.sb, 4) + '</td><td>' + sg(ols.s, 4) + '</td><td>' + sg(ols.ciB[0], 4) + ' a ' + sg(ols.ciB[1], 4) + '</td></tr></tbody></table></div>' +
+    '<p class="note">La ponderada usa Σwᵢ = n, a = ȳw − b·x̄w y b = (Σwᵢxᵢyᵢ − n·x̄w·ȳw) / (Σwᵢxᵢ² − n·x̄w²). Su s_y/x está en las unidades ponderadas: no se compara directamente con la ordinaria.</p></div>';
+  if (pw) {
+    h += '<div class="card"><h3>Interpolación de la muestra problema</h3><div class="tbl-wrap"><table><thead><tr><th>Método</th><th>x₀</th><th>s_x₀</th><th>IC ' + pc + ' %</th><th>Ancho del IC</th></tr></thead><tbody>' +
+      '<tr class="used"><td>Ponderada</td><td>' + sg(pw.x0, 5) + '</td><td>' + sg(pw.sx, 4) + '</td><td>' + sg(pw.ci[0], 4) + ' a ' + sg(pw.ci[1], 4) + '</td><td>' + sg(pw.ci[1] - pw.ci[0], 4) + '</td></tr>' +
+      '<tr><td>Ordinaria</td><td>' + sg(po.x0, 5) + '</td><td>' + sg(po.sx, 4) + '</td><td>' + sg(po.ci[0], 4) + ' a ' + sg(po.ci[1], 4) + '</td><td>' + sg(po.ci[1] - po.ci[0], 4) + '</td></tr></tbody></table></div>' +
+      '<p class="note">En la ponderada, s_x₀ = (s_w / b)·√[1/(w₀·m) + 1/n + (ȳ₀ − ȳw)² / (b²·(Σwᵢxᵢ² − n·x̄w²))], donde w₀ es el peso correspondiente a x₀, estimado con la recta de s frente a x (w₀ = ' + fmt(pw.w0, 3) + '). Cerca del origen, donde la dispersión es menor, el intervalo ponderado suele ser más estrecho.</p></div>';
+  }
+  h += '<div class="card"><div class="row"><button type="button" data-copy="w">Copiar resultados</button></div></div>';
+  out.innerHTML = h;
+  DRAWS.w.push(() => {
+    const a = $('#w-fit');
+    if (a) drawFit(a, { pts: levels.map((l, i) => ({ x: l.x, y: l.y, i, err: l.s, tip: 'x = ' + sg(l.x, 5) + ': ȳ = ' + sg(l.y, 5) + ', s = ' + sg(l.s, 4) })),
+      lines: [{ a: ols.a, b: ols.b, cls: 'l-ols', label: 'Ordinaria' }, { a: w.a, b: w.b, cls: 'l-wls', label: 'Ponderada' }], xl: 'x', yl: 'y (media de réplicas)' });
+  });
+  R.w = { w, ols, pw, po, Fh, pFh, pc };
+}
+
+/* ================= Regresión robusta ================= */
+function runRb() {
+  const out = $('#out-rb'), C = confOf(), A = C.alpha;
+  const P = parseRows($('#rb-data').value), pts = flatPoints(P.rows);
+  countRows($('#rb-count'), pts.length, P.bad, 'punto');
+  R.rb = null; DRAWS.rb = [];
+  if (pts.length < 4) { out.innerHTML = emptyCard('Ingresá los datos', 'Hacen falta al menos 4 puntos.'); return; }
+  const x = pts.map(p => p.x), y = pts.map(p => p.y);
+  const f = olsFull(x, y, A), rb = robustFits(x, y);
+  if (!f || !rb) { out.innerHTML = emptyCard('No se puede ajustar', 'Se necesitan al menos 2 valores distintos de x.'); return; }
+  const res = pts.map(p => p.y - rb.siegel.a - rb.siegel.b * p.x), sRob = 1.4826 * median(res.map(Math.abs));
+  const flag = res.map(r => sRob > 0 && Math.abs(r) > 3 * sRob), nOut = flag.filter(Boolean).length;
+  const dB = Math.abs(f.b - rb.siegel.b) / Math.abs(rb.siegel.b) * 100;
+  const fits = [['Mínimos cuadrados (MCO)', f.a, f.b, 'l-ols'], ['Theil-Sen', rb.theil.a, rb.theil.b, 'l-ts'], ['Mediana repetida de Siegel', rb.siegel.a, rb.siegel.b, 'l-siegel'], ['Mediana mínima de cuadrados (LMS)', rb.lms.a, rb.lms.b, 'l-lms']];
+  let h = '<div class="card vcard ' + (nOut ? 'v-warn' : 'v-ok') + '"><div class="step"><h2>Regresión robusta</h2></div>' +
+    '<div class="pills">' + pill(nOut ? 'warn' : 'ok', nOut ? nOut + ' punto(s) atípico(s) (|residuo robusto| > 3·σ)' : 'Sin atípicos') + pill(dB > 5 ? 'warn' : 'ok', 'Pendiente MCO vs Siegel: ' + fmt(dB, 1) + ' %') + '</div>' +
+    '<div class="prose"><p>' + (nOut ? 'Los métodos resistentes ignoran prácticamente los puntos atípicos, mientras que los mínimos cuadrados son arrastrados hacia ellos. La pendiente de MCO difiere ' + fmt(dB, 1) + ' % de la robusta.' : 'Las cuatro rectas coinciden aproximadamente: los datos no están dominados por puntos atípicos y los mínimos cuadrados son adecuados.') + '</p>' +
+    '<p>El criterio robusto marca como atípico un punto cuyo residuo respecto de la recta de Siegel supera 3 veces 1,4826·MAD de los residuos (σ robusta = ' + sg(sRob, 4) + ').</p></div></div>';
+  h += '<div class="card"><h3>Rectas ajustadas</h3><div class="chart" id="rb-fit" role="img" aria-label="Datos con las rectas de mínimos cuadrados y robustas"></div><div class="legend">' +
+    fits.map(q => '<span><span class="sw" style="border-color:' + ({ 'l-ols': 'var(--accent)', 'l-ts': 'var(--ok)', 'l-siegel': 'var(--ink)', 'l-lms': 'var(--warn)' })[q[3]] + (q[3] === 'l-ts' ? ';border-top-style:dotted' : q[3] === 'l-lms' ? ';border-top-style:dashed' : '') + '"></span>' + q[0] + '</span>').join('') +
+    '<span><i style="background:var(--sig);border-radius:50%"></i>Atípico</span></div></div>';
+  h += '<div class="card"><h3>Comparación de coeficientes</h3><div class="tbl-wrap"><table><thead><tr><th>Método</th><th>Ordenada a</th><th>Pendiente b</th><th>Δ de b frente a MCO</th></tr></thead><tbody>' +
+    fits.map((q, i) => '<tr' + (i === 2 ? ' class="used"' : '') + '><td>' + q[0] + '</td><td>' + sg(q[1], 5) + '</td><td>' + sg(q[2], 5) + '</td><td>' + (i === 0 ? '—' : fmt((q[2] - f.b) / f.b * 100, 2) + ' %') + '</td></tr>').join('') + '</tbody></table></div>' +
+    '<p class="note"><strong>Theil-Sen:</strong> b = mediana de las pendientes de todos los pares de puntos. <strong>Siegel:</strong> para cada punto se toma la mediana de sus pendientes con los demás y luego la mediana de esas medianas; resiste hasta casi 50 % de atípicos. <strong>LMS:</strong> entre las rectas que pasan por pares de puntos, la que minimiza la mediana de los residuos al cuadrado (mediana de cuadrados = ' + sg(rb.lms.med, 4) + '). En los tres casos a = mediana(yᵢ − b·xᵢ).</p></div>';
+  h += '<div class="card"><h3>Residuos respecto de la recta de Siegel</h3><div class="tbl-wrap"><table><thead><tr><th>x</th><th>y</th><th>Residuo</th><th>Residuo / s robusta</th><th></th></tr></thead><tbody>' +
+    pts.map((p, k) => '<tr><td>' + sg(p.x, 5) + '</td><td>' + sg(p.y, 5) + '</td><td>' + sg(res[k], 4) + '</td><td>' + (sRob > 0 ? fmt(res[k] / sRob, 2) : '—') + '</td><td>' + (flag[k] ? pill('warn', 'Atípico') : '') + '</td></tr>').join('') + '</tbody></table></div></div>';
+  h += '<div class="card"><div class="row"><button type="button" data-copy="rb">Copiar resultados</button></div></div>';
+  out.innerHTML = h;
+  DRAWS.rb.push(() => {
+    const a = $('#rb-fit');
+    if (a) drawFit(a, { pts: pts.map((p, k) => ({ x: p.x, y: p.y, i: p.i, flag: flag[k] })), lines: fits.map(q => ({ a: q[1], b: q[2], cls: q[3], label: q[0] })), xl: 'x', yl: 'y' });
+  });
+  R.rb = { f, rb, fits, nOut, sRob };
+}
+
+/* ================= Copiar ================= */
+function copyBody(k) {
+  const L = [];
+  if (k === 'cal' && R.cal) { const { f, pr, lod, pc } = R.cal; L.push('Calibración (MCO): ' + eqText(f.a, f.b), 'n = ' + f.n + ' · r = ' + fmt(f.r, 5) + ' · r² = ' + fmt(f.r2, 5) + ' · s_y/x = ' + sg(f.s, 5),
+    'Pendiente ' + sg(f.b, 5) + ' ± ' + sg(f.sb, 4) + ' (IC ' + pc + ' %: ' + sg(f.ciB[0], 4) + ' a ' + sg(f.ciB[1], 4) + ')', 'Ordenada ' + sg(f.a, 5) + ' ± ' + sg(f.sa, 4) + ' (IC ' + pc + ' %: ' + sg(f.ciA[0], 4) + ' a ' + sg(f.ciA[1], 4) + ')',
+    R.cal.lof ? 'Falta de ajuste: F = ' + fmt(R.cal.lof.F, 2) + ', ' + pEq(R.cal.lof.p) : '', pr ? 'x₀ = ' + sg(pr.x0, 5) + ' (IC ' + sg(pr.ci[0], 4) + ' a ' + sg(pr.ci[1], 4) + ')' : '', 'LD = ' + sg(lod.lod, 4) + ' · LC = ' + sg(lod.loq, 4)); }
+  if (k === 'add' && R.add) { const { f, s, xn, pc } = R.add; L.push('Adiciones estándar: ' + eqText(f.a, f.b), 'Concentración en la muestra = ' + sg(s.xe, 5) + ' ' + xn + ' (IC ' + pc + ' %: ' + sg(s.ci[0], 4) + ' a ' + sg(s.ci[1], 4) + ')', 'r² = ' + fmt(f.r2, 5)); }
+  if (k === 'w' && R.w) { const { w, ols, pw, po, pc } = R.w; L.push('Ponderada: ' + eqText(w.a, w.b) + ' · MCO: ' + eqText(ols.a, ols.b), pw ? 'x₀ ponderada = ' + sg(pw.x0, 5) + ' (IC ' + pc + ' %: ' + sg(pw.ci[0], 4) + ' a ' + sg(pw.ci[1], 4) + '); MCO = ' + sg(po.x0, 5) + ' (' + sg(po.ci[0], 4) + ' a ' + sg(po.ci[1], 4) + ')' : ''); }
+  if (k === 'rb' && R.rb) { R.rb.fits.forEach(q => L.push(q[0] + ': a = ' + sg(q[1], 5) + ', b = ' + sg(q[2], 5))); }
+  return L.filter(Boolean).join('\n');
+}
+
+/* ================= Orquestación ================= */
+const TABS = ['calibracion', 'adiciones', 'ponderada', 'robusta'], TKEY = { calibracion: 'cal', adiciones: 'add', ponderada: 'w', robusta: 'rb' };
+let current = 'calibracion';
+function drawActive() { (DRAWS[TKEY[current]] || []).forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); }
+function runAll() { [runCal, runAdd, runW, runRb].forEach(fn => { try { fn(); } catch (e) { console.error(e); } }); drawActive(); }
+function showTab(name) {
+  if (!TABS.includes(name)) name = 'calibracion';
+  current = name;
+  TABS.forEach(t => { const s = t === name; $('#panel-' + t).hidden = !s; const b = $('#tab-' + t); b.setAttribute('aria-selected', s ? 'true' : 'false'); b.tabIndex = s ? 0 : -1; });
+  requestAnimationFrame(drawActive);
+}
+TABS.forEach(t => {
+  $('#tab-' + t).addEventListener('click', () => { if (location.hash.slice(1) !== t) location.hash = t; else showTab(t); });
+  $('#tab-' + t).addEventListener('keydown', e => { const i = TABS.indexOf(t), d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { e.preventDefault(); const nt = TABS[(i + d + TABS.length) % TABS.length]; location.hash = nt; $('#tab-' + nt).focus(); } });
+});
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+let tm; const sched = () => { clearTimeout(tm); tm = setTimeout(runAll, 200); };
+['#cal-data', '#cal-xn', '#cal-yn', '#cal-y0', '#add-data', '#add-xn', '#add-yn', '#w-data', '#w-y0', '#rb-data'].forEach(s => $(s).addEventListener('input', sched));
+['#g-conf', '#cal-band'].forEach(s => $(s).addEventListener('change', runAll));
+function loadCal() { const e = EX_CAL[Number($('#cal-ex').value)]; $('#cal-data').value = rowsText(e.d); $('#cal-y0').value = e.y0; $('#cal-xn').value = e.xn; $('#cal-yn').value = e.yn; runAll(); }
+function loadAdd() { const e = EX_ADD[Number($('#add-ex').value)]; $('#add-data').value = rowsText(e.d); $('#add-xn').value = e.xn; $('#add-yn').value = e.yn; runAll(); }
+function loadW() { const e = EX_W[Number($('#w-ex').value)]; $('#w-data').value = rowsText(e.d); $('#w-y0').value = e.y0; runAll(); }
+function loadRb() { $('#rb-data').value = rowsText(EX_RB[Number($('#rb-ex').value)]); runAll(); }
+[['cal', loadCal], ['add', loadAdd], ['w', loadW], ['rb', loadRb]].forEach(([k, fn]) => { $('#' + k + '-load').addEventListener('click', fn); $('#' + k + '-ex').addEventListener('change', fn); });
+[['cal', '#cal-data'], ['add', '#add-data'], ['w', '#w-data'], ['rb', '#rb-data']].forEach(([k, sel]) => $('#' + k + '-clear').addEventListener('click', () => { $(sel).value = ''; runAll(); $(sel).focus(); }));
+function excludeWorst() {
+  const r = R.cal; if (!r) return;
+  let k = 0; r.f.rs.forEach((v, i) => { if (Math.abs(v) > Math.abs(r.f.rs[k])) k = i; });
+  if (Math.abs(r.f.rs[k]) > 2 && r.f.n > 4) EXC.cal.set.add(r.act[k].i);
+}
+function toggleExc(i) { const s = EXC.cal.set; if (s.has(i)) s.delete(i); else s.add(i); }
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (b && !b.disabled) { if (b.dataset.act === 'cal-worst') excludeWorst(); else if (b.dataset.act === 'cal-reset') EXC.cal.set = new Set(); runAll(); return; }
+  const g = e.target.closest('.pt-click'); if (g) { toggleExc(Number(g.dataset.i)); runAll(); return; }
+  const cp = e.target.closest('button[data-copy]'); if (cp) copyText(copyBody(cp.dataset.copy), cp);
+});
+document.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('.pt-click'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleExc(Number(g.dataset.i)); runAll(); } });
+let lastW = 0;
+if (window.ResizeObserver) new ResizeObserver(() => { const w = $('.wrap').clientWidth; if (w !== lastW) { lastW = w; requestAnimationFrame(drawActive); } }).observe($('.wrap'));
+else window.addEventListener('resize', drawActive);
+loadCal(); loadAdd(); loadW(); loadRb();
+showTab(location.hash.slice(1));
+
+</script>
+
+</body>
+</html>

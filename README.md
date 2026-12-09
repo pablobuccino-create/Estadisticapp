@@ -1,10 +1,11 @@
 # Herramientas de estadística
 
-Tres aplicaciones web de un solo archivo HTML, sin dependencias ni instalación. Todo el cálculo se hace en el navegador.
+Cuatro aplicaciones web de un solo archivo HTML, sin dependencias ni instalación. Todo el cálculo se hace en el navegador.
 
 - `anova-tukey.html`: ANOVA de un factor con comparaciones por pares de Tukey HSD (Tukey-Kramer si los grupos tienen distinto tamaño), letras de grupos homogéneos, tamaño del efecto y prueba de Levene.
 - `test-t.html`: test t de una muestra y de dos muestras. Antes del test aplica Grubbs (valores atípicos), Shapiro-Wilk (normalidad) y Levene (varianzas); elige Student o Welch según corresponda y dibuja el p-valor sobre la distribución t.
 - `exactitud.html`: evaluación de veracidad y precisión de métodos de ensayo (ISO/IEC 17025). Depura atípicos (Grubbs, z-score, Dixon) y normalidad (Shapiro-Wilk), con enfoque paramétrico o robusto (mediana y 1,4826·MAD). Caso 1: material de referencia certificado (t o Wilcoxon, χ², z-score de Horwitz, Ic). Caso 2: fortificación, recuperación y Horwitz/HorRat. Caso 3: métodos pareados (t o Wilcoxon sobre D, regresión con IC de pendiente y ordenada, F de Fisher).
+- `regresion.html`: regresión lineal analítica según Miller y Miller. Calibración por mínimos cuadrados (errores estándar, IC, ANOVA con falta de ajuste, residuos, interpolación inversa, LD y LC), adiciones estándar, regresión ponderada y regresión robusta (Theil-Sen, Siegel, LMS).
 
 Las funciones estadísticas se contrastaron con `scipy`.
 
