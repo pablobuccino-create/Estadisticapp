@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Exactitud analítica</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option']}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
@@ -143,6 +145,8 @@ table.kv td:nth-child(2) { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 .back { display: inline-block; margin-bottom: 14px; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
 .back:hover { color: var(--accent); text-decoration: underline; }
+mjx-container { color: inherit; }
+mjx-container svg { max-width: none; }
 </style>
 </head>
 <body>
@@ -1436,7 +1440,7 @@ function testRow(t, A, ref, unit) {
   if (t.kind === 't') {
     return kv([
       ['Prueba', 't de Student (una muestra)', 'H₀: la media es igual a ' + ref],
-      ['t calculado', fmt(t.t, 3), 't = (x̄ − ref) / (s/√n)'],
+      ['t calculado', fmt(t.t, 3), '\\(t = \\dfrac{\\bar{x} - \\text{ref}}{s/\\sqrt{n}}\\)'],
       ['t crítico (gl = ' + t.df + ')', fmt(t.tcrit, 3), 'bilateral, α = ' + fmt(A, 2)],
       ['p-valor', fmtP(t.p), t.p < A ? 'Diferencia estadísticamente significativa' : 'No se detecta diferencia significativa'],
       ['IC de la media (' + fmt((1 - A) * 100, 0) + ' %)', sg(t.ci[0], 5) + ' a ' + sg(t.ci[1], 5), ref + (t.ci[0] <= parseFloat(String(ref).replace(',', '.')) && parseFloat(String(ref).replace(',', '.')) <= t.ci[1] ? ' está dentro del intervalo' : '')]
@@ -1483,7 +1487,7 @@ function run1(cfg) {
     [nm.s + ' (s_lab)', sg(c.s, 4) + ' ' + us, 'RSD = ' + fmt(c.s / Math.abs(c.center) * 100, 2) + ' %'],
     ['Valor certificado x_ref', sg(xref, 5) + ' ' + us, 'U = ' + sg(U, 4) + ', k = ' + sg(k, 3)],
     ['u_ref = U / k', sg(u, 4) + ' ' + us, 'Incertidumbre estándar del material'],
-    ['Sesgo (x̄ − x_ref)', (c.bias > 0 ? '+' : '') + sg(c.bias, 4) + ' ' + us, 'Sesgo relativo: ' + (c.bias > 0 ? '+' : '') + fmt(c.bias / xref * 100, 2) + ' %']
+    ['Sesgo ' + '\\(\\bar{x} - x_{\\mathrm{ref}}\\)', (c.bias > 0 ? '+' : '') + sg(c.bias, 4) + ' ' + us, 'Sesgo relativo: ' + (c.bias > 0 ? '+' : '') + fmt(c.bias / xref * 100, 2) + ' %']
   ]) + '</div>';
 
   h += '<div class="card"><h3>Veracidad: comparación con el valor certificado</h3>' + testRow(c.test, A, sg(xref, 5), us) +
@@ -1491,7 +1495,7 @@ function run1(cfg) {
 
   if (c.chi) {
     h += '<div class="card"><h3>Precisión: dispersión frente a u_ref</h3>' + kv([
-      ['χ² = (n − 1)·s² / u_ref²', fmt(c.chi.chi, 3), 'gl = ' + c.chi.df],
+      ['\\(\\chi^2 = \\dfrac{(n-1)\\,s^2}{u_{\\mathrm{ref}}^2}\\)', fmt(c.chi.chi, 3), 'gl = ' + c.chi.df],
       ['χ² crítico (cola superior)', fmt(c.chi.crit, 3), 'α = ' + fmt(A, 2)],
       ['p-valor', fmtP(c.chi.p), c.chi.chi > c.chi.crit ? 'La dispersión del laboratorio es significativamente mayor que u_ref' : 'La dispersión es compatible con u_ref']
     ]) + '<p class="note">Se contrasta H₀: σ ≤ u_ref. Si U se informa como incertidumbre de un lote, es habitual que la dispersión de un laboratorio sea mayor que u_ref sin ser inaceptable: usá este resultado como alerta, no como criterio único.</p></div>';
@@ -1499,9 +1503,9 @@ function run1(cfg) {
 
   h += '<div class="card"><h3>Horwitz, z-score e índice de compatibilidad</h3>' + kv([
     ['Concentración C (fracción másica)', expFmt(c.C), 'C = x_ref × ' + expFmt(unit.f) + ' (' + unit.label + ')'],
-    ['σ_H = 0,02·C^0,8495', sg(c.sigmaH, 4) + ' ' + us, 'RSD de Horwitz = ' + fmt(c.rsdH, 2) + ' %' + (cfg.thompson ? ' (con corrección de Thompson)' : '')],
-    ['z = (x̄ − x_ref) / σ_H', fmt(c.z, 2), zTxt],
-    ['Ic = |x̄ − x_ref| / √(s² + u_ref²)', fmt(c.Ic, 3), icTxt]
+    ['\\(\\sigma_H = 0{,}02\\,C^{0{,}8495}\\)', sg(c.sigmaH, 4) + ' ' + us, 'RSD de Horwitz = ' + fmt(c.rsdH, 2) + ' %' + (cfg.thompson ? ' (con corrección de Thompson)' : '')],
+    ['\\(z = \\dfrac{\\bar{x} - x_{\\mathrm{ref}}}{\\sigma_H}\\)', fmt(c.z, 2), zTxt],
+    ['\\(I_c = \\dfrac{|\\bar{x} - x_{\\mathrm{ref}}|}{\\sqrt{s^2 + u_{\\mathrm{ref}}^2}}\\)', fmt(c.Ic, 3), icTxt]
   ]) +
     '<p class="note"><strong>Interpretación del signo de z:</strong> positivo, el laboratorio da valores por encima del certificado (sesgo positivo); negativo, por debajo (sesgo negativo); cercano a cero, sin sesgo apreciable.</p>' +
     '<p class="lbl">z-score de Horwitz</p><div class="chart" id="g-z" role="img" aria-label="Escala del z-score con la zona satisfactoria entre menos 2 y más 2"></div>' +
@@ -1511,7 +1515,7 @@ function run1(cfg) {
     '<div class="legend"><span><i style="background:var(--accent);border-radius:50%"></i>Laboratorio (' + (c.mode === 'robust' ? 'mediana' : 'media e IC de la media') + ')</span><span><i style="background:var(--ok);border-radius:50%"></i>Certificado ± U</span></div></div>';
 
   h += '<div class="card"><div class="row"><button type="button" data-copy="c1">Copiar resultados</button></div>' +
-    '<details><summary>Fórmulas del Caso 1</summary><div class="prose"><div class="formula">t = (x̄ − x_ref) / (s / √n)</div><div class="formula">χ² = (n − 1)·s² / u_ref²,  u_ref = U / k</div><div class="formula">z = (x̄ − x_ref) / σ_H,  σ_H = 0,02·C^0,8495</div><div class="formula">Ic = |x̄ − x_ref| / √(s_lab² + u_ref²)</div>' +
+    '<details><summary>Fórmulas del Caso 1</summary><div class="prose"><div class="formula">\\(\\displaystyle t = \\frac{\\bar{x} - x_{\\mathrm{ref}}}{s/\\sqrt{n}}\\)</div><div class="formula">\\(\\displaystyle \\chi^2 = \\frac{(n-1)\\,s^2}{u_{\\mathrm{ref}}^2},\\qquad u_{\\mathrm{ref}} = \\frac{U}{k}\\)</div><div class="formula">\\(\\displaystyle z = \\frac{\\bar{x} - x_{\\mathrm{ref}}}{\\sigma_H},\\qquad \\sigma_H = 0{,}02\\,C^{0{,}8495}\\)</div><div class="formula">\\(\\displaystyle I_c = \\frac{|\\bar{x} - x_{\\mathrm{ref}}|}{\\sqrt{s_{\\mathrm{lab}}^2 + u_{\\mathrm{ref}}^2}}\\)</div>' +
     '<p>Aprobado si |z| ≤ 2 e Ic &lt; 1; no aprobado si fallan ambos; revisar si falla solo uno. En el enfoque robusto, x̄ y s se reemplazan por la mediana y 1,4826·MAD.</p></div></details></div>';
   out.innerHTML = h;
 
@@ -1557,22 +1561,22 @@ function run2(cfg) {
     pill(c.test.p < A ? 'warn' : 'ok', (c.test.kind === 't' ? 't vs 100 %' : 'Wilcoxon vs 100 %') + ': ' + pEq(c.test.p)) + '</div></div>';
   h += sbB.html;
   h += '<div class="card"><h3>Resultado del blanco</h3>' + kv([
-    ['Centro del blanco (' + bn.c.toLowerCase() + ')', sg(c.base, 5) + ' ' + us, 'Se resta a cada réplica fortificada: Recuperación = (x_fort − x_blanco) / valor agregado × 100']
+    ['Centro del blanco (' + bn.c.toLowerCase() + ')', sg(c.base, 5) + ' ' + us, 'Se resta a cada réplica fortificada: ' + '\\(R = \\dfrac{x_{\\mathrm{fort}} - \\bar{x}_{\\mathrm{blanco}}}{\\text{valor agregado}} \\times 100\\)']
   ]) + '</div>';
   h += sbS.html;
   h += '<div class="card"><h3>Recuperación y precisión</h3>' + kv([
     ['n de recuperaciones', String(c.n), ''],
     ['Recuperación (' + nm.c.toLowerCase() + ')', fmt(c.center, 2) + ' %', 'Rango aceptable ' + sg(rmin) + ' a ' + sg(rmax) + ' % · ' + (c.inRange ? 'dentro' : 'fuera')],
     [nm.s + ' de la recuperación', fmt(c.spread, 2) + ' %', c.madZero && c.mode === 'robust' ? 'MAD = 0: se usó la desviación estándar' : ''],
-    ['RSD experimental', fmt(c.rsd, 2) + ' %', c.mode === 'robust' ? 'RSD robusto = 1,4826·MAD / mediana × 100' : 'RSD = s / media × 100'],
+    ['RSD experimental', fmt(c.rsd, 2) + ' %', c.mode === 'robust' ? '\\(RSD = \\dfrac{1{,}4826\\cdot MAD}{\\text{mediana}} \\times 100\\)' : '\\(RSD = \\dfrac{s}{\\bar{x}} \\times 100\\)'],
     ['Concentración C (valor agregado)', expFmt(c.C), 'C = ' + sg(added) + ' ' + us + ' × ' + expFmt(unit.f)],
-    ['RSD de Horwitz = 2·C^−0,1505', fmt(c.rsdH, 2) + ' %', cfg.thompson ? 'Con corrección de Thompson' : ''],
-    ['HorRat = RSD / RSD_H', fmt(c.horrat, 2), c.horrat <= 1 ? 'Excelente (≤ 1)' : c.horrat <= 2 ? 'Aceptable (≤ 2)' : 'Deficiente (> 2)']
+    ['RSD de Horwitz ' + '\\(= 2\\,C^{-0{,}1505}\\)', fmt(c.rsdH, 2) + ' %', cfg.thompson ? 'Con corrección de Thompson' : ''],
+    ['\\(HorRat = \\dfrac{RSD}{RSD_H}\\)', fmt(c.horrat, 2), c.horrat <= 1 ? 'Excelente (≤ 1)' : c.horrat <= 2 ? 'Aceptable (≤ 2)' : 'Deficiente (> 2)']
   ]) + '<p class="lbl">Prueba de la recuperación frente a 100 %</p>' + testRow(c.test, A, '100 %', '%') + '</div>';
   h += '<div class="card"><h3>Recuperación por réplica</h3><div class="chart" id="c2-rec" role="img" aria-label="Recuperación de cada réplica con el rango aceptable sombreado"></div>' +
     '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Réplica</span><span><i style="background:var(--ok-bg);border:1px solid var(--ok)"></i>Rango aceptable</span><span><i style="background:var(--ink);height:2px;vertical-align:3px"></i>' + nm.c + '</span></div>' +
     '<h3 style="margin-top:18px">Precisión frente a Horwitz</h3><div class="chart" id="c2-bars" role="img" aria-label="RSD experimental comparado con el RSD de Horwitz"></div></div>';
-  h += '<div class="card"><div class="row"><button type="button" data-copy="c2">Copiar resultados</button></div><details><summary>Fórmulas del Caso 2</summary><div class="prose"><div class="formula">R (%) = (x_fortificada − x̄_blanco) / valor agregado × 100</div><div class="formula">RSD = s_R / R̄ × 100  (robusto: 1,4826·MAD / mediana)</div><div class="formula">RSD_H = 2·C^−0,1505  (equivale a 2^(1 − 0,5·log₁₀C)),  HorRat = RSD / RSD_H</div>' +
+  h += '<div class="card"><div class="row"><button type="button" data-copy="c2">Copiar resultados</button></div><details><summary>Fórmulas del Caso 2</summary><div class="prose"><div class="formula">\\(\\displaystyle R\\,(\\%) = \\frac{x_{\\mathrm{fort}} - \\bar{x}_{\\mathrm{blanco}}}{\\text{valor agregado}} \\times 100\\)</div><div class="formula">\\(\\displaystyle RSD = \\frac{s_R}{\\bar{R}} \\times 100\\qquad \\left(\\text{robusto: } \\frac{1{,}4826\\cdot MAD}{\\text{mediana}} \\times 100\\right)\\)</div><div class="formula">\\(\\displaystyle RSD_H = 2\\,C^{-0{,}1505} \\;\\left(\\equiv 2^{\\,1 - 0{,}5\\log_{10} C}\\right),\\qquad HorRat = \\frac{RSD}{RSD_H}\\)</div>' +
     '<p>Aprobado si la recuperación está en el rango y RSD ≤ RSD_H; revisar si el rango se cumple y RSD_H &lt; RSD ≤ 2·RSD_H; no aprobado si la recuperación queda fuera del rango o RSD &gt; 2·RSD_H. C es la concentración añadida expresada como fracción másica.</p></div></details></div>';
   out.innerHTML = h;
   DRAWS.c2.push(() => {
@@ -1634,7 +1638,7 @@ function run3(cfg) {
   h += '<div class="card"><h3>Método propuesto frente al estándar</h3><div class="chart" id="c3-sc" role="img" aria-label="Dispersión de Y contra X con la recta identidad y la recta de regresión"></div>' +
     '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Par</span><span><i style="background:var(--muted);height:2px;vertical-align:3px"></i>Identidad (Y = X)</span><span><i style="background:var(--sig);height:2px;vertical-align:3px"></i>Regresión</span><span><i style="background:transparent;border:1.5px solid var(--muted);border-radius:50%"></i>Par excluido</span></div>' +
     '<h3 style="margin-top:18px">Diferencia media y su intervalo</h3><div class="chart" id="c3-rows" role="img" aria-label="Diferencia entre métodos con intervalo de confianza frente a cero"></div></div>';
-  h += '<div class="card"><div class="row"><button type="button" data-copy="c3">Copiar resultados</button></div><details><summary>Fórmulas del Caso 3</summary><div class="prose"><div class="formula">D = Y − X,  t = D̄ / (s_D / √n)</div><div class="formula">b = S_xy / S_xx,  a = ȳ − b·x̄,  IC = estimador ± t(n−2)·EE</div><div class="formula">F = s²_Y / s²_X</div>' +
+  h += '<div class="card"><div class="row"><button type="button" data-copy="c3">Copiar resultados</button></div><details><summary>Fórmulas del Caso 3</summary><div class="prose"><div class="formula">\\(\\displaystyle D = Y - X,\\qquad t = \\frac{\\bar{D}}{s_D/\\sqrt{n}}\\)</div><div class="formula">\\(\\displaystyle b = \\frac{S_{xy}}{S_{xx}},\\qquad a = \\bar{y} - b\\,\\bar{x},\\qquad IC = \\text{estimador} \\pm t_{n-2}\\cdot EE\\)</div><div class="formula">\\(\\displaystyle F = \\frac{s_Y^2}{s_X^2}\\)</div>' +
     '<p>Aprobado si se cumplen los cuatro criterios (D = 0, pendiente = 1, ordenada = 0, varianzas iguales); revisar si falla uno; no aprobado si fallan dos o más.</p></div></details></div>';
   out.innerHTML = h;
   DRAWS.c3.push(() => {
@@ -1671,7 +1675,7 @@ function runSummary() {
 function criteriaHtml() {
   return '<p><strong>Depuración.</strong> Se buscan atípicos con Grubbs (G contra el valor crítico de la t, bilateral), z-score (|z| contra el cuantil normal, con media y DE o con mediana y 1,4826·MAD) o Dixon (Q = r10, n de 3 a 30). El valor más extremo detectado se elimina de a uno y se reevalúa hasta que no queden atípicos. Si se excluye más del 10 % de los datos aparece una advertencia.</p>' +
     '<p><strong>Normalidad.</strong> Shapiro-Wilk con el α elegido: p ≥ α no rechaza la normalidad. En modo automático, un rechazo cambia al enfoque robusto: mediana y s_rob = 1,4826·MAD, con pruebas de Wilcoxon.</p>' +
-    '<div class="formula">z = (x̄ − x_ref) / σ_H,  σ_H = 0,02·C^0,8495,  |z| ≤ 2 satisfactorio</div><div class="formula">Ic = |x̄ − x_ref| / √(s² + u_ref²),  Ic &lt; 1 compatible</div><div class="formula">RSD_H = 2·C^−0,1505,  HorRat = RSD / RSD_H</div>' +
+    '<div class="formula">\\(\\displaystyle z = \\frac{\\bar{x} - x_{\\mathrm{ref}}}{\\sigma_H},\\quad \\sigma_H = 0{,}02\\,C^{0{,}8495},\\qquad |z| \\le 2 \\;\\text{satisfactorio}\\)</div><div class="formula">\\(\\displaystyle I_c = \\frac{|\\bar{x} - x_{\\mathrm{ref}}|}{\\sqrt{s^2 + u_{\\mathrm{ref}}^2}},\\qquad I_c < 1 \\;\\text{compatible}\\)</div><div class="formula">\\(\\displaystyle RSD_H = 2\\,C^{-0{,}1505},\\qquad HorRat = \\frac{RSD}{RSD_H}\\)</div>' +
     '<p>C es la concentración como fracción másica adimensional (1 mg/kg = 10⁻⁶; 1 % = 10⁻²). Los valores críticos de Dixon provienen de una simulación y pueden diferir ±0,005 de las tablas clásicas. Esta herramienta apoya la decisión técnica; no reemplaza el criterio del responsable de validación.</p>';
 }
 
@@ -1773,6 +1777,13 @@ loadDep(); loadC1(); loadC2(); loadC3();
 showTab(location.hash.slice(1));
 
 </script>
-
+<script>
+/* Compone las ecuaciones LaTeX cada vez que cambia el contenido */
+(function () {
+  var t;
+  function run() { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise().catch(function () {}); }
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(run, 60); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>

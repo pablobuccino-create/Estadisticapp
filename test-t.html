@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test t de Student</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option']}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
@@ -137,6 +139,11 @@ tr.used td { font-weight: 600; }
 .toast.on { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 body { margin: 0; }
+.formula { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 6px 0; font-size: 0.95rem; overflow-x: auto; white-space: nowrap; }
+.formula + .formula { margin-top: 6px; }
+mjx-container { color: inherit; }
+mjx-container svg { max-width: none; }
+.fcard summary { font-weight: 600; }
 </style>
 </head>
 <body>
@@ -219,6 +226,21 @@ body { margin: 0; }
     </section>
     <section class="stack" id="out2" aria-live="polite"></section>
   </main>
+  <details class="card fcard" style="margin-top:20px"><summary>Fórmulas utilizadas</summary>
+    <div class="prose">
+      <p><strong>Una muestra:</strong> contraste de la media frente a μ<sub>0</sub> y su intervalo de confianza.</p>
+      <div class="formula">\(\displaystyle t = \frac{\bar{x} - \mu_0}{s/\sqrt{n}},\qquad gl = n-1,\qquad \bar{x} \pm t_{\alpha/2;\,gl}\,\frac{s}{\sqrt{n}}\)</div>
+      <p><strong>Dos muestras, varianzas homogéneas (Student):</strong></p>
+      <div class="formula">\(\displaystyle s_p^2 = \frac{(n_1-1)\,s_1^2 + (n_2-1)\,s_2^2}{n_1+n_2-2},\qquad t = \frac{\bar{x}_1 - \bar{x}_2}{s_p\sqrt{\dfrac{1}{n_1}+\dfrac{1}{n_2}}},\qquad gl = n_1+n_2-2\)</div>
+      <p><strong>Dos muestras, varianzas distintas (Welch):</strong></p>
+      <div class="formula">\(\displaystyle t = \frac{\bar{x}_1 - \bar{x}_2}{\sqrt{\dfrac{s_1^2}{n_1}+\dfrac{s_2^2}{n_2}}},\qquad gl = \frac{\left(\dfrac{s_1^2}{n_1}+\dfrac{s_2^2}{n_2}\right)^2}{\dfrac{(s_1^2/n_1)^2}{n_1-1}+\dfrac{(s_2^2/n_2)^2}{n_2-1}}\)</div>
+      <p><strong>Homogeneidad de varianzas</strong> (F de Fisher y Levene-Brown-Forsythe):</p>
+      <div class="formula">\(\displaystyle F = \frac{s_1^2}{s_2^2},\qquad gl = (n_1-1,\; n_2-1)\)</div>
+      <p><strong>Valores atípicos (Grubbs, bilateral)</strong> y <strong>normalidad (Shapiro-Wilk):</strong></p>
+      <div class="formula">\(\displaystyle G = \frac{\max_i |x_i - \bar{x}|}{s},\qquad G_{\text{crit}} = \frac{n-1}{\sqrt{n}}\sqrt{\frac{t^2}{n-2+t^2}},\quad t = t_{\alpha/(2n);\,n-2}\)</div>
+      <div class="formula">\(\displaystyle W = \frac{\left(\sum_{i} a_i\,x_{(i)}\right)^2}{\sum_{i}(x_i - \bar{x})^2}\)</div>
+    </div>
+  </details>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -991,7 +1013,7 @@ function renderOne(r) {
     '</div></div>';
 
   h += '<div class="card"><h3>Paso 2: test t para una muestra</h3>' +
-    '<p class="hyp"><span>H₀: μ = ' + mu + '</span><span>H₁: μ ' + ALT_SYM[r.alt] + ' ' + mu + '</span></p>' +
+    '<p class="hyp"><span>' + '\\(H_0:\\ \\mu = \\)' + mu + '</span><span>' + '\\(H_1:\\ \\mu\\)' + ' ' + ALT_SYM[r.alt] + ' ' + mu + '</span></p>' +
     '<p class="note" style="margin-top:4px">μ es la media poblacional de ' + name + '.</p>' +
     '<div class="tbl-wrap"><table><thead><tr><th>n</th><th>Media</th><th>DE</th><th>EE</th><th>t</th><th>gl</th><th>p</th><th>IC ' + confPct(A) + ' %</th></tr></thead><tbody><tr>' +
     '<td>' + r.n + '</td><td>' + fmt(r.mean, d) + '</td><td>' + fmt(r.sd, d) + '</td><td>' + fmt(r.se, d + 1) + '</td><td>' + fmt(r.t, 3) + '</td><td>' + r.df + '</td><td>' + fmtP(r.p) + '</td>' +
@@ -1082,7 +1104,7 @@ function renderTwo(r) {
     '<p>Con ' + confPct(A) + ' % de confianza, la diferencia de medias (' + a + ' − ' + b + ') está entre ' + fmt(used.ci[0], d) + ' y ' + fmt(used.ci[1], d) + '. El tamaño del efecto es ' + effectWord(r.d) + ' (d de Cohen = ' + fmt(r.d, 2) + ').</p></div></div>';
 
   h += '<div class="card"><div class="step"><h3>Paso 2: ¿las varianzas son homogéneas?</h3><span class="pill ' + (r.homogeneous ? 'ns' : 'sig') + '">' + (r.homogeneous ? 'Homogéneas' : lev ? 'Distintas' : 'No evaluable') + '</span></div>' +
-    '<p class="hyp"><span>H₀: σ₁² = σ₂²</span><span>H₁: σ₁² ≠ σ₂²</span></p>' +
+    '<p class="hyp"><span>\\(H_0:\\ \\sigma_1^2 = \\sigma_2^2\\)</span><span>\\(H_1:\\ \\sigma_1^2 \\neq \\sigma_2^2\\)</span></p>' +
     '<div class="tbl-wrap"><table><thead><tr><th>Prueba</th><th>Estadístico</th><th>gl</th><th>p</th></tr></thead><tbody>' +
     '<tr><td>Levene (Brown-Forsythe)</td><td>F = ' + (lev ? fmt(lev.F, 3) : '—') + '</td><td>' + (lev ? lev.dfb + '; ' + lev.dfw : '—') + '</td><td>' + (lev ? fmtP(lev.p) : '—') + '</td></tr>' +
     '<tr><td>Razón de varianzas (F)</td><td>' + (r.ftest ? 'F = ' + fmt(r.ftest.f, 3) : '—') + '</td><td>' + (r.ftest ? r.ftest.df1 + '; ' + r.ftest.df2 : '—') + '</td><td>' + (r.ftest ? fmtP(r.ftest.p) : '—') + '</td></tr>' +
@@ -1094,7 +1116,7 @@ function renderTwo(r) {
     return '<tr' + (r.chosen === key ? ' class="used"' : '') + '><td>' + name + (r.chosen === key ? ' <span class="pill sig">Aplicado</span>' : '') + '</td><td>' + fmt(u.diff, d) + '</td><td>' + fmt(u.se, d + 1) + '</td><td>' + fmt(u.t, 3) + '</td><td>' + fmt(u.df, Number.isInteger(u.df) ? 0 : 2) + '</td><td>' + fmtP(u.p) + '</td><td>[' + fmt(u.ci[0], d) + '; ' + fmt(u.ci[1], d) + ']</td></tr>';
   };
   h += '<div class="card"><h3>Paso 3: test t para comparar las medias</h3>' +
-    '<p class="hyp"><span>H₀: μ₁ = μ₂</span><span>H₁: μ₁ ' + ALT_SYM[r.alt] + ' μ₂</span></p>' +
+    '<p class="hyp"><span>\\(H_0:\\ \\mu_1 = \\mu_2\\)</span><span>' + '\\(H_1:\\ \\mu_1\\)' + ' ' + ALT_SYM[r.alt] + ' ' + '\\(\\mu_2\\)' + '</span></p>' +
     '<p class="note" style="margin-top:4px">μ₁ es la media poblacional de ' + a + ' y μ₂ la de ' + b + '.</p>' +
     '<div class="tbl-wrap"><table><thead><tr><th>Test</th><th>Dif. de medias</th><th>EE</th><th>t</th><th>gl</th><th>p</th><th>IC ' + confPct(A) + ' %</th></tr></thead><tbody>' +
     row('student', 't de Student') + row('welch', 't de Welch') + '</tbody></table></div>' +
@@ -1193,6 +1215,13 @@ $('#v2-x2').value = SAMPLE2.x2;
 run1(); run2();
 showTab(location.hash.slice(1));
 </script>
-
+<script>
+/* Compone las ecuaciones LaTeX cada vez que cambia el contenido */
+(function () {
+  var t;
+  function run() { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise().catch(function () {}); }
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(run, 60); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>

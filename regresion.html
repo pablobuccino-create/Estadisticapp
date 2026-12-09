@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Regresión lineal</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option']}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
@@ -155,6 +157,8 @@ table.kv td:nth-child(2) { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
 .back { display: inline-block; margin-bottom: 14px; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
 .back:hover { color: var(--accent); text-decoration: underline; }
+mjx-container { color: inherit; }
+mjx-container svg { max-width: none; }
 </style>
 </head>
 <body>
@@ -220,7 +224,7 @@ table.kv td:nth-child(2) { font-weight: 600; }
       <div class="field"><label for="w-data">Datos: x y réplicas de y en cada línea</label><textarea id="w-data" rows="9" spellcheck="false"></textarea><span class="count" id="w-count"></span></div>
       <div class="field"><label for="w-y0">Señal de la muestra problema (réplicas de y₀)</label><textarea id="w-y0" rows="2" spellcheck="false"></textarea></div>
       <div class="row"><button type="button" id="w-load">Cargar ejemplo</button><button type="button" id="w-clear">Limpiar</button></div>
-      <p class="hint">Cada línea es un nivel de concentración: x seguido de al menos 2 réplicas de la señal. Los pesos son wᵢ = sᵢ⁻² / (Σ sᵢ⁻² / n), con sᵢ la desviación estándar de las réplicas de cada nivel.</p>
+      <p class="hint">Cada línea es un nivel de concentración: x seguido de al menos 2 réplicas de la señal. Los pesos son \(w_i = \dfrac{s_i^{-2}}{\sum s_i^{-2} / n}\), con \(s_i\) la desviación estándar de las réplicas de cada nivel.</p>
     </section>
     <section class="stack" id="out-w" aria-live="polite"></section>
   </main>
@@ -1293,7 +1297,7 @@ function runCal() {
   h += '<div class="card"><h3>Estadísticos y análisis de la varianza</h3>' + kv([
     ['n · gl', f.n + ' · ' + f.df, 'Puntos activos y grados de libertad residuales (n − 2)'],
     ['Coeficiente de correlación r', fmt(f.r, 5), 'Contraste de r = 0: t = ' + fmt(f.tr, 2) + ', ' + pEq(f.pr)],
-    ['Desvío residual s_y/x', sg(f.s, 5), 's_y/x = √[Σ(yᵢ − ŷᵢ)² / (n − 2)]'],
+    ['Desvío residual ' + '\\(s_{y/x}\\)', sg(f.s, 5), '\\(s_{y/x} = \\sqrt{\\dfrac{\\sum (y_i - \\hat{y}_i)^2}{n-2}}\\)'],
     ['F de la regresión', Number.isFinite(f.F) ? fmt(f.F, 2) : '—', pEq(f.pF)]]) +
     '<div class="tbl-wrap"><table><thead><tr><th>Fuente</th><th>Suma de cuadrados</th><th>gl</th><th>Cuadrado medio</th><th>F</th><th>p</th></tr></thead><tbody>' +
     '<tr><td>Regresión</td><td>' + sg(f.ssr, 5) + '</td><td>1</td><td>' + sg(f.ssr, 5) + '</td><td>' + (Number.isFinite(f.F) ? fmt(f.F, 2) : '—') + '</td><td>' + fmtP(f.pF) + '</td></tr>' +
@@ -1308,16 +1312,16 @@ function runCal() {
     const m = Y0.vals.length, y0 = meanOf(Y0.vals); pr = predictX(f, y0, m, A);
     const inRange = pr.x0 >= Math.min.apply(null, act.map(p => p.x)) && pr.x0 <= Math.max.apply(null, act.map(p => p.x));
     h += kv([['ȳ₀ (m = ' + m + ')', sg(y0, 5), 'Media de las réplicas de la muestra problema'],
-      ['x₀ = (ȳ₀ − a) / b', sg(pr.x0, 5) + ' ' + esc(xn.replace(/^.*\(/, '').replace(/\)$/, '') === xn ? '' : xn.replace(/^.*\(/, '').replace(/\)$/, '')), inRange ? 'Dentro del rango de la calibración' : 'Fuera del rango calibrado: extrapolación, no confiable'],
-      ['s_x₀', sg(pr.sx, 4), 's_x₀ = (s_y/x / |b|)·√[1/m + 1/n + (ȳ₀ − ȳ)² / (b²·Σ(xᵢ − x̄)²)]'],
-      ['IC ' + pc + ' % de x₀', sg(pr.ci[0], 4) + ' a ' + sg(pr.ci[1], 4), 'x₀ ± t(' + f.df + ')·s_x₀, con t = ' + fmt(pr.tc, 3)]]);
+      ['\\(x_0 = \\dfrac{\\bar{y}_0 - a}{b}\\)', sg(pr.x0, 5) + ' ' + esc(xn.replace(/^.*\(/, '').replace(/\)$/, '') === xn ? '' : xn.replace(/^.*\(/, '').replace(/\)$/, '')), inRange ? 'Dentro del rango de la calibración' : 'Fuera del rango calibrado: extrapolación, no confiable'],
+      ['\\(s_{x_0}\\)', sg(pr.sx, 4), '\\(s_{x_0} = \\dfrac{s_{y/x}}{|b|}\\sqrt{\\dfrac{1}{m} + \\dfrac{1}{n} + \\dfrac{(\\bar{y}_0 - \\bar{y})^2}{b^2 \\sum (x_i - \\bar{x})^2}}\\)'],
+      ['IC ' + pc + ' % de x₀', sg(pr.ci[0], 4) + ' a ' + sg(pr.ci[1], 4), '\\(x_0 \\pm t_{' + f.df + '}\\,s_{x_0}\\), con t = ' + fmt(pr.tc, 3)]]);
   } else h += '<p class="note" style="margin-top:0">Ingresá las réplicas de la señal de la muestra para calcular su concentración y el intervalo de confianza.</p>';
   h += '<p class="lbl">Límites de detección y cuantificación</p>' + kv([
-    ['y del blanco + 3·s_y/x', sg(lod.lodY, 5), 'Señal mínima distinguible del blanco'],
-    ['Límite de detección (3·s_y/x / b)', sg(lod.lod, 4), 'Se usa s_y/x como estimación de la desviación del blanco'],
-    ['Límite de cuantificación (10·s_y/x / b)', sg(lod.loq, 4), '']]) + '</div>';
+    ['\\(y_B + 3\\,s_{y/x}\\)', sg(lod.lodY, 5), 'Señal mínima distinguible del blanco'],
+    ['Límite de detección ' + '\\(\\dfrac{3\\,s_{y/x}}{b}\\)', sg(lod.lod, 4), 'Se usa ' + '\\(s_{y/x}\\)' + ' como estimación de la desviación del blanco'],
+    ['Límite de cuantificación ' + '\\(\\dfrac{10\\,s_{y/x}}{b}\\)', sg(lod.loq, 4), '']]) + '</div>';
   h += '<div class="card"><div class="row"><button type="button" data-copy="cal">Copiar resultados</button></div><details><summary>Fórmulas</summary><div class="prose">' +
-    '<div class="formula">b = Σ(xᵢ − x̄)(yᵢ − ȳ) / Σ(xᵢ − x̄)²,  a = ȳ − b·x̄</div><div class="formula">s_y/x = √[Σ(yᵢ − ŷᵢ)² / (n − 2)]</div><div class="formula">s_b = s_y/x / √Σ(xᵢ − x̄)²,  s_a = s_y/x·√[Σxᵢ² / (n·Σ(xᵢ − x̄)²)]</div><div class="formula">IC = estimador ± t(n−2)·error estándar</div><div class="formula">t = |r|·√(n − 2) / √(1 − r²)</div></div></details></div>';
+    '<div class="formula">\\(\\displaystyle b = \\frac{\\sum (x_i - \\bar{x})(y_i - \\bar{y})}{\\sum (x_i - \\bar{x})^2},\\qquad a = \\bar{y} - b\\,\\bar{x}\\)</div><div class="formula">\\(\\displaystyle s_{y/x} = \\sqrt{\\frac{\\sum (y_i - \\hat{y}_i)^2}{n-2}}\\)</div><div class="formula">\\(\\displaystyle s_b = \\frac{s_{y/x}}{\\sqrt{\\sum (x_i - \\bar{x})^2}},\\qquad s_a = s_{y/x}\\sqrt{\\frac{\\sum x_i^2}{n \\sum (x_i - \\bar{x})^2}}\\)</div><div class="formula">\\(\\displaystyle IC = \\text{estimador} \\pm t_{n-2}\\cdot EE\\)</div><div class="formula">\\(\\displaystyle t = \\frac{|r|\\sqrt{n-2}}{\\sqrt{1-r^2}}\\)</div><div class="formula">\\(\\displaystyle LD = \\frac{3\\,s_{y/x}}{b},\\qquad LC = \\frac{10\\,s_{y/x}}{b}\\)</div></div></details></div>';
   out.innerHTML = h;
   const band = $('#cal-band').value === 'none' ? null : $('#cal-band').value;
   DRAWS.cal.push(() => {
@@ -1352,8 +1356,8 @@ function runAdd() {
   h += '<div class="card"><h3>Recta y extrapolación al eje x</h3><div class="chart" id="add-fit" role="img" aria-label="Recta de adiciones estándar extrapolada hasta cortar el eje x"></div>' +
     '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Dato</span><span><span class="sw" style="border-color:var(--accent)"></span>Recta</span><span><i style="background:var(--sig);border-radius:50%"></i>Intersección con el eje x e IC</span></div></div>';
   h += '<div class="card"><h3>Coeficientes</h3>' + coefTable(f, pc, true) + '<p class="lbl">Resultado</p>' + kv([
-    ['Intersección con x = −a/b', sg(-s.xe, 5), 'Concentración = a/b = ' + sg(s.xe, 5) + ' ' + esc(xn)],
-    ['s_xE', sg(s.se, 4), 's = (s_y/x / b)·√[1/n + ȳ² / (b²·Σ(xᵢ − x̄)²)]'],
+    ['\\(x_E = -\\dfrac{a}{b}\\)', sg(-s.xe, 5), 'Concentración = ' + '\\(a/b\\)' + ' = ' + sg(s.xe, 5) + ' ' + esc(xn)],
+    ['\\(s_{x_E}\\)', sg(s.se, 4), '\\(s = \\dfrac{s_{y/x}}{b}\\sqrt{\\dfrac{1}{n} + \\dfrac{\\bar{y}^2}{b^2 \\sum (x_i - \\bar{x})^2}}\\)'],
     ['IC ' + pc + ' %', sg(s.ci[0], 4) + ' a ' + sg(s.ci[1], 4), 'xE ± t(' + f.df + ')·s, con t = ' + fmt(s.tc, 3)],
     ['s_y/x · gl', sg(f.s, 4) + ' · ' + f.df, '']]) + '</div>';
   h += '<div class="card"><div class="row"><button type="button" data-copy="add">Copiar resultados</button></div></div>';
@@ -1390,18 +1394,18 @@ function runW() {
     (pw ? '<p>Para la muestra problema (ȳ₀ = ' + sg(pw.y0, 5) + '): x₀ = ' + sg(pw.x0, 5) + ' con IC ' + pc + ' % de ' + sg(pw.ci[0], 4) + ' a ' + sg(pw.ci[1], 4) + ' (ponderada) frente a ' + sg(po.ci[0], 4) + ' a ' + sg(po.ci[1], 4) + ' (ordinaria).</p>' : '') + '</div></div>';
   h += '<div class="card"><h3>Niveles y pesos</h3><div class="tbl-wrap"><table><thead><tr><th>x</th><th>Réplicas</th><th>ȳ</th><th>s</th><th>Peso wᵢ</th></tr></thead><tbody>' +
     levels.map((l, i) => '<tr><td>' + sg(l.x, 5) + '</td><td>' + l.n + '</td><td>' + sg(l.y, 5) + '</td><td>' + sg(l.s, 4) + '</td><td>' + fmt(w.w[i], 3) + '</td></tr>').join('') + '</tbody></table></div>' +
-    '<p class="note">wᵢ = sᵢ⁻² / (Σ sᵢ⁻² / n): los pesos suman n y los niveles con réplicas más precisas pesan más. Prueba de homogeneidad: F = s²(máx) / s²(mín) = ' + fmt(Fh, 2) + ' con ' + (smax.n - 1) + ' y ' + (smin.n - 1) + ' gl, ' + pEq(pFh) + '.</p></div>';
+    '<p class="note">\\(\\displaystyle w_i = \\dfrac{s_i^{-2}}{\\sum s_i^{-2}/n}\\): los pesos suman n y los niveles con réplicas más precisas pesan más. Prueba de homogeneidad: ' + '\\(F = \\dfrac{s^2_{\\max}}{s^2_{\\min}}\\)' + ' = ' + fmt(Fh, 2) + ' con ' + (smax.n - 1) + ' y ' + (smin.n - 1) + ' gl, ' + pEq(pFh) + '.</p></div>';
   h += '<div class="card"><h3>Ajuste: ponderado frente a ordinario</h3><div class="chart" id="w-fit" role="img" aria-label="Medias por nivel con barras de desviación y las rectas ponderada y ordinaria"></div>' +
     '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Media del nivel ± s</span><span><span class="sw" style="border-color:var(--sig);border-top-style:dashed"></span>Ponderada (WLS)</span><span><span class="sw" style="border-color:var(--accent)"></span>Ordinaria (MCO)</span></div></div>';
   h += '<div class="card"><h3>Coeficientes</h3><div class="tbl-wrap"><table><thead><tr><th>Método</th><th>a</th><th>EE(a)</th><th>b</th><th>EE(b)</th><th>s_y/x</th><th>IC de b (' + pc + ' %)</th></tr></thead><tbody>' +
     '<tr class="used"><td>Ponderada</td><td>' + sg(w.a, 5) + '</td><td>' + sg(w.sa, 4) + '</td><td>' + sg(w.b, 5) + '</td><td>' + sg(w.sb, 4) + '</td><td>' + sg(w.s, 4) + '</td><td>' + sg(w.ciB[0], 4) + ' a ' + sg(w.ciB[1], 4) + '</td></tr>' +
     '<tr><td>Ordinaria</td><td>' + sg(ols.a, 5) + '</td><td>' + sg(ols.sa, 4) + '</td><td>' + sg(ols.b, 5) + '</td><td>' + sg(ols.sb, 4) + '</td><td>' + sg(ols.s, 4) + '</td><td>' + sg(ols.ciB[0], 4) + ' a ' + sg(ols.ciB[1], 4) + '</td></tr></tbody></table></div>' +
-    '<p class="note">La ponderada usa Σwᵢ = n, a = ȳw − b·x̄w y b = (Σwᵢxᵢyᵢ − n·x̄w·ȳw) / (Σwᵢxᵢ² − n·x̄w²). Su s_y/x está en las unidades ponderadas: no se compara directamente con la ordinaria.</p></div>';
+    '<p class="note">La ponderada usa ' + '\\(\\sum w_i = n\\)' + ': ' + '\\(a = \\bar{y}_w - b\\,\\bar{x}_w\\)' + ' y ' + '\\(b = \\dfrac{\\sum w_i x_i y_i - n\\,\\bar{x}_w \\bar{y}_w}{\\sum w_i x_i^2 - n\\,\\bar{x}_w^2}\\)' + '. Su ' + '\\(s_{y/x}\\)' + ' está en las unidades ponderadas: no se compara directamente con la ordinaria.</p></div>';
   if (pw) {
     h += '<div class="card"><h3>Interpolación de la muestra problema</h3><div class="tbl-wrap"><table><thead><tr><th>Método</th><th>x₀</th><th>s_x₀</th><th>IC ' + pc + ' %</th><th>Ancho del IC</th></tr></thead><tbody>' +
       '<tr class="used"><td>Ponderada</td><td>' + sg(pw.x0, 5) + '</td><td>' + sg(pw.sx, 4) + '</td><td>' + sg(pw.ci[0], 4) + ' a ' + sg(pw.ci[1], 4) + '</td><td>' + sg(pw.ci[1] - pw.ci[0], 4) + '</td></tr>' +
       '<tr><td>Ordinaria</td><td>' + sg(po.x0, 5) + '</td><td>' + sg(po.sx, 4) + '</td><td>' + sg(po.ci[0], 4) + ' a ' + sg(po.ci[1], 4) + '</td><td>' + sg(po.ci[1] - po.ci[0], 4) + '</td></tr></tbody></table></div>' +
-      '<p class="note">En la ponderada, s_x₀ = (s_w / b)·√[1/(w₀·m) + 1/n + (ȳ₀ − ȳw)² / (b²·(Σwᵢxᵢ² − n·x̄w²))], donde w₀ es el peso correspondiente a x₀, estimado con la recta de s frente a x (w₀ = ' + fmt(pw.w0, 3) + '). Cerca del origen, donde la dispersión es menor, el intervalo ponderado suele ser más estrecho.</p></div>';
+      '<p class="note">En la ponderada, ' + '\\(s_{x_0} = \\dfrac{s_w}{b}\\sqrt{\\dfrac{1}{w_0 m} + \\dfrac{1}{n} + \\dfrac{(\\bar{y}_0 - \\bar{y}_w)^2}{b^2\\left(\\sum w_i x_i^2 - n\\,\\bar{x}_w^2\\right)}}\\)' + ', donde ' + '\\(w_0\\)' + ' es el peso correspondiente a ' + '\\(x_0\\)' + ', estimado con la recta de s frente a x (w₀ = ' + fmt(pw.w0, 3) + '). Cerca del origen, donde la dispersión es menor, el intervalo ponderado suele ser más estrecho.</p></div>';
   }
   h += '<div class="card"><div class="row"><button type="button" data-copy="w">Copiar resultados</button></div></div>';
   out.innerHTML = h;
@@ -1505,6 +1509,13 @@ loadCal(); loadAdd(); loadW(); loadRb();
 showTab(location.hash.slice(1));
 
 </script>
-
+<script>
+/* Compone las ecuaciones LaTeX cada vez que cambia el contenido */
+(function () {
+  var t;
+  function run() { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise().catch(function () {}); }
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(run, 60); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>

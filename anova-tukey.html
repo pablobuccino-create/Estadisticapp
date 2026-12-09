@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ANOVA y Tukey</title>
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option']}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
@@ -133,6 +135,11 @@ td.sigcell { color: var(--sig); font-weight: 600; }
 body { margin: 0; }
 .back { display: inline-block; margin-bottom: 14px; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
 .back:hover { color: var(--accent); text-decoration: underline; }
+.formula { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 6px 0; font-size: 0.95rem; overflow-x: auto; white-space: nowrap; }
+.formula + .formula { margin-top: 6px; }
+mjx-container { color: inherit; }
+mjx-container svg { max-width: none; }
+.fcard summary { font-weight: 600; }
 </style>
 </head>
 <body>
@@ -176,6 +183,23 @@ body { margin: 0; }
 
     <section id="results" class="stack" aria-live="polite"></section>
   </main>
+  <details class="card fcard" style="margin-top:20px"><summary>Fórmulas utilizadas</summary>
+    <div class="prose">
+      <p><strong>Tabla ANOVA de un factor</strong> con k grupos, N datos en total y n<sub>i</sub> datos por grupo.</p>
+      <div class="formula">\(\displaystyle SC_{\text{entre}} = \sum_{i=1}^{k} n_i\,(\bar{x}_i - \bar{x})^2,\qquad SC_{\text{dentro}} = \sum_{i=1}^{k}\sum_{j=1}^{n_i} (x_{ij} - \bar{x}_i)^2\)</div>
+      <div class="formula">\(\displaystyle CM = \frac{SC}{gl},\qquad gl_{\text{entre}} = k-1,\quad gl_{\text{dentro}} = N-k,\qquad F = \frac{CM_{\text{entre}}}{CM_{\text{dentro}}}\)</div>
+      <p><strong>Tukey HSD (Tukey-Kramer si los grupos tienen distinto tamaño).</strong> Dos medias difieren si su diferencia supera el valor crítico:</p>
+      <div class="formula">\(\displaystyle HSD_{ij} = q_{\alpha;\,k,\,N-k}\,\sqrt{\frac{CM_{\text{dentro}}}{2}\left(\frac{1}{n_i} + \frac{1}{n_j}\right)}\)</div>
+      <p><strong>Intervalo de confianza de cada media</strong> y <strong>tamaño del efecto</strong>:</p>
+      <div class="formula">\(\displaystyle \bar{x}_i \pm t_{\alpha/2;\,n_i-1}\,\frac{s_i}{\sqrt{n_i}}\)</div>
+      <div class="formula">\(\displaystyle \eta^2 = \frac{SC_{\text{entre}}}{SC_{\text{total}}},\qquad \omega^2 = \frac{SC_{\text{entre}} - (k-1)\,CM_{\text{dentro}}}{SC_{\text{total}} + CM_{\text{dentro}}}\)</div>
+      <p><strong>Levene (Brown-Forsythe):</strong> ANOVA de un factor sobre las desviaciones absolutas respecto de la mediana de cada grupo, </p>
+      <div class="formula">\(\displaystyle z_{ij} = |x_{ij} - \tilde{x}_i|\)</div>
+      <p><strong>Grubbs (bilateral)</strong> y <strong>Shapiro-Wilk</strong>:</p>
+      <div class="formula">\(\displaystyle G = \frac{\max_i |x_i - \bar{x}|}{s},\qquad G_{\text{crit}} = \frac{n-1}{\sqrt{n}}\sqrt{\frac{t^2}{n-2+t^2}},\quad t = t_{\alpha/(2n);\,n-2}\)</div>
+      <div class="formula">\(\displaystyle W = \frac{\left(\sum_{i} a_i\,x_{(i)}\right)^2}{\sum_{i}(x_i - \bar{x})^2}\)</div>
+    </div>
+  </details>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -899,6 +923,13 @@ $('#paste-go').addEventListener('click', () => { setNote(''); importTable(); });
 setNote(SAMPLE_NOTE);
 renderGroups(SAMPLE);
 </script>
-
+<script>
+/* Compone las ecuaciones LaTeX cada vez que cambia el contenido */
+(function () {
+  var t;
+  function run() { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise().catch(function () {}); }
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(run, 60); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
