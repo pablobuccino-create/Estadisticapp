@@ -231,8 +231,8 @@ table.bud th { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
   <section class="card settings" aria-label="Criterios generales">
     <div class="field"><label for="g-level">Nivel de confianza de la incertidumbre expandida</label>
       <select id="g-level"><option value="0.9">90 %</option><option value="0.95" selected>95 %</option><option value="0.99">99 %</option></select></div>
-    <div class="field"><label for="g-k">Factor de cobertura k</label>
-      <select id="g-k"><option value="student" selected>k = t de Student con ν_eff (Welch-Satterthwaite)</option><option value="k2">k = 2 (aprox. 95 %, práctica habitual)</option><option value="k3">k = 3 (aprox. 99 %)</option></select></div>
+    <div class="field"><label for="g-k">Factor de cobertura \(k\)</label>
+      <select id="g-k"><option value="student" selected>k = t de Student con ν efectivo (Welch-Satterthwaite)</option><option value="k2">k = 2 (aprox. 95 %, práctica habitual)</option><option value="k3">k = 3 (aprox. 99 %)</option></select></div>
   </section>
 
   <div class="tabs" role="tablist" aria-label="Secciones">
@@ -256,7 +256,7 @@ table.bud th { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
         <div class="field"><label for="m-name">Mensurando</label><input id="m-name" autocomplete="off"></div>
         <div class="field"><label for="m-unit">Unidad del resultado</label><input id="m-unit" autocomplete="off"></div>
       </div>
-      <div class="field" style="margin-top:12px"><label for="m-expr">Ecuación del modelo: y = f(x₁, x₂, …)</label>
+      <div class="field" style="margin-top:12px"><label for="m-expr">Ecuación del modelo: \(y = f(x_1, x_2, \dots)\)</label>
         <input id="m-expr" autocomplete="off" spellcheck="false" class="mono"></div>
       <p class="hint" style="margin-top:8px">Usá los símbolos de las magnitudes de entrada con <code>+ − * / ^</code>, paréntesis y las funciones <code>sqrt ln log exp abs sin cos tan</code>. Los factores de corrección o de repetibilidad, recuperación o sesgo se modelan como magnitudes de valor 1 que multiplican al resultado (con su propia incertidumbre).</p>
       <div id="m-status" aria-live="polite"></div>
@@ -268,7 +268,7 @@ table.bud th { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
 
     <details class="card" id="corr-card" style="margin-top:0">
       <summary>Correlaciones entre magnitudes (opcional)</summary>
-      <p class="hint" style="margin-top:10px">Si dos magnitudes de entrada no son independientes (por ejemplo, dos masas pesadas con la misma balanza), indicá su coeficiente de correlación r (−1 a 1). Se incorpora a la combinación del GUM; la simulación Monte Carlo las trata como independientes.</p>
+      <p class="hint" style="margin-top:10px">Si dos magnitudes de entrada no son independientes (por ejemplo, dos masas pesadas con la misma balanza), indicá su coeficiente de correlación \(r\) (de −1 a 1). Se incorpora a la combinación del GUM; la simulación Monte Carlo las trata como independientes.</p>
       <div id="corr-list" class="stack" style="gap:8px;margin-top:10px"></div>
       <div class="row" style="margin-top:10px"><button type="button" id="add-corr">+ Añadir correlación</button></div>
     </details>
@@ -1072,7 +1072,11 @@ let S = Object.assign({ level: 0.95, kmode: 'student', corr: [], pareto: 'comp',
 let B = null, MC = null, mcStale = true, TAB = 'modelo';
 const varById = id => S.vars.find(v => v.id === id);
 const compBy = id => { for (const v of S.vars) { const c = v.comps.find(c => c.id === id); if (c) return { v, c }; } return null; };
-const ucode = s => esc(s);
+const L = t => '\\(' + t + '\\)';
+function tx(sym) { const i = sym.indexOf('_'); return i < 0 ? sym : sym.slice(0, i) + '_{\\mathrm{' + sym.slice(i + 1).replace(/_/g, '\\_') + '}}'; }
+const LX = sym => L(tx(sym));
+function svgSym(sym) { const i = sym.indexOf('_'); return i < 0 ? esc(sym) : esc(sym.slice(0, i)) + '<tspan baseline-shift="sub" font-size="9">' + esc(sym.slice(i + 1)) + '</tspan>'; }
+const SUBC = '<tspan baseline-shift="sub" font-size="9">c</tspan>';
 
 /* ---------- Glifos de distribución ---------- */
 function glyph(dist) {
@@ -1103,7 +1107,7 @@ function varHTML(v, i) {
   return '<article class="vin" data-vid="' + v.id + '"><div class="vin-h">' +
     '<div class="field"><label>Símbolo</label><input data-f="sym" value="' + esc(v.sym) + '" autocomplete="off" spellcheck="false" class="mono"></div>' +
     '<div class="field desc"><label>Descripción</label><input data-f="desc" value="' + esc(v.desc) + '" autocomplete="off"></div>' +
-    '<div class="field"><label>Valor x<sub>i</sub></label><input data-f="val" value="' + esc(v.val) + '" inputmode="decimal" autocomplete="off"' + (v.useMean && hasRep ? ' disabled' : '') + '></div>' +
+    '<div class="field"><label>Valor ' + L('x_i') + '</label><input data-f="val" value="' + esc(v.val) + '" inputmode="decimal" autocomplete="off"' + (v.useMean && hasRep ? ' disabled' : '') + '></div>' +
     '<div class="field"><label>Unidad</label><input data-f="unit" value="' + esc(v.unit) + '" autocomplete="off"></div>' +
     '<button type="button" class="icon-btn" data-act="delvar" aria-label="Eliminar magnitud ' + esc(v.sym) + '">✕</button></div>' +
     (hasRep ? '<label class="chk"><input type="checkbox" data-f="useMean"' + (v.useMean ? ' checked' : '') + '> El valor de la magnitud es la media de los replicados</label>' : '') +
@@ -1193,8 +1197,8 @@ function loadExample(i) {
 /* ---------- Lecturas en vivo ---------- */
 function compReadout(r, unit) {
   if (r.err) return '<span class="pill warn">' + esc(r.err) + '</span>';
-  const bits = ['<b>u = ' + sg(r.u, 3) + (unit ? ' ' + esc(unit) : '') + '</b>', 'ν = ' + (r.nu < Infinity ? sg(r.nu, 4) : '∞')];
-  if (r.n && r.mean !== undefined) bits.push('n = ' + r.n + ', media = ' + sg(r.mean, 6) + ', s = ' + sg(r.s, 3));
+  const bits = [L('u') + ' = <b>' + sg(r.u, 3) + (unit ? ' ' + esc(unit) : '') + '</b>', L('\\nu') + ' = ' + (r.nu < Infinity ? sg(r.nu, 4) : '∞')];
+  if (r.n && r.mean !== undefined) bits.push(L('n') + ' = ' + r.n + ', ' + L('\\bar{x}') + ' = ' + sg(r.mean, 6) + ', ' + L('s') + ' = ' + sg(r.s, 3));
   return glyph(r.dist) + ' ' + bits.join(' · ') + ' · ' + r.dist;
 }
 function paintReadouts() {
@@ -1203,7 +1207,7 @@ function paintReadouts() {
     const r = evalVar(v);
     r.comps.forEach(({ c, r: rr }) => { const el = card.querySelector('[data-cr="' + c.id + '"]'); if (el) el.innerHTML = compReadout(rr, v.unit); });
     const sm = card.querySelector('[data-vsum]');
-    if (sm) sm.innerHTML = v.comps.length ? 'u(' + esc(v.sym) + ') = <b>' + sg(r.u, 3) + (v.unit ? ' ' + esc(v.unit) : '') + '</b> · ν = ' + (r.nu < Infinity ? sg(r.nu, 4) : '∞') + (Number.isFinite(r.x0) && r.x0 !== 0 ? ' · ' + sg(r.u / Math.abs(r.x0) * 100, 3) + ' %' : '') : 'Sin fuentes: se considera exacta (u = 0).';
+    if (sm) sm.innerHTML = v.comps.length ? L('u(' + tx(v.sym) + ')') + ' = <b>' + sg(r.u, 3) + (v.unit ? ' ' + esc(v.unit) : '') + '</b> · ' + L('\\nu') + ' = ' + (r.nu < Infinity ? sg(r.nu, 4) : '∞') + (Number.isFinite(r.x0) && r.x0 !== 0 ? ' · ' + sg(r.u / Math.abs(r.x0) * 100, 3) + ' %' : '') : 'Sin fuentes: se considera exacta (u = 0).';
     if (v.useMean && r.meanSrc) { const vi = card.querySelector('[data-f="val"]'); if (vi && document.activeElement !== vi) vi.value = String(Number(r.x0.toPrecision(10))); }
   });
 }
@@ -1228,26 +1232,26 @@ function paintResults() {
   const rp = reportYU(B.y, B.U), lv = Math.round(S.level * 100);
   let pA = 0, pB = 0; B.items.forEach(it => it.comps.forEach(k => { if (k.r.type === 'A') pA += k.pct; else pB += k.pct; }));
   const top = B.items.slice().sort((a, b) => b.pct - a.pct)[0];
-  const kTxt = S.kmode === 'student' ? 'k = t(' + lv + ' %; ν_eff ' + (B.nuEff < Infinity ? '= ' + Math.floor(B.nuEff) : '→ ∞') + ') = ' + sg(B.k, 3) : 'k = ' + B.k + ' (fijo)';
+  const kTxt = S.kmode === 'student' ? L('k = t_{' + lv + '\\,\\%}(\\nu_{\\mathrm{eff}} = ' + (B.nuEff < Infinity ? Math.floor(B.nuEff) : '\\infty') + ')') + ' = ' + sg(B.k, 3) : L('k') + ' = ' + B.k + ' (fijo)';
   let h = '<section class="card vcard v-ok"><h2>Resultado</h2><p class="big">' + esc(S.name || 'y') + ' = <b>' + (rp ? rp.text : sg(B.y, 6) + ' ± ' + sg(B.U, 2)) + '</b>' + esc(unitTxt()) + '</p>' +
-    '<p class="stat">' + kTxt + '. La incertidumbre expandida U = k·u<sub>c</sub> se informa con 2 cifras significativas.</p>' +
-    '<div class="kpis"><div><span>y</span><b>' + sg(B.y, 7) + '</b></div><div><span>u<sub>c</sub>(y)</span><b>' + sg(B.uc, 3) + '</b></div><div><span>u<sub>c</sub>/y</span><b>' + (Number.isFinite(B.rel) ? sg(B.rel, 3) + ' %' : '—') + '</b></div>' +
-    '<div><span>ν<sub>eff</sub></span><b>' + (B.nuEff < Infinity ? sg(B.nuEff, 4) : '∞') + '</b></div><div><span>k</span><b>' + sg(B.k, 3) + '</b></div><div><span>U (' + (S.kmode === 'student' ? lv + ' %' : 'k = ' + B.k) + ')</span><b>' + sg(B.U, 3) + '</b></div></div>' +
+    '<p class="stat">' + kTxt + '. La incertidumbre expandida ' + L('U = k\\,u_c') + ' se informa con 2 cifras significativas.</p>' +
+    '<div class="kpis"><div><span>' + L('y') + '</span><b>' + sg(B.y, 7) + '</b></div><div><span>' + L('u_c(y)') + '</span><b>' + sg(B.uc, 3) + '</b></div><div><span>' + L('u_c/y') + '</span><b>' + (Number.isFinite(B.rel) ? sg(B.rel, 3) + ' %' : '—') + '</b></div>' +
+    '<div><span>' + L('\\nu_{\\mathrm{eff}}') + '</span><b>' + (B.nuEff < Infinity ? sg(B.nuEff, 4) : '∞') + '</b></div><div><span>' + L('k') + '</span><b>' + sg(B.k, 3) + '</b></div><div><span>' + L('U') + ' (' + (S.kmode === 'student' ? lv + ' %' : 'k = ' + B.k) + ')</span><b>' + sg(B.U, 3) + '</b></div></div>' +
     '<div class="pills">' + pill('info', 'Mayor contribución: ' + esc(top.sym) + ' (' + pctTxt(top.pct) + ' %)') + pill('info', 'Tipo A: ' + pctTxt(pA) + ' % · Tipo B: ' + pctTxt(pB) + ' %') + (B.hasCorr ? pill('warn', 'Con correlaciones') : '') + '</div>' +
     (B.warnings.length ? '<div class="warnbox">' + B.warnings.map(esc).join('<br>') + '</div>' : '') +
     '<div class="actions"><button type="button" id="copy-res">Copiar resultados</button></div></section>';
   /* tabla */
   let rows = '';
   B.items.forEach(it => {
-    rows += '<tr class="vrow"><td><b>' + esc(it.sym) + '</b> <span class="muted">' + esc(it.desc) + '</span></td><td>' + sg(it.x, 6) + (it.unit ? ' <span class="muted">' + esc(it.unit) + '</span>' : '') + '</td><td>' + sg(it.u, 3) + '</td><td>' + (it.nu < Infinity ? sg(it.nu, 3) : '∞') + '</td><td>' + sg(it.c, 4) + '</td><td>' + sg(Math.abs(it.ci), 3) + '</td><td>' + pctTxt(it.pct) + '</td></tr>';
+    rows += '<tr class="vrow"><td><b>' + LX(it.sym) + '</b> <span class="muted">' + esc(it.desc) + '</span></td><td>' + sg(it.x, 6) + (it.unit ? ' <span class="muted">' + esc(it.unit) + '</span>' : '') + '</td><td>' + sg(it.u, 3) + '</td><td>' + (it.nu < Infinity ? sg(it.nu, 3) : '∞') + '</td><td>' + sg(it.c, 4) + '</td><td>' + sg(Math.abs(it.ci), 3) + '</td><td>' + pctTxt(it.pct) + '</td></tr>';
     if (it.comps.length > 1 || (it.comps[0] && it.comps[0].comp.name)) it.comps.forEach(k => {
       rows += '<tr class="crow"><td><span class="tb sm ' + k.r.type + '">' + k.r.type + '</span> ' + esc(k.comp.name || KINDS[k.comp.kind].label) + ' <span class="muted">· ' + k.r.dist + '</span></td><td></td><td>' + sg(k.r.u, 3) + '</td><td>' + (k.r.nu < Infinity ? sg(k.r.nu, 3) : '∞') + '</td><td></td><td>' + sg(Math.abs(k.ci), 3) + '</td><td>' + pctTxt(k.pct) + '</td></tr>';
     });
   });
   if (B.hasCorr) rows += '<tr class="vrow"><td><b>Términos de covarianza</b></td><td></td><td></td><td></td><td></td><td></td><td>' + pctTxt(B.pctCross) + '</td></tr>';
-  h += '<section class="card"><h2>Presupuesto de incertidumbre</h2><div class="tbl-wrap"><table class="sttbl bud"><thead><tr><th>Magnitud / fuente</th><th>Valor</th><th>u(x<sub>i</sub>)</th><th>ν</th><th>c<sub>i</sub></th><th>|c<sub>i</sub>|·u</th><th>%</th></tr></thead><tbody>' + rows + '</tbody>' +
-    '<tfoot><tr><td><b>Combinada u<sub>c</sub>(y)</b></td><td></td><td></td><td>' + (B.nuEff < Infinity ? sg(B.nuEff, 3) : '∞') + '</td><td></td><td><b>' + sg(B.uc, 3) + '</b></td><td>100</td></tr></tfoot></table></div>' +
-    '<p class="note">c<sub>i</sub> = ∂f/∂x<sub>i</sub> (derivación numérica). «%» es la contribución a la varianza u<sub>c</sub>². Las fuentes de una misma magnitud se suman en cuadratura.</p></section>';
+  h += '<section class="card"><h2>Presupuesto de incertidumbre</h2><div class="tbl-wrap"><table class="sttbl bud"><thead><tr><th>Magnitud / fuente</th><th>Valor</th><th>' + L('u(x_i)') + '</th><th>' + L('\\nu') + '</th><th>' + L('c_i') + '</th><th>' + L('|c_i|\\,u') + '</th><th>%</th></tr></thead><tbody>' + rows + '</tbody>' +
+    '<tfoot><tr><td><b>Combinada ' + L('u_c(y)') + '</b></td><td></td><td></td><td>' + (B.nuEff < Infinity ? sg(B.nuEff, 3) : '∞') + '</td><td></td><td><b>' + sg(B.uc, 3) + '</b></td><td>100</td></tr></tfoot></table></div>' +
+    '<p class="note">' + L('c_i = \\partial f/\\partial x_i') + ' (derivación numérica). «%» es la contribución a la varianza ' + L('u_c^2') + '. Las fuentes de una misma magnitud se suman en cuadratura.</p></section>';
   h += '<section class="card"><div class="step"><h2>Contribuciones a la incertidumbre</h2><div class="seg" role="group" aria-label="Nivel de detalle"><button type="button" data-par="var" aria-pressed="' + (S.pareto === 'var') + '">Magnitudes</button><button type="button" data-par="comp" aria-pressed="' + (S.pareto === 'comp') + '">Fuentes</button></div></div><div class="chart" id="pareto"></div>' +
     '<div class="legend"><span><i style="background:var(--accent)"></i>Tipo A</span><span><i style="background:var(--sig)"></i>Tipo B</span></div></section>';
   el.innerHTML = h;
@@ -1307,7 +1311,7 @@ function drawIshikawa(el) {
   const nm = S.name || 'Mensurando', rp = reportYU(B.y, B.U);
   s += '<rect class="ish-head" x="' + hx + '" y="' + (ym - 46) + '" width="' + (headW - 6) + '" height="92" rx="8"/>';
   s += '<text class="strong" x="' + (hx + 12) + '" y="' + (ym - 22) + '">' + esc(trunc(nm, 26)) + '</text>';
-  s += '<text x="' + (hx + 12) + '" y="' + (ym - 4) + '">u_c = ' + sg(B.uc, 3) + unitTxt() + '</text>';
+  s += '<text x="' + (hx + 12) + '" y="' + (ym - 4) + '">u' + SUBC + ' = ' + sg(B.uc, 3) + esc(unitTxt()) + '</text>';
   s += '<text x="' + (hx + 12) + '" y="' + (ym + 14) + '">' + (rp ? esc(trunc(rp.text, 28)) : '') + esc(unitTxt()) + '</text>';
   s += '<text x="' + (hx + 12) + '" y="' + (ym + 32) + '">k = ' + sg(B.k, 3) + '</text>';
   const branch = (it, j, up) => {
@@ -1315,7 +1319,7 @@ function drawIshikawa(el) {
     s += '<line class="ish-bone" x1="' + xo + '" y1="' + yo + '" x2="' + xa + '" y2="' + ym + '"/>';
     const bw = 188, bx = xo - bw / 2, by = up ? yo - 42 : yo + 4;
     s += '<rect class="ish-var" x="' + bx + '" y="' + by + '" width="' + bw + '" height="38" rx="6"/>';
-    s += '<text class="strong" x="' + (bx + 8) + '" y="' + (by + 16) + '">' + esc(it.sym) + '<tspan class="lab" font-weight="400"> ' + esc(trunc(it.desc || '', 20)) + '</tspan></text>';
+    s += '<text class="strong" x="' + (bx + 8) + '" y="' + (by + 16) + '">' + svgSym(it.sym) + '<tspan class="lab" font-weight="400"> ' + esc(trunc(it.desc || '', 20)) + '</tspan></text>';
     s += '<text x="' + (bx + 8) + '" y="' + (by + 31) + '">' + (showV ? 'u = ' + sg(it.u, 2) + (it.unit ? ' ' + esc(it.unit) : '') + ' · ' + pctTxt(it.pct) + ' %' : 'x = ' + sg(it.x, 5)) + '</text>';
     const K = it.comps.length;
     it.comps.forEach((k, q) => {
@@ -1362,17 +1366,17 @@ function runMCNow() {
   const v = validateGUM(B, MC), lv = Math.round(S.level * 100), d = Math.max(0, 2 - Math.floor(Math.log10(B.uc)));
   const dd = x => fmt(x, d + 1);
   let h = '<section class="card vcard ' + (v.ok ? 'v-ok' : 'v-warn') + '"><div class="vbadge ' + (v.ok ? 'v-ok' : 'v-warn') + '"><b>' + (v.ok ? '✓' : '!') + '</b>' + (v.ok ? 'GUM validado' : 'GUM no validado') + '</div>' +
-    '<p>' + (v.ok ? 'Los extremos del intervalo y ± U del GUM coinciden con los de Monte Carlo dentro de la tolerancia numérica δ = ' + sg(v.delta, 2) + '.' : 'Los extremos difieren más que la tolerancia numérica δ = ' + sg(v.delta, 2) + ': la aproximación lineal del GUM puede no ser adecuada (modelo no lineal, distribución dominante asimétrica o pocos grados de libertad). Preferí el intervalo de Monte Carlo.') + '</p>' +
-    '<p class="stat">|extremo inferior GUM − MC| = ' + sg(v.dl, 2) + ' · |extremo superior GUM − MC| = ' + sg(v.dh, 2) + '</p></section>';
+    '<p>' + (v.ok ? 'Los extremos del intervalo y ± U del GUM coinciden con los de Monte Carlo dentro de la tolerancia numérica ' + L('\\delta') + ' = ' + sg(v.delta, 2) + '.' : 'Los extremos difieren más que la tolerancia numérica ' + L('\\delta') + ' = ' + sg(v.delta, 2) + ': la aproximación lineal del GUM puede no ser adecuada (modelo no lineal, distribución dominante asimétrica o pocos grados de libertad). Preferí el intervalo de Monte Carlo.') + '</p>' +
+    '<p class="stat">' + L('|y_{\\mathrm{inf}}^{GUM} - y_{\\mathrm{inf}}^{MC}|') + ' = ' + sg(v.dl, 2) + ' · ' + L('|y_{\\mathrm{sup}}^{GUM} - y_{\\mathrm{sup}}^{MC}|') + ' = ' + sg(v.dh, 2) + '</p></section>';
   h += '<section class="card"><h2>Comparación GUM y Monte Carlo</h2><div class="tbl-wrap"><table class="sttbl"><thead><tr><th></th><th>GUM</th><th>Monte Carlo</th></tr></thead><tbody>' +
-    '<tr><td>Mejor estimación y</td><td>' + sg(B.y, 7) + '</td><td>' + sg(MC.mean, 7) + '</td></tr>' +
-    '<tr><td>Incertidumbre estándar u(y)</td><td>' + sg(B.uc, 3) + '</td><td>' + sg(MC.sd, 3) + '</td></tr>' +
+    '<tr><td>Mejor estimación ' + L('y') + '</td><td>' + sg(B.y, 7) + '</td><td>' + sg(MC.mean, 7) + '</td></tr>' +
+    '<tr><td>Incertidumbre estándar ' + L('u(y)') + '</td><td>' + sg(B.uc, 3) + '</td><td>' + sg(MC.sd, 3) + '</td></tr>' +
     '<tr><td>Límite inferior (' + lv + ' %)</td><td>' + sg(B.y - B.U, 7) + '</td><td>' + sg(MC.lo, 7) + '</td></tr>' +
     '<tr><td>Límite superior (' + lv + ' %)</td><td>' + sg(B.y + B.U, 7) + '</td><td>' + sg(MC.hi, 7) + '</td></tr>' +
     '<tr><td>Intervalo más corto (' + lv + ' %)</td><td></td><td>' + sg(MC.sh[0], 7) + ' a ' + sg(MC.sh[1], 7) + '</td></tr>' +
     '<tr><td>Semiancho del intervalo simétrico</td><td>' + sg(B.U, 3) + '</td><td>' + sg((MC.hi - MC.lo) / 2, 3) + '</td></tr></tbody></table></div>' +
-    '<p class="note">M = ' + MC.M.toLocaleString('es-UY') + ' simulaciones, semilla ' + seed + '. El u(y) de Monte Carlo puede superar al del GUM cuando hay fuentes con pocos grados de libertad, porque la t de Student tiene colas más pesadas que la normal.' + (B.hasCorr ? ' Las correlaciones declaradas no se incluyen en la simulación.' : '') + '</p></section>';
-  h += '<section class="card"><h2>Distribución del mensurando</h2><div class="chart" id="mc-hist"></div><div class="legend"><span><i style="background:var(--accent);opacity:.55"></i>Histograma de y (Monte Carlo)</span><span><i style="background:var(--ink)"></i>Normal del GUM (y, u<sub>c</sub>)</span></div></section>';
+    '<p class="note">M = ' + MC.M.toLocaleString('es-UY') + ' simulaciones, semilla ' + seed + '. El ' + L('u(y)') + ' de Monte Carlo puede superar al del GUM cuando hay fuentes con pocos grados de libertad, porque la t de Student tiene colas más pesadas que la normal.' + (B.hasCorr ? ' Las correlaciones declaradas no se incluyen en la simulación.' : '') + '</p></section>';
+  h += '<section class="card"><h2>Distribución del mensurando</h2><div class="chart" id="mc-hist"></div><div class="legend"><span><i style="background:var(--accent);opacity:.55"></i>Histograma de y (Monte Carlo)</span><span><i style="background:var(--ink)"></i>Normal del GUM (' + L('y,\\ u_c') + ')</span></div></section>';
   out.innerHTML = h; drawHist($('#mc-hist'));
 }
 let mcTimer; function scheduleMC() { mcStale = true; if (TAB !== 'montecarlo') return; clearTimeout(mcTimer); mcTimer = setTimeout(runMCNow, 350); }
