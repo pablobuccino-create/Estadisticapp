@@ -135,6 +135,28 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.08; }
         <div class="go"><span>Abrir test t <b aria-hidden="true">→</b></span></div>
       </div>
     </a>
+
+    <a class="tool" href="exactitud.html">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 440 190" role="img">
+          <line class="grid" x1="40" x2="430" y1="45" y2="45"/><line class="grid" x1="40" x2="430" y1="125" y2="125"/>
+          <rect x="40" y="75" width="390" height="40" fill="var(--ok-bg, var(--surface-2))" opacity=".7"/>
+          <line class="zero" x1="40" x2="430" y1="95" y2="95"/>
+          <text class="strong" x="428" y="70" text-anchor="end">valor certificado ± U</text>
+          <circle class="pt" cx="90" cy="88" r="5"/><circle class="pt" cx="130" cy="102" r="5"/><circle class="pt" cx="170" cy="92" r="5"/><circle class="pt" cx="210" cy="99" r="5"/><circle class="pt" cx="250" cy="85" r="5"/><circle class="pt" cx="290" cy="97" r="5"/><circle class="pt" cx="330" cy="93" r="5"/>
+          <circle class="ci-dot" cx="370" cy="150" r="5"/>
+          <text x="370" y="172" text-anchor="middle">atípico</text>
+          <text x="190" y="172" text-anchor="middle">resultados del laboratorio</text>
+        </svg>
+      </div>
+      <div class="body">
+        <h2>Exactitud analítica</h2>
+        <p class="when">Para validar un método de ensayo: veracidad (sesgo) y precisión según ISO/IEC 17025.</p>
+        <p>Depura atípicos y verifica la normalidad, y luego evalúa un material de referencia certificado, una recuperación con fortificación o la comparación de dos métodos, con veredicto APROBADO / REVISAR / NO APROBADO.</p>
+        <ul class="chips"><li>MRC · z-score · Ic</li><li>Recuperación · Horwitz</li><li>Métodos pareados</li><li>Grubbs · Dixon</li><li>Wilcoxon</li></ul>
+        <div class="go"><span>Abrir exactitud <b aria-hidden="true">→</b></span></div>
+      </div>
+    </a>
   </main>
 
   <p class="foot">Todo el cálculo se hace en tu navegador: los datos no se envían a ningún lado.</p>
