@@ -1,4 +1,4 @@
-# Herramientas de estadística
+# Herramientas Estadísticas para Química Analítica
 
 Cuatro aplicaciones web de un solo archivo HTML, sin dependencias ni instalación. Todo el cálculo se hace en el navegador.
 
