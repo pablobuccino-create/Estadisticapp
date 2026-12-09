@@ -1488,7 +1488,9 @@ function statRows(a, b, unit) {
   const ci = (c, f) => c ? f(c) : '—';
   const rows = [
     ['n', d => String(d.n)],
-    ['Resultado: media ± EEM', d => { const q = meanSE(d.mean, d.se); return q ? '<strong>' + q.text + '</strong>' : '—'; }],
+    ['Resultado: media ± U (95 %, k = t)', d => { const q = d.ci95 && meanSE(d.mean, d.ci95.half); return q ? '<strong>' + q.text + '</strong> (k = ' + fmt(d.ci95.half / d.se, 3) + ')' : '—'; }],
+    ['Resultado: media ± U (99 %, k = t)', d => { const q = d.ci99 && meanSE(d.mean, d.ci99.half); return q ? q.text + ' (k = ' + fmt(d.ci99.half / d.se, 3) + ')' : '—'; }],
+    ['Resultado: media ± EEM (k = 1)', d => { const q = meanSE(d.mean, d.se); return q ? q.text : '—'; }],
     ['Media', d => sg(d.mean, 6)],
     ['Mediana', d => sg(d.median, 6)],
     ['Desviación estándar (s)', d => sg(d.sd, 5)],
@@ -1515,14 +1517,14 @@ function run() {
   const sb = screenBlock('d', 'Valores atípicos y normalidad', p.vals, cfg, { label: i => 'Dato ' + (i + 1) });
   const r = sb.r, x = r.x, removed = r.removed.map(i => r.raw[i]);
   const dsc = describe(x), dall = removed.length ? describe(p.vals) : null;
-  const o = r.out, nOut = removed.length, rep = meanSE(dsc.mean, dsc.se);
+  const o = r.out, nOut = removed.length, rep = meanSE(dsc.mean, dsc.se), r95 = dsc.ci95 ? meanSE(dsc.mean, dsc.ci95.half) : null, r99 = dsc.ci99 ? meanSE(dsc.mean, dsc.ci99.half) : null, k95 = dsc.ci95 ? dsc.ci95.half / dsc.se : NaN, k99 = dsc.ci99 ? dsc.ci99.half / dsc.se : NaN;
   let h = '';
   h += sb.html;
   h += '<div class="card"><div class="step"><h2>Resumen</h2><span class="pills">' + pill('info', 'n = ' + dsc.n) + pill('info', 'RSD = ' + fmt(dsc.rsd, 2) + ' %') +
     (r.norm ? pill(r.normal ? 'ok' : 'warn', r.normal ? 'Distribución compatible con la normal' : 'Normalidad rechazada') : '') + (o.flagged ? pill('warn', 'Atípico pendiente: ' + sg(o.value, 5)) : pill('ok', 'Sin atípicos')) + '</span></div>' +
-    '<p class="stat" style="font-size:1.25rem;color:var(--ink);font-weight:600;margin-top:10px">' + esc(name) + ': ' + (rep ? rep.text : sg(dsc.mean, 6)) + '</p>' +
-    '<p class="note" style="margin-top:2px">Se informa como media ± EEM, con EEM = s / √n (' + sg(dsc.se, 4) + '), la incertidumbre con 2 cifras significativas y la media con los mismos decimales.</p>' +
-    '<div class="prose"><p>La media es <strong>' + (rep ? rep.m : sg(dsc.mean, 6)) + '</strong>, con una desviación estándar de ' + sg(dsc.sd, 4) + ' (RSD ' + fmt(dsc.rsd, 2) + ' %) y un error estándar de la media de ' + (rep ? rep.u : sg(dsc.se, 2)) + '. ' +
+    '<p class="stat" style="font-size:1.25rem;color:var(--ink);font-weight:600;margin-top:10px">' + esc(name) + ': ' + (r95 ? r95.text : sg(dsc.mean, 6)) + '</p>' +
+    '<p class="note" style="margin-top:2px">Media ± U con 95 % de confianza: U = k·EEM, con EEM = s / √n = ' + sg(dsc.se, 4) + ' y factor de cobertura k = t(0,975; ' + (dsc.n - 1) + ') = ' + fmt(k95, 3) + ' (la t de Student, porque son pocos datos). U con 2 cifras significativas y la media con los mismos decimales. Con 99 %: ' + (r99 ? r99.text + ' (k = ' + fmt(k99, 3) + ')' : '—') + '.</p>' +
+    '<div class="prose"><p>La media es <strong>' + (rep ? rep.m : sg(dsc.mean, 6)) + '</strong>, con una desviación estándar de ' + sg(dsc.sd, 4) + ' (RSD ' + fmt(dsc.rsd, 2) + ' %), un error estándar de la media de ' + (rep ? rep.u : sg(dsc.se, 2)) + ' y una incertidumbre expandida U = k·EEM de ' + (r95 ? r95.u : '—') + ' (k = ' + fmt(k95, 3) + '). ' +
     (dsc.ci95 ? 'Con 95 % de confianza la media verdadera está entre ' + sg(dsc.ci95.lo, 6) + ' y ' + sg(dsc.ci95.hi, 6) + '; con 99 %, entre ' + sg(dsc.ci99.lo, 6) + ' y ' + sg(dsc.ci99.hi, 6) + ' (más ancho, porque pedimos más certeza). ' : '') +
     (r.normal ? 'Los datos son compatibles con una distribución normal, por lo que la media y la desviación estándar describen bien la serie y los intervalos t son válidos.' : r.norm ? 'Se rechaza la normalidad: conviene describir la serie con la mediana (' + sg(dsc.median, 6) + ') y la desviación robusta (' + sg(dsc.sRob, 5) + '), y tomar con cautela los intervalos t.' : '') + '</p>' +
     (nOut ? '<p>Se excluyeron ' + nOut + ' valor' + (nOut > 1 ? 'es' : '') + ' atípico' + (nOut > 1 ? 's' : '') + ' (' + removed.map(v => sg(v, 5)).join(', ') + '); la tabla compara los estadísticos con y sin ellos.</p>' : '') + '</div>' +
@@ -1553,8 +1555,8 @@ let DRAW_FNS = [];
 function copyBody() {
   if (!LAST) return '';
   const { dsc, r, name } = LAST, c = dsc;
-  const q = meanSE(c.mean, c.se);
-  return [name + (q ? ': ' + q.text + ' (media ± EEM, EEM = s/√n)' : ''), 'n = ' + c.n + ' · media = ' + sg(c.mean, 6) + ' · mediana = ' + sg(c.median, 6), 's = ' + sg(c.sd, 5) + ' · RSD = ' + fmt(c.rsd, 2) + ' %',
+  const q = c.ci95 && meanSE(c.mean, c.ci95.half);
+  return [name + (q ? ': ' + q.text + ' (media ± U, U = k·s/√n, k = t(0,975; ' + (c.n - 1) + ') = ' + fmt(c.ci95.half / c.se, 3) + ')' : ''), 'n = ' + c.n + ' · media = ' + sg(c.mean, 6) + ' · mediana = ' + sg(c.median, 6), 's = ' + sg(c.sd, 5) + ' · RSD = ' + fmt(c.rsd, 2) + ' %',
     c.ci95 ? 'IC 95 %: ' + sg(c.ci95.lo, 6) + ' a ' + sg(c.ci95.hi, 6) + ' · IC 99 %: ' + sg(c.ci99.lo, 6) + ' a ' + sg(c.ci99.hi, 6) : '',
     r.norm ? 'Shapiro-Wilk: W = ' + fmt(r.norm.W, 4) + ', ' + pEq(r.norm.p) : '', r.removed.length ? 'Atípicos excluidos: ' + r.removed.map(i => sg(r.raw[i], 5)).join(', ') : 'Sin exclusiones'].filter(Boolean).join('\n');
 }
@@ -1577,7 +1579,8 @@ if (window.ResizeObserver) new ResizeObserver(() => { const w = $('.wrap').clien
 $('#formulas').innerHTML =
   '<div class="formula">\\(\\displaystyle \\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i,\\qquad s = \\sqrt{\\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}{n-1}}\\)</div>' +
   '<div class="formula">\\(\\displaystyle RSD = \\frac{s}{|\\bar{x}|}\\times 100,\\qquad EEM = \\frac{s}{\\sqrt{n}}\\)</div>' +
-  '<div class="formula">\\(\\displaystyle \\text{Resultado} = \\bar{x} \\pm EEM\\qquad(EEM \\text{ con 2 cifras significativas; } \\bar{x} \\text{ con los mismos decimales})\\)</div>' +
+  '<div class="formula">\\(\\displaystyle U = k\\,EEM = t_{\\alpha/2;\\,n-1}\\,\\frac{s}{\\sqrt{n}},\\qquad \\text{Resultado} = \\bar{x} \\pm U\\)</div>' +
+  '<p>El factor de cobertura k es la t de Student con n − 1 grados de libertad (no 2), porque con pocos datos la desviación estándar es incierta: por ejemplo, con n = 6 y 95 % de confianza k = 2,571. U se informa con 2 cifras significativas y la media con los mismos decimales.</p>' +
   '<div class="formula">\\(\\displaystyle IC = \\bar{x} \\pm t_{\\alpha/2;\\,n-1}\\,\\frac{s}{\\sqrt{n}}\\qquad(\\alpha = 0{,}05 \\text{ para 95 \\%};\\ \\alpha = 0{,}01 \\text{ para 99 \\%})\\)</div>' +
   '<div class="formula">\\(\\displaystyle RIC = Q_3 - Q_1,\\qquad \\text{bigotes dentro de } [Q_1 - 1{,}5\\,RIC,\; Q_3 + 1{,}5\\,RIC]\\)</div>' +
   '<div class="formula">\\(\\displaystyle s_{\\mathrm{rob}} = 1{,}4826\\cdot MAD,\\qquad MAD = \\operatorname{mediana}\\,|x_i - \\tilde{x}|\\)</div>' +
