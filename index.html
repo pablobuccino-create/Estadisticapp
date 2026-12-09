@@ -197,6 +197,27 @@ h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.08; }
         <div class="go"><span>Abrir regresión <b aria-hidden="true">→</b></span></div>
       </div>
     </a>
+    <a class="tool" href="incertidumbre.html">
+      <div class="art" aria-hidden="true">
+        <svg viewBox="0 0 440 190" role="img">
+          <line class="base" x1="40" x2="400" y1="100" y2="100"/>
+          <line class="base" x1="400" x2="400" y1="100" y2="100"/>
+          <line x1="150" x2="250" y1="40" y2="100" stroke="var(--ink)" stroke-width="2.5"/><line x1="150" x2="250" y1="160" y2="100" stroke="var(--ink)" stroke-width="2.5"/>
+          <line x1="300" x2="350" y1="50" y2="100" stroke="var(--ink)" stroke-width="2.5"/><line x1="300" x2="350" y1="150" y2="100" stroke="var(--ink)" stroke-width="2.5"/>
+          <line x1="70" x2="190" y1="62" y2="62" stroke="var(--accent)" stroke-width="3"/><line x1="90" x2="210" y1="82" y2="82" stroke="var(--sig)" stroke-width="4"/>
+          <line x1="70" x2="190" y1="138" y2="138" stroke="var(--sig)" stroke-width="2"/><line x1="230" x2="320" y1="64" y2="64" stroke="var(--sig)" stroke-width="3"/>
+          <rect x="360" y="82" width="64" height="36" rx="6" fill="var(--ok-bg)" stroke="var(--ok)"/>
+          <text class="strong" x="392" y="104" text-anchor="middle">y ± U</text>
+        </svg>
+      </div>
+      <div class="body">
+        <h2>Incertidumbre de medición</h2>
+        <p class="when">Para calcular la incertidumbre analítica según la guía Eurachem/CITAC y el GUM.</p>
+        <p>Define el modelo, asigna a cada magnitud sus fuentes tipo A y tipo B con su distribución (purezas, tolerancias, certificados, repetibilidad), obtiene el presupuesto, el diagrama de Ishikawa y valida con Monte Carlo.</p>
+        <ul class="chips"><li>Tipo A y B</li><li>Propagación GUM</li><li>Ishikawa</li><li>Welch-Satterthwaite</li><li>Monte Carlo</li></ul>
+        <div class="go"><span>Abrir incertidumbre <b aria-hidden="true">→</b></span></div>
+      </div>
+    </a>
   </main>
 
   <p class="foot">Todo el cálculo se hace en tu navegador: los datos no se envían a ningún lado.</p>

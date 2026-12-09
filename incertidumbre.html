@@ -1,0 +1,1419 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Incertidumbre de medición</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option']}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #F1F4F2; --surface: #FFFFFF; --surface-2: #E8EDEA; --ink: #15201C; --muted: #57675F; --line: #D2DAD6;
+  --accent: #2D4FB5; --accent-ink: #FFFFFF; --sig: #B8470B; --sig-bg: #FBE9DB; --ns-bg: #E8EDEA;
+  --warn: #8A5A00; --warn-bg: #FBF0D2; --ok: #1E7A45; --ok-bg: #DDF1E5; --bad: #B3261E; --bad-bg: #FBE0DD;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1513; --surface: #171F1C; --surface-2: #212B27; --ink: #E7EEEB; --muted: #9DACA5; --line: #2C3833;
+    --accent: #8EA3F6; --accent-ink: #0F1513; --sig: #F29659; --sig-bg: #3A2415; --ns-bg: #212B27;
+    --warn: #E6B450; --warn-bg: #3A2E10; --ok: #5FCB8A; --ok-bg: #16301F; --bad: #F2877E; --bad-bg: #3B1A17; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1513; --surface: #171F1C; --surface-2: #212B27; --ink: #E7EEEB; --muted: #9DACA5; --line: #2C3833;
+  --accent: #8EA3F6; --accent-ink: #0F1513; --sig: #F29659; --sig-bg: #3A2415; --ns-bg: #212B27;
+  --warn: #E6B450; --warn-bg: #3A2E10; --ok: #5FCB8A; --ok-bg: #16301F; --bad: #F2877E; --bad-bg: #3B1A17; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.1; }
+h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
+.sub { color: var(--muted); margin: 8px 0 0; max-width: 70ch; }
+.tabs { display: flex; gap: 4px; margin-top: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 16px; font-weight: 500; color: var(--muted); white-space: nowrap; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); background: none; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
+@media (min-width: 940px) { .layout { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; } }
+.panel, .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.settings { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px 16px; align-items: end; }
+label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+input, textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; min-width: 0; }
+textarea { font-variant-numeric: tabular-nums; resize: vertical; line-height: 1.45; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, .pt-click:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.count { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count.bad { color: var(--warn); }
+button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 12px; }
+button:hover:not(:disabled) { background: var(--surface-2); }
+button:disabled { opacity: .45; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; font-weight: 400; color: var(--ink); cursor: pointer; }
+.chk input { width: auto; margin-top: 3px; }
+.stat { color: var(--muted); font-variant-numeric: tabular-nums; margin: 4px 0 0; }
+.note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; max-width: 78ch; }
+.prose p { margin: 0 0 8px; max-width: 74ch; }
+.prose p:last-child { margin-bottom: 0; }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.sig { background: var(--sig-bg); color: var(--sig); }
+.pill.ns { background: var(--ns-bg); color: var(--muted); }
+.pill.info { background: var(--surface-2); color: var(--ink); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.step { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; margin-top: 8px; }
+.scr { min-width: 0; }
+.lbl { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 4px; }
+.warnbox { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 10px 12px; margin: 10px 0 0; font-size: 0.88rem; }
+.actions { margin-top: 14px; }
+details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 500; font-size: 0.9rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 10px; }
+.scr th, .scr td { white-space: normal; padding: 6px 6px; font-size: 0.82rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.used td { font-weight: 600; }
+table.kv td:last-child { text-align: left; white-space: normal; color: var(--muted); font-size: 0.85rem; }
+table.kv td:nth-child(2) { font-weight: 600; }
+@media (max-width: 640px) {
+  table.kv, table.kv tbody, table.kv tr, table.kv td { display: block; width: 100%; }
+  table.kv tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  table.kv td { border: 0; padding: 1px 4px; text-align: left !important; white-space: normal; }
+}
+.vcard { display: flex; flex-direction: column; gap: 10px; border-left-width: 6px; }
+.vcard.v-ok { border-left-color: var(--ok); } .vcard.v-warn { border-left-color: var(--warn); } .vcard.v-bad { border-left-color: var(--bad); }
+.vbadge { display: inline-flex; align-items: center; gap: 8px; font: 600 1.05rem var(--font-head); padding: 6px 14px; border-radius: 999px; letter-spacing: 0.02em; }
+.vbadge b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--surface); font-size: 0.85rem; }
+.vbadge.v-ok { background: var(--ok-bg); color: var(--ok); } .vbadge.v-ok b { background: var(--ok); }
+.vbadge.v-warn { background: var(--warn-bg); color: var(--warn); } .vbadge.v-warn b { background: var(--warn); }
+.vbadge.v-bad { background: var(--bad-bg); color: var(--bad); } .vbadge.v-bad b { background: var(--bad); }
+.vbadge.v-na { background: var(--surface-2); color: var(--muted); } .vbadge.v-na b { background: var(--muted); }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 20px; }
+.sumgrid .card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.sumgrid a { color: var(--accent); font-weight: 500; }
+.formula { font-family: "Inter", sans-serif; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 6px 0; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; }
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty h2 { color: var(--ink); margin-bottom: 8px; }
+.chart { width: 100%; margin-top: 8px; }
+.chart svg { display: block; max-width: 100%; }
+.chart text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); }
+.chart .strong { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.chart .acc { fill: var(--accent); font-weight: 600; font-size: 12px; }
+.chart .gl { stroke: var(--line); stroke-width: 1; }
+.chart .pt { fill: var(--accent); fill-opacity: 0.65; stroke: var(--surface); stroke-width: 1; }
+.chart .ptout { fill: var(--sig); stroke: var(--surface); stroke-width: 1.2; }
+.chart .ptx { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.chart .qqline { stroke: var(--muted); stroke-width: 1.5; }
+.chart .band { fill: var(--ok-bg); opacity: .75; }
+.chart .limit { stroke: var(--ok); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.chart .limit2 { stroke: var(--sig); stroke-width: 1.5; }
+.chart .cline { stroke: var(--ink); stroke-width: 2; }
+.chart .zero { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 3; }
+.chart .regline { stroke: var(--sig); stroke-width: 2; }
+.chart .obs { stroke: var(--ink); stroke-width: 2.5; }
+.chart .obsfill { fill: var(--ink); }
+.chart .z-ok { fill: var(--ok-bg); } .chart .z-warn { fill: var(--warn-bg); } .chart .z-fail { fill: var(--bad-bg); }
+.chart .zt-ok { fill: var(--ok); font-weight: 600; } .chart .zt-warn { fill: var(--warn); font-weight: 600; } .chart .zt-fail { fill: var(--bad); font-weight: 600; }
+.chart .rbar { stroke-width: 4; stroke-linecap: round; } .chart .rcap { stroke-width: 2; }
+.chart .rw-lab line, .chart .rw-lab { stroke: var(--accent); } .chart .rw-lab .rdot { fill: var(--accent); stroke: var(--surface); }
+.chart .rw-ref line { stroke: var(--ok); } .chart .rw-ref .rdot { fill: var(--ok); stroke: var(--surface); }
+.chart .bar-ok { fill: var(--ok); } .chart .bar-ref { fill: var(--muted); } .chart .bar-warn { fill: var(--warn); } .chart .bar-fail { fill: var(--bad); }
+.chart .pt-click { cursor: pointer; }
+.chart .hbar { fill: var(--accent); opacity: .55; stroke: var(--surface); stroke-width: 1; }
+.chart .hbar:hover { opacity: .8; }
+.chart .ncurve { fill: none; stroke: var(--ink); stroke-width: 2; }
+.chart .ci95 { stroke: var(--ok); stroke-width: 7; stroke-linecap: round; }
+.chart .ci99 { stroke: var(--ok); stroke-width: 2; opacity: .7; }
+.chart .cicap { stroke: var(--ok); stroke-width: 2; }
+.chart .diamond { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+.chart .boxr { fill: var(--accent); fill-opacity: .22; stroke: var(--accent); stroke-width: 2; }
+.chart .medl { stroke: var(--ink); stroke-width: 3; }
+.chart .whisk { stroke: var(--accent); stroke-width: 2; }
+mjx-container { color: inherit; }
+mjx-container svg { max-width: none; }
+@media (max-width: 640px) { table.sttbl th, table.sttbl td { white-space: normal; padding: 6px 4px; font-size: 0.8rem; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85em; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.95rem; }
+.muted { color: var(--muted); font-weight: 400; }
+.mgrid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 0.8fr); gap: 12px 16px; margin-top: 12px; }
+@media (max-width: 760px) { .mgrid { grid-template-columns: 1fr 1fr; } .mgrid .field:first-child { grid-column: 1 / -1; } }
+.vin { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.vin-h { display: grid; grid-template-columns: minmax(0, 110px) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 90px) auto; gap: 10px; align-items: end; }
+@media (max-width: 760px) { .vin-h { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; } .vin-h .desc { grid-column: 1 / -1; order: 5; } }
+.icon-btn { padding: 8px 10px; line-height: 1; color: var(--muted); }
+.comps { display: flex; flex-direction: column; gap: 8px; }
+.comp { background: var(--bg); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+.comp.B { border-left-color: var(--sig); }
+.comp-h { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1.2fr) auto; gap: 8px; align-items: center; }
+@media (max-width: 760px) { .comp-h { grid-template-columns: auto minmax(0, 1fr) auto; } .comp-h select { grid-column: 1 / -1; order: 5; } }
+.comp-f { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px 12px; align-items: end; }
+.comp-f .wide { grid-column: 1 / -1; }
+.comp-r { font-size: 0.82rem; color: var(--muted); display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.comp-r b { color: var(--ink); }
+.gly { color: var(--muted); flex: none; }
+.tb { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; font: 600 0.75rem var(--font-head); color: var(--accent-ink); flex: none; }
+.tb.sm { width: 18px; height: 18px; font-size: 0.65rem; }
+.tb.A { background: var(--accent); } .tb.B { background: var(--sig); }
+.vin-f { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 12px; align-items: center; }
+@media (max-width: 760px) { .vin-f { grid-template-columns: 1fr; } }
+.vsum { font-size: 0.85rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vsum b { color: var(--ink); }
+.chip { padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; }
+.warnbox.bad { background: var(--bad-bg); color: var(--bad); }
+.corrrow { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) minmax(0, 90px) auto; gap: 8px; align-items: center; }
+.big { font: 600 clamp(1.25rem, 3.2vw, 1.7rem) var(--font-head); margin: 6px 0 0; overflow-wrap: anywhere; }
+.big b { color: var(--ok); }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-top: 6px; }
+.kpis div { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; }
+.kpis span { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.kpis b { font: 600 1.05rem var(--font-head); font-variant-numeric: tabular-nums; }
+table.bud th, table.bud td { font-size: 0.85rem; }
+table.bud tr.vrow td { background: var(--surface-2); }
+table.bud tr.crow td { font-size: 0.8rem; color: var(--muted); padding-left: 14px; }
+table.bud tr.crow td:first-child { white-space: normal; min-width: 230px; }
+table.bud tfoot td { border-top: 2px solid var(--line); border-bottom: 0; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: var(--surface); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.ish { overflow-x: auto; margin-top: 8px; padding-bottom: 6px; }
+.ish svg { display: block; max-width: none; }
+.ish text { font-family: var(--font-body); font-size: 11.5px; fill: var(--muted); }
+.ish text.strong { fill: var(--ink); font-weight: 600; font-size: 12.5px; }
+.ish .ish-spine { stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.ish .ish-bone { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.ish .ish-head { fill: var(--ok-bg); stroke: var(--ok); stroke-width: 1.5; }
+.ish .ish-var { fill: var(--surface-2); stroke: var(--line); }
+.ish .ish-sub { stroke-linecap: round; }
+.ish .ish-sub.A { stroke: var(--accent); } .ish .ish-sub.B { stroke: var(--sig); }
+.chart .bA { fill: var(--accent); } .chart .bB { fill: var(--sig); }
+.chart .lab { fill: var(--ink); }
+.chart .mcg { stroke: var(--accent); stroke-width: 3; } .chart .mcgc { stroke: var(--accent); stroke-width: 2; }
+.chart .mcm { stroke: var(--ok); stroke-width: 3; } .chart .mcmc { stroke: var(--ok); stroke-width: 2; }
+.fcard .formula { margin: 6px 0 12px; }
+.kpis span { text-transform: none; font-size: 0.8rem; letter-spacing: 0; }
+table.bud th { text-transform: none; letter-spacing: 0; font-size: 0.82rem; }
+.back { display: inline-block; font-size: 0.85rem; color: var(--accent); text-decoration: none; margin-bottom: 10px; }
+.back:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Todas las herramientas</a>
+    <h1>Incertidumbre de medición</h1>
+    <p class="sub">Presupuesto de incertidumbre según la Guía Eurachem/CITAC (QUAM) y el GUM: definí el modelo, asigná a cada magnitud sus fuentes tipo A y tipo B con su distribución, y obtené la incertidumbre combinada y expandida, el diagrama de Ishikawa y la validación por Monte Carlo.</p>
+  </header>
+
+  <section class="card settings" aria-label="Criterios generales">
+    <div class="field"><label for="g-level">Nivel de confianza de la incertidumbre expandida</label>
+      <select id="g-level"><option value="0.9">90 %</option><option value="0.95" selected>95 %</option><option value="0.99">99 %</option></select></div>
+    <div class="field"><label for="g-k">Factor de cobertura k</label>
+      <select id="g-k"><option value="student" selected>k = t de Student con ν_eff (Welch-Satterthwaite)</option><option value="k2">k = 2 (aprox. 95 %, práctica habitual)</option><option value="k3">k = 3 (aprox. 99 %)</option></select></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Secciones">
+    <button type="button" role="tab" id="tab-modelo" aria-controls="p-modelo" aria-selected="true">1 · Modelo y fuentes</button>
+    <button type="button" role="tab" id="tab-presupuesto" aria-controls="p-presupuesto" aria-selected="false" tabindex="-1">2 · Presupuesto y resultado</button>
+    <button type="button" role="tab" id="tab-ishikawa" aria-controls="p-ishikawa" aria-selected="false" tabindex="-1">3 · Diagrama de Ishikawa</button>
+    <button type="button" role="tab" id="tab-montecarlo" aria-controls="p-montecarlo" aria-selected="false" tabindex="-1">4 · Monte Carlo</button>
+  </div>
+
+  <section id="p-modelo" role="tabpanel" aria-labelledby="tab-modelo" class="stack" style="margin-top:20px">
+    <div class="card">
+      <h2>Mensurando y modelo matemático</h2>
+      <div class="mgrid">
+        <div class="field"><label for="m-ex">Ejemplo</label>
+          <select id="m-ex">
+            <option value="0">Preparación de un patrón de calibración (m·P/V)</option>
+            <option value="1">Estandarización de NaOH con KHP (valoración)</option>
+            <option value="2">Ensayo por HPLC de un comprimido (patrón externo)</option>
+            <option value="3">En blanco (empezar de cero)</option>
+          </select></div>
+        <div class="field"><label for="m-name">Mensurando</label><input id="m-name" autocomplete="off"></div>
+        <div class="field"><label for="m-unit">Unidad del resultado</label><input id="m-unit" autocomplete="off"></div>
+      </div>
+      <div class="field" style="margin-top:12px"><label for="m-expr">Ecuación del modelo: y = f(x₁, x₂, …)</label>
+        <input id="m-expr" autocomplete="off" spellcheck="false" class="mono"></div>
+      <p class="hint" style="margin-top:8px">Usá los símbolos de las magnitudes de entrada con <code>+ − * / ^</code>, paréntesis y las funciones <code>sqrt ln log exp abs sin cos tan</code>. Los factores de corrección o de repetibilidad, recuperación o sesgo se modelan como magnitudes de valor 1 que multiplican al resultado (con su propia incertidumbre).</p>
+      <div id="m-status" aria-live="polite"></div>
+    </div>
+
+    <div id="editor" class="stack"></div>
+
+    <div class="row"><button type="button" id="add-var">+ Añadir magnitud de entrada</button></div>
+
+    <details class="card" id="corr-card" style="margin-top:0">
+      <summary>Correlaciones entre magnitudes (opcional)</summary>
+      <p class="hint" style="margin-top:10px">Si dos magnitudes de entrada no son independientes (por ejemplo, dos masas pesadas con la misma balanza), indicá su coeficiente de correlación r (−1 a 1). Se incorpora a la combinación del GUM; la simulación Monte Carlo las trata como independientes.</p>
+      <div id="corr-list" class="stack" style="gap:8px;margin-top:10px"></div>
+      <div class="row" style="margin-top:10px"><button type="button" id="add-corr">+ Añadir correlación</button></div>
+    </details>
+  </section>
+
+  <section id="p-presupuesto" role="tabpanel" aria-labelledby="tab-presupuesto" class="stack" style="margin-top:20px" hidden>
+    <div id="res" class="stack" aria-live="polite"></div>
+  </section>
+
+  <section id="p-ishikawa" role="tabpanel" aria-labelledby="tab-ishikawa" class="stack" style="margin-top:20px" hidden>
+    <div class="card">
+      <div class="step"><h2>Diagrama de causa y efecto (Ishikawa)</h2>
+        <label class="chk"><input type="checkbox" id="ish-vals" checked> Mostrar u y % de contribución</label></div>
+      <p class="hint">Cada rama principal es una magnitud de entrada del modelo; las sub-ramas son sus fuentes de incertidumbre. El grosor de la sub-rama es proporcional a su contribución a la varianza de y.</p>
+      <div class="ish" id="ish"></div>
+      <div class="legend"><span><i style="background:var(--accent)"></i>Tipo A (estadística)</span><span><i style="background:var(--sig)"></i>Tipo B (otros medios)</span></div>
+    </div>
+  </section>
+
+  <section id="p-montecarlo" role="tabpanel" aria-labelledby="tab-montecarlo" class="stack" style="margin-top:20px" hidden>
+    <div class="card">
+      <h2>Simulación de Monte Carlo (GUM Suplemento 1)</h2>
+      <p class="hint">Se propagan las distribuciones de cada fuente (normal, t de Student, rectangular, triangular, en U) a través del modelo y se estima la distribución del mensurando. Sirve para validar la propagación lineal del GUM, sobre todo con modelos no lineales o distribuciones muy asimétricas.</p>
+      <div class="settings" style="margin-top:12px">
+        <div class="field"><label for="mc-n">Número de simulaciones</label>
+          <select id="mc-n"><option value="20000">20 000</option><option value="100000" selected>100 000</option><option value="500000">500 000</option><option value="1000000">1 000 000</option></select></div>
+        <div class="field"><label for="mc-seed">Semilla del generador</label><input id="mc-seed" inputmode="numeric" value="1"></div>
+        <div class="field"><button type="button" id="mc-run">Simular de nuevo</button></div>
+      </div>
+    </div>
+    <div id="mc-out" class="stack" aria-live="polite"></div>
+  </section>
+
+  <details class="card fcard" style="margin-top:20px"><summary>Fórmulas utilizadas</summary>
+    <div class="prose">
+      <p><b>Modelo de medición</b></p>
+      <div class="formula">\( y = f(x_1, x_2, \dots, x_N) \)</div>
+      <p><b>Incertidumbre estándar de cada magnitud</b> (suma en cuadratura de sus fuentes, que se suponen independientes)</p>
+      <div class="formula">\( u^2(x_i) = \sum_k u_{ik}^2 \)</div>
+      <p><b>Tipo A</b> (evaluación estadística de n lecturas; m es el número de lecturas promediadas en el resultado)</p>
+      <div class="formula">\( s = \sqrt{\dfrac{\sum (x_j-\bar{x})^2}{n-1}} \qquad u = \dfrac{s}{\sqrt{m}} \qquad \nu = n-1 \)</div>
+      <p><b>Tipo B</b> (a es el semiancho del intervalo, U la incertidumbre expandida de un certificado)</p>
+      <div class="formula">\( \text{certificado: } u = \dfrac{U}{k} \)</div>
+      <div class="formula">\( \text{rectangular: } u = \dfrac{a}{\sqrt{3}} \qquad \text{triangular: } u = \dfrac{a}{\sqrt{6}} \qquad \text{en U: } u = \dfrac{a}{\sqrt{2}} \)</div>
+      <div class="formula">\( \text{resolución } d \text{ (rectangular de semiancho } d/2\text{): } u = \dfrac{d}{2\sqrt{3}} \)</div>
+      <div class="formula">\( \text{temperatura–volumen: } a = V\,\alpha\,\Delta T \;\Rightarrow\; u = \dfrac{V\,\alpha\,\Delta T}{\sqrt{3}} \)</div>
+      <p><b>Ley de propagación</b> (coeficientes de sensibilidad calculados por derivación numérica)</p>
+      <div class="formula">\( c_i = \dfrac{\partial f}{\partial x_i} \qquad u_c^2(y) = \sum_{i=1}^{N} c_i^2\,u^2(x_i) + 2\sum_{i<j} c_i c_j\,u(x_i)\,u(x_j)\,r_{ij} \)</div>
+      <p><b>Contribución a la varianza</b></p>
+      <div class="formula">\( \%_i = \dfrac{c_i^2\,u^2(x_i)}{u_c^2(y)} \times 100 \)</div>
+      <p><b>Grados de libertad efectivos</b> (Welch-Satterthwaite) <b>e incertidumbre expandida</b></p>
+      <div class="formula">\( \nu_{\mathrm{eff}} = \dfrac{u_c^4(y)}{\sum_i \dfrac{c_i^4\,u^4(x_i)}{\nu_i}} \qquad U = k\,u_c(y) \qquad k = t_{p}(\nu_{\mathrm{eff}}) \)</div>
+      <p><b>Resultado informado:</b> \( y \pm U \), con U redondeada a 2 cifras significativas y y con los mismos decimales.</p>
+      <p><b>Monte Carlo:</b> se generan M valores \( x_{i,r} = x_i + \sum_k \delta_{ik,r} \) con la distribución de cada fuente, se calcula \( y_r = f(x_{1,r}, \dots, x_{N,r}) \) y se ordenan los \( y_r \) para obtener el intervalo de cobertura (probabilísticamente simétrico y el más corto). Las fuentes tipo A (y las tipo B con ν finito) se simulan con una t de Student de ν grados de libertad y escala u.</p>
+      <p><b>Validación del GUM</b> (JCGM 101, § 8): con \( u_c \) escrita como \( c \cdot 10^{l} \) (c entero de 2 cifras), se define \( \delta = \tfrac{1}{2}\,10^{l} \). El GUM se considera validado si</p>
+      <div class="formula">\( \left| (y - U) - y_{\mathrm{inf}}^{MC} \right| \le \delta \quad\text{y}\quad \left| (y + U) - y_{\mathrm{sup}}^{MC} \right| \le \delta \)</div>
+      <p><b>Referencias:</b> Eurachem/CITAC, <i>Quantifying Uncertainty in Analytical Measurement</i>, 3.ª ed. (2012); JCGM 100:2008 (GUM); JCGM 101:2008 (Suplemento 1, Monte Carlo); JCGM GUM-6:2020 (desarrollo de modelos de medición).</p>
+    </div>
+  </details>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* ---------- Funciones especiales ---------- */
+function lgamma(x) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+    -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, tmp = x + 5.5;
+  tmp -= (x + 0.5) * Math.log(tmp);
+  let ser = 1.000000000190015;
+  for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+  return -tmp + Math.log(2.5066282746310005 * ser / x);
+}
+
+function erfcPos(x) {
+  if (x === 0) return 1;
+  if (x < 2.5) {
+    let term = x, sum = x;
+    for (let n = 1; n < 200; n++) {
+      term *= 2 * x * x / (2 * n + 1);
+      sum += term;
+      if (term < 1e-17 * sum) break;
+    }
+    return 1 - 2 / Math.sqrt(Math.PI) * Math.exp(-x * x) * sum;
+  }
+  let t = x;
+  for (let n = 60; n >= 1; n--) t = x + (n / 2) / t;
+  return Math.exp(-x * x) / Math.sqrt(Math.PI) / t;
+}
+function erfc(x) { return x >= 0 ? erfcPos(x) : 2 - erfcPos(-x); }
+function normcdf(x) {
+  if (x > 8.5) return 1;
+  if (x < -38) return 0;
+  return 0.5 * erfc(-x / Math.SQRT2);
+}
+
+function betacf(a, b, x) {
+  const MAXIT = 400, EPS = 3e-15, FPMIN = 1e-300;
+  const qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= MAXIT; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+  return 1 - bt * betacf(b, a, 1 - x) / b;
+}
+/* p-valor (cola superior) de una F con d1 y d2 grados de libertad */
+function pfUpper(F, d1, d2) {
+  if (!(F > 0)) return 1;
+  return ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2);
+}
+
+/* ---------- Rango studentizado (Tukey) ---------- */
+const ZN = 120, ZLO = -8, ZHI = 8, ZH = (ZHI - ZLO) / ZN;
+const ZG = [], PG = [], FG = [];
+for (let i = 0; i <= ZN; i++) {
+  const z = ZLO + i * ZH;
+  ZG.push(z);
+  PG.push(normcdf(z));
+  FG.push(Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI));
+}
+/* P(rango de k normales estándar <= w) */
+function rangeCdf(w, k) {
+  if (w <= 0) return 0;
+  if (w >= 16) return 1;
+  let s = 0;
+  for (let i = 0; i <= ZN; i++) {
+    const d = PG[i] - normcdf(ZG[i] - w);
+    const v = FG[i] * Math.pow(d, k - 1);
+    s += ((i === 0 || i === ZN) ? 1 : (i % 2 ? 4 : 2)) * v;
+  }
+  return Math.min(1, k * s * ZH / 3);
+}
+/* P(Q <= q) para k grupos y df grados de libertad del error */
+function ptukey(q, k, df) {
+  if (!(q > 0)) return 0;
+  if (df > 5000) return rangeCdf(q, k);
+  const SN = 240;
+  const sd = 10 / Math.sqrt(2 * df);
+  const lo = Math.max(0, 1 - sd), hi = 1 + sd;
+  const h = (hi - lo) / SN;
+  const logc = Math.log(2) + (df / 2) * Math.log(df / 2) - lgamma(df / 2);
+  let num = 0, den = 0;
+  for (let i = 0; i <= SN; i++) {
+    const s = lo + i * h;
+    let f;
+    if (s <= 0) f = df === 1 ? Math.exp(logc) : 0;
+    else f = Math.exp(logc + (df - 1) * Math.log(s) - df * s * s / 2);
+    if (f === 0) continue;
+    const c = (i === 0 || i === SN) ? 1 : (i % 2 ? 4 : 2);
+    num += c * f * rangeCdf(q * s, k);
+    den += c * f;
+  }
+  return num / den;
+}
+/* valor crítico q tal que P(Q <= q) = p */
+function qtukey(p, k, df) {
+  let lo = 0, hi = 10;
+  while (ptukey(hi, k, df) < p && hi < 5000) { lo = hi; hi *= 2; }
+  for (let i = 0; i < 42; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptukey(mid, k, df) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/* ---------- ANOVA ---------- */
+function median(a) {
+  const s = a.slice().sort((x, y) => x - y), n = s.length;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+}
+function oneWay(groups) {
+  const k = groups.length;
+  const ns = groups.map(g => g.length);
+  const N = ns.reduce((a, b) => a + b, 0);
+  const means = groups.map(g => g.reduce((a, b) => a + b, 0) / g.length);
+  let grand = 0;
+  groups.forEach(g => g.forEach(v => { grand += v; }));
+  grand /= N;
+  let ssb = 0, ssw = 0;
+  groups.forEach((g, i) => {
+    ssb += ns[i] * (means[i] - grand) * (means[i] - grand);
+    g.forEach(v => { ssw += (v - means[i]) * (v - means[i]); });
+  });
+  const dfb = k - 1, dfw = N - k;
+  const msb = ssb / dfb, msw = ssw / dfw;
+  const F = msb / msw;
+  return { k, N, ns, means, grand, ssb, ssw, sst: ssb + ssw, dfb, dfw, dfT: N - 1, msb, msw, F, p: pfUpper(F, dfb, dfw) };
+}
+
+/* Letras de grupos homogéneos (insert-absorb) */
+function compactLetters(order, sigFn) {
+  let sets = [new Set(order)];
+  for (let x = 0; x < order.length; x++) {
+    for (let y = x + 1; y < order.length; y++) {
+      const a = order[x], b = order[y];
+      if (!sigFn(a, b)) continue;
+      const next = [];
+      sets.forEach(s => {
+        if (s.has(a) && s.has(b)) {
+          const s1 = new Set(s); s1.delete(a);
+          const s2 = new Set(s); s2.delete(b);
+          next.push(s1, s2);
+        } else next.push(s);
+      });
+      sets = next.filter(s => s.size > 0);
+      sets = sets.filter((s, i) => !sets.some((t, j) => j !== i && t.size >= s.size &&
+        [...s].every(v => t.has(v)) && (t.size > s.size || j < i)));
+    }
+  }
+  const rank = new Map(order.map((g, i) => [g, i]));
+  sets.sort((s, t) => Math.min(...[...s].map(v => rank.get(v))) - Math.min(...[...t].map(v => rank.get(v))));
+  const letters = {};
+  order.forEach(g => { letters[g] = ''; });
+  sets.forEach((s, i) => {
+    const ch = String.fromCharCode(97 + i);
+    s.forEach(g => { letters[g] += ch; });
+  });
+  return letters;
+}
+
+/* data: [{name, x:[...]}] */
+function analyze(data, alpha) {
+  const g = data.filter(d => d.x.length > 0);
+  const k = g.length;
+  if (k < 2) return { error: 'groups' };
+  const N = g.reduce((s, d) => s + d.x.length, 0);
+  if (N - k < 1) return { error: 'df' };
+  const an = oneWay(g.map(d => d.x));
+  if (!(an.ssw > 0)) return { error: 'variance' };
+
+  const groups = g.map((d, i) => {
+    const n = d.x.length;
+    let mn = Infinity, mx = -Infinity;
+    d.x.forEach(v => { if (v < mn) mn = v; if (v > mx) mx = v; });
+    const ss = d.x.reduce((s, v) => s + (v - an.means[i]) * (v - an.means[i]), 0);
+    return { name: d.name, x: d.x, n, mean: an.means[i], sd: n > 1 ? Math.sqrt(ss / (n - 1)) : null, min: mn, max: mx };
+  });
+
+  const eta2 = an.ssb / an.sst;
+  const omega2 = Math.max(0, (an.ssb - an.dfb * an.msw) / (an.sst + an.msw));
+
+  /* Levene (Brown-Forsythe) */
+  let levene = null;
+  const zs = g.map(d => { const m = median(d.x); return d.x.map(v => Math.abs(v - m)); });
+  const lv = oneWay(zs);
+  if (lv.ssw > 0) levene = { F: lv.F, dfb: lv.dfb, dfw: lv.dfw, p: lv.p };
+
+  /* Tukey HSD (Tukey-Kramer si hay tamaños distintos) */
+  const qcrit = qtukey(1 - alpha, k, an.dfw);
+  const pairs = [];
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      const diff = groups[i].mean - groups[j].mean;
+      const se = Math.sqrt(an.msw / 2 * (1 / groups[i].n + 1 / groups[j].n));
+      const q = Math.abs(diff) / se;
+      const p = Math.max(0, 1 - ptukey(q, k, an.dfw));
+      pairs.push({ i, j, a: groups[i].name, b: groups[j].name, diff, se, q, p,
+        lo: diff - qcrit * se, hi: diff + qcrit * se, sig: p < alpha });
+    }
+  }
+  const order = groups.map((_, i) => i).sort((a, b) => groups[b].mean - groups[a].mean);
+  const sigSet = new Set(pairs.filter(p => p.sig).map(p => p.i + '-' + p.j));
+  const letters = compactLetters(order, (a, b) => sigSet.has(Math.min(a, b) + '-' + Math.max(a, b)));
+  groups.forEach((gr, i) => { gr.letters = letters[i]; });
+
+  return {
+    alpha, k, N, anova: an, groups, eta2, omega2, levene, qcrit, pairs,
+    balanced: groups.every(x => x.n === groups[0].n)
+  };
+}
+
+
+/* ---------- Test t ---------- */
+function meanOf(a) { let s = 0; for (const v of a) s += v; return s / a.length; }
+function sdOf(a, m) {
+  if (a.length < 2) return NaN;
+  let s = 0;
+  for (const v of a) s += (v - m) * (v - m);
+  return Math.sqrt(s / (a.length - 1));
+}
+/* P(T > t) para una t de Student con df grados de libertad */
+function ptUpper(t, df) {
+  const half = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5);
+  return t >= 0 ? half : 1 - half;
+}
+function tpdf(t, df) {
+  return Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * Math.PI) - (df + 1) / 2 * Math.log1p(t * t / df));
+}
+/* alt: 'two' | 'greater' | 'less' */
+function pValueT(t, df, alt) {
+  if (alt === 'two') return Math.min(1, 2 * ptUpper(Math.abs(t), df));
+  if (alt === 'greater') return ptUpper(t, df);
+  return ptUpper(-t, df);
+}
+/* t > 0 tal que P(T > t) = u */
+function qtUpper(u, df) {
+  let lo = 0, hi = 1;
+  while (ptUpper(hi, df) > u && hi < 1e9) hi *= 2;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptUpper(mid, df) > u) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function tCritical(alt, alpha, df) {
+  if (alt === 'two') return qtUpper(alpha / 2, df);
+  return (alt === 'greater' ? 1 : -1) * qtUpper(alpha, df);
+}
+
+function oneSampleT(x, mu0, alt, alpha) {
+  const n = x.length;
+  if (n < 2) return { error: 'n' };
+  const m = meanOf(x), s = sdOf(x, m);
+  if (!(s > 0)) return { error: 'variance' };
+  const se = s / Math.sqrt(n), t = (m - mu0) / se, df = n - 1;
+  const tq = qtUpper(alpha / 2, df);
+  return {
+    n, mean: m, sd: s, se, t, df, mu0, alt, alpha,
+    p: pValueT(t, df, alt), tcrit: tCritical(alt, alpha, df),
+    ci: [m - tq * se, m + tq * se], d: (m - mu0) / s
+  };
+}
+
+function twoSampleT(x1, x2, alt, alpha) {
+  const n1 = x1.length, n2 = x2.length;
+  if (n1 < 2 || n2 < 2) return { error: 'n' };
+  const m1 = meanOf(x1), m2 = meanOf(x2), s1 = sdOf(x1, m1), s2 = sdOf(x2, m2);
+  if (!(s1 > 0) && !(s2 > 0)) return { error: 'variance' };
+  const diff = m1 - m2;
+  const sp2 = ((n1 - 1) * s1 * s1 + (n2 - 1) * s2 * s2) / (n1 + n2 - 2);
+  const v1 = s1 * s1 / n1, v2 = s2 * s2 / n2;
+  const build = (se, df) => {
+    const t = diff / se, tq = qtUpper(alpha / 2, df);
+    return { t, df, se, diff, p: pValueT(t, df, alt), tcrit: tCritical(alt, alpha, df), ci: [diff - tq * se, diff + tq * se] };
+  };
+  const student = build(Math.sqrt(sp2 * (1 / n1 + 1 / n2)), n1 + n2 - 2);
+  const welch = build(Math.sqrt(v1 + v2), (v1 + v2) * (v1 + v2) / (v1 * v1 / (n1 - 1) + v2 * v2 / (n2 - 1)));
+
+  /* Levene (Brown-Forsythe) */
+  const z1 = x1.map(v => Math.abs(v - median(x1))), z2 = x2.map(v => Math.abs(v - median(x2)));
+  const lv = oneWay([z1, z2]);
+  const lev = lv.ssw > 0 ? { F: lv.F, dfb: lv.dfb, dfw: lv.dfw, p: lv.p } : null;
+  /* Prueba F de razón de varianzas (bilateral) */
+  let ftest = null;
+  if (s1 > 0 && s2 > 0) {
+    const f = s1 * s1 / (s2 * s2);
+    const pu = pfUpper(f, n1 - 1, n2 - 1), pl = pfUpper(1 / f, n2 - 1, n1 - 1);
+    ftest = { f, df1: n1 - 1, df2: n2 - 1, p: Math.min(1, 2 * Math.min(pu, pl)) };
+  }
+  const homogeneous = !!(lev && lev.p >= alpha);
+  return {
+    n1, n2, m1, m2, s1, s2, se1: s1 / Math.sqrt(n1), se2: s2 / Math.sqrt(n2),
+    sp: Math.sqrt(sp2), d: diff / Math.sqrt(sp2), alt, alpha,
+    lev, ftest, homogeneous, chosen: homogeneous ? 'student' : 'welch', student, welch
+  };
+}
+
+
+/* ================= Utilidades ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmt(x, d) { return Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—'; }
+function sg(x, n) {
+  n = n || 4;
+  if (!Number.isFinite(x)) return '—';
+  if (x === 0) return '0';
+  const a = Math.abs(x);
+  if (a < 1e-4 || a >= 1e9) return x.toExponential(n - 1).replace('.', ',');
+  return String(Number(x.toPrecision(n))).replace('.', ',');
+}
+function fmtP(p) { return !Number.isFinite(p) ? '—' : p < 0.0001 ? '< 0,0001' : fmt(p, 4); }
+function pEq(p) { return !Number.isFinite(p) ? 'p = —' : p < 0.0001 ? 'p < 0,0001' : 'p = ' + fmt(p, 4); }
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function expFmt(c) {
+  if (!(c > 0)) return '—';
+  const e = Math.floor(Math.log10(c)), m = c / Math.pow(10, e);
+  return fmt(m, 2) + '·10' + String(e).split('').map(ch => SUP[ch] || ch).join('');
+}
+function parseValues(text) {
+  const vals = []; let bad = 0;
+  text.split(/[\s;]+/).filter(Boolean).forEach(t => {
+    const n = Number(t.replace(',', '.'));
+    if (Number.isFinite(n)) vals.push(n); else bad++;
+  });
+  return { vals, bad };
+}
+function parseNum(s) {
+  const t = String(s).trim().replace(',', '.');
+  return t === '' ? NaN : Number(t);
+}
+function setCount(el, p) {
+  el.textContent = p.vals.length + (p.vals.length === 1 ? ' dato' : ' datos') + (p.bad ? ' · ' + p.bad + ' no numérico' + (p.bad > 1 ? 's' : '') : '');
+  el.classList.toggle('bad', p.bad > 0);
+}
+function niceTicks(min, max, n) {
+  const span = (max - min) || 1, step0 = span / n;
+  const mag = Math.pow(10, Math.floor(Math.log10(step0))), norm = step0 / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+  const t0 = Math.floor(min / step + 1e-9) * step, t1 = Math.ceil(max / step - 1e-9) * step;
+  const ticks = [];
+  for (let v = t0; v <= t1 + step / 2; v += step) ticks.push(Math.round(v / step) * step);
+  return { ticks, min: t0, max: t1, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) };
+}
+function trunc(s, n) { return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s; }
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1800);
+}
+function copyText(text, anchor) {
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.readOnly = true; ta.rows = 8; ta.setAttribute('aria-label', 'Texto para copiar');
+    anchor.closest('.card').appendChild(ta); ta.select();
+    toast('Seleccioná y copiá el texto');
+  };
+  try { navigator.clipboard.writeText(text).then(() => toast('Copiado'), fallback); } catch (e) { fallback(); }
+}
+function pill(cls, txt) { return '<span class="pill ' + cls + '">' + txt + '</span>'; }
+/* ================= Incertidumbre: núcleo de cálculo (GUM / Eurachem) ================= */
+
+/* ---------- Analizador de expresiones (sin eval) ---------- */
+const FUNCS = {
+  sqrt: Math.sqrt, ln: Math.log, log: Math.log10, log10: Math.log10, exp: Math.exp, abs: Math.abs,
+  sin: Math.sin, cos: Math.cos, tan: Math.tan, asin: Math.asin, acos: Math.acos, atan: Math.atan
+};
+const IDENT0 = /[A-Za-zÀ-ÿα-ωΑ-Ω_]/, IDENTN = /[A-Za-zÀ-ÿα-ωΑ-Ω0-9_]/;
+function tokenize(src) {
+  const s = src.replace(/(\d),(\d)/g, '$1.$2').replace(/[×·]/g, '*').replace(/÷/g, '/').replace(/[−–]/g, '-').replace(/\*\*/g, '^');
+  const out = []; let i = 0;
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (/[0-9.]/.test(ch)) {
+      const m = /^(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?/.exec(s.slice(i));
+      if (!m) throw new Error('Número mal formado en la posición ' + (i + 1));
+      out.push({ t: 'num', v: Number(m[0]) }); i += m[0].length; continue;
+    }
+    if (IDENT0.test(ch)) {
+      let j = i + 1; while (j < s.length && IDENTN.test(s[j])) j++;
+      out.push({ t: 'id', v: s.slice(i, j) }); i = j; continue;
+    }
+    if ('+-*/^(),'.includes(ch)) { out.push({ t: ch }); i++; continue; }
+    throw new Error('Carácter no válido «' + ch + '»');
+  }
+  return out;
+}
+function parseExpr(src) {
+  const tk = tokenize(src); let p = 0; const ids = new Set();
+  const peek = () => tk[p] && tk[p].t;
+  function expect(t) { if (peek() !== t) throw new Error('Se esperaba «' + t + '»'); p++; }
+  function expr() {
+    let l = term();
+    while (peek() === '+' || peek() === '-') { const o = tk[p++].t; l = { n: 'bin', o, a: l, b: term() }; }
+    return l;
+  }
+  function term() {
+    let l = unary();
+    while (peek() === '*' || peek() === '/') { const o = tk[p++].t; l = { n: 'bin', o, a: l, b: unary() }; }
+    return l;
+  }
+  function unary() {
+    if (peek() === '-') { p++; return { n: 'neg', a: unary() }; }
+    if (peek() === '+') { p++; return unary(); }
+    return pow();
+  }
+  function pow() {
+    const b = atom();
+    if (peek() === '^') { p++; return { n: 'bin', o: '^', a: b, b: unary() }; }
+    return b;
+  }
+  function atom() {
+    const t = tk[p];
+    if (!t) throw new Error('La expresión termina de forma inesperada');
+    if (t.t === 'num') { p++; return { n: 'num', v: t.v }; }
+    if (t.t === 'id') {
+      p++;
+      if (peek() === '(') {
+        if (!FUNCS[t.v]) throw new Error('Función desconocida «' + t.v + '»');
+        p++; const a = expr(); expect(')'); return { n: 'fn', f: t.v, a };
+      }
+      if (t.v === 'pi') return { n: 'num', v: Math.PI };
+      ids.add(t.v); return { n: 'var', v: t.v };
+    }
+    if (t.t === '(') { p++; const e = expr(); expect(')'); return e; }
+    throw new Error('Símbolo inesperado «' + t.t + '»');
+  }
+  if (!tk.length) throw new Error('Escribí la ecuación del modelo');
+  const ast = expr();
+  if (p < tk.length) throw new Error('Sobra «' + (tk[p].v !== undefined ? tk[p].v : tk[p].t) + '» al final de la expresión');
+  return { ast, ids: Array.from(ids) };
+}
+/* Compila a una función f(v) donde v es un arreglo de valores en el orden de `names` */
+function compileExpr(ast, names) {
+  const idx = {}; names.forEach((n, i) => { idx[n] = i; });
+  function c(a) {
+    switch (a.n) {
+      case 'num': { const v = a.v; return () => v; }
+      case 'var': { const i = idx[a.v]; return v => v[i]; }
+      case 'neg': { const f = c(a.a); return v => -f(v); }
+      case 'fn': { const f = c(a.a), g = FUNCS[a.f]; return v => g(f(v)); }
+      case 'bin': {
+        const f = c(a.a), g = c(a.b);
+        switch (a.o) {
+          case '+': return v => f(v) + g(v);
+          case '-': return v => f(v) - g(v);
+          case '*': return v => f(v) * g(v);
+          case '/': return v => f(v) / g(v);
+          default: return v => Math.pow(f(v), g(v));
+        }
+      }
+    }
+  }
+  return c(ast);
+}
+
+/* ---------- Fuentes de incertidumbre ---------- */
+const SQ3 = Math.sqrt(3), SQ6 = Math.sqrt(6), SQ2 = Math.sqrt(2);
+/* tipo: A (estadística) | B (otros medios) · rel: admite valor relativo (%) */
+const KINDS = {
+  rep:  { type: 'A', label: 'Replicados (lista de lecturas)', rel: false, dist: 'Student t',
+    fields: [{ k: 'vals', label: 'Lecturas (separadas por espacio o «;»)', text: true, wide: true }, { k: 'm', label: 'm: lecturas promediadas en el resultado', ph: '= n' }] },
+  sd:   { type: 'A', label: 'Desv. estándar o RSD conocida', rel: true, dist: 'Student t',
+    fields: [{ k: 'a', label: 's (o RSD en %)' }, { k: 'n', label: 'n con que se obtuvo s' }, { k: 'm', label: 'm: lecturas en el resultado', ph: '1' }] },
+  cert: { type: 'B', label: 'Certificado: U y factor k', rel: true, dist: 'Normal',
+    fields: [{ k: 'a', label: 'U (expandida)' }, { k: 'k', label: 'k', ph: '2' }, { k: 'nu', label: 'Grados de libertad', ph: '∞' }] },
+  rect: { type: 'B', label: 'Rectangular ± a (tolerancia, pureza)', rel: true, dist: 'Rectangular', fields: [{ k: 'a', label: 'Semiancho a' }] },
+  tri:  { type: 'B', label: 'Triangular ± a (tolerancia)', rel: true, dist: 'Triangular', fields: [{ k: 'a', label: 'Semiancho a' }] },
+  ush:  { type: 'B', label: 'En U (arcoseno) ± a', rel: true, dist: 'En U', fields: [{ k: 'a', label: 'Semiancho a' }] },
+  res:  { type: 'B', label: 'Resolución digital d', rel: true, dist: 'Rectangular', fields: [{ k: 'a', label: 'Resolución d' }] },
+  std:  { type: 'B', label: 'Incertidumbre estándar u dada', rel: true, dist: 'Normal', fields: [{ k: 'a', label: 'u' }, { k: 'nu', label: 'Grados de libertad', ph: '∞' }] },
+  temp: { type: 'B', label: 'Temperatura → volumen (α·ΔT)', rel: false, dist: 'Rectangular',
+    fields: [{ k: 'a', label: 'α (1/°C)', ph: '2,1e-4' }, { k: 'b', label: '± ΔT (°C)' }] }
+};
+const KIND_ORDER = ['rep', 'sd', 'cert', 'rect', 'tri', 'ush', 'res', 'std', 'temp'];
+
+function num(s) { const t = String(s === undefined ? '' : s).trim().replace(',', '.'); return t === '' ? NaN : Number(t); }
+function parseList(s) {
+  return String(s || '').split(/[\s;]+/).map(t => t.trim()).filter(Boolean).map(t => Number(t.replace(',', '.'))).filter(Number.isFinite);
+}
+function meanArr(a) { let s = 0; for (const v of a) s += v; return s / a.length; }
+function sdArr(a, m) { if (a.length < 2) return NaN; let s = 0; for (const v of a) s += (v - m) * (v - m); return Math.sqrt(s / (a.length - 1)); }
+
+/* Evalúa una fuente con el valor x0 de su magnitud. Devuelve { u, nu, dist, a?, info, err? } */
+function evalComp(c, x0) {
+  const K = KINDS[c.kind];
+  const R = o => Object.assign({ type: K.type, dist: K.dist, nu: Infinity }, o);
+  const A = v => (c.rel ? Math.abs(x0) * v / 100 : v);
+  const nuOf = s => { const t = String(s === undefined ? '' : s).trim(); if (t === '' || t === '∞' || /^inf/i.test(t)) return Infinity; const v = num(t); return v > 0 ? v : NaN; };
+  switch (c.kind) {
+    case 'rep': {
+      const x = parseList(c.vals); if (x.length < 2) return R({ u: NaN, err: 'Se necesitan al menos 2 lecturas' });
+      const mean = meanArr(x), s = sdArr(x, mean); let m = num(c.m); if (!(m >= 1)) m = x.length;
+      return R({ u: s / Math.sqrt(m), nu: x.length - 1, n: x.length, mean, s, m, dist: 'Student t' });
+    }
+    case 'sd': {
+      const s = A(num(c.a)), n = num(c.n); let m = num(c.m); if (!(m >= 1)) m = 1;
+      if (!(s >= 0) || !(n >= 2)) return R({ u: NaN, err: 'Completá s y n (n ≥ 2)' });
+      return R({ u: s / Math.sqrt(m), nu: n - 1, n, s, m, dist: 'Student t' });
+    }
+    case 'cert': {
+      const U = A(num(c.a)); let k = num(c.k); if (!(k > 0)) k = 2; const nu = nuOf(c.nu);
+      if (!(U >= 0)) return R({ u: NaN, err: 'Completá U' }); if (Number.isNaN(nu)) return R({ u: NaN, err: 'Grados de libertad no válidos' });
+      return R({ u: U / k, nu, k, dist: nu < Infinity ? 'Student t' : 'Normal' });
+    }
+    case 'rect': case 'res': {
+      let a = A(num(c.a)); if (!(a >= 0)) return R({ u: NaN, err: 'Completá el valor' });
+      if (c.kind === 'res') a = a / 2;
+      return R({ u: a / SQ3, a });
+    }
+    case 'tri': { const a = A(num(c.a)); if (!(a >= 0)) return R({ u: NaN, err: 'Completá a' }); return R({ u: a / SQ6, a }); }
+    case 'ush': { const a = A(num(c.a)); if (!(a >= 0)) return R({ u: NaN, err: 'Completá a' }); return R({ u: a / SQ2, a }); }
+    case 'std': {
+      const u = A(num(c.a)), nu = nuOf(c.nu);
+      if (!(u >= 0)) return R({ u: NaN, err: 'Completá u' }); if (Number.isNaN(nu)) return R({ u: NaN, err: 'Grados de libertad no válidos' });
+      return R({ u, nu, dist: nu < Infinity ? 'Student t' : 'Normal' });
+    }
+    case 'temp': {
+      const al = num(c.a), dT = num(c.b);
+      if (!(al >= 0) || !(dT >= 0)) return R({ u: NaN, err: 'Completá α y ΔT' });
+      const a = Math.abs(x0) * al * dT; return R({ u: a / SQ3, a });
+    }
+  }
+  return R({ u: NaN, err: 'Tipo desconocido' });
+}
+
+/* ---------- Magnitudes de entrada ---------- */
+function evalVar(v) {
+  let x0 = num(v.val), meanSrc = null;
+  if (v.useMean) {
+    const rc = v.comps.find(c => c.kind === 'rep'), x = rc ? parseList(rc.vals) : [];
+    if (x.length >= 2) { x0 = meanArr(x); meanSrc = x.length; }
+  }
+  const comps = v.comps.map(c => ({ c, r: evalComp(c, Number.isFinite(x0) ? x0 : 0) }));
+  let s2 = 0, den = 0, anyFinite = false;
+  const errs = [];
+  comps.forEach(({ c, r }) => {
+    if (r.err) { errs.push((c.name || KINDS[c.kind].label) + ': ' + r.err); return; }
+    s2 += r.u * r.u;
+    if (r.nu < Infinity && r.u > 0) { den += Math.pow(r.u, 4) / r.nu; anyFinite = true; }
+  });
+  const u = Math.sqrt(s2);
+  return { x0, u, nu: anyFinite && den > 0 ? Math.pow(u, 4) / den : Infinity, comps, errs, meanSrc };
+}
+
+/* ---------- Presupuesto de incertidumbre (GUM, ley de propagación) ---------- */
+function derivative(f, vals, i, x, u) {
+  const h = 1e-3 * (Math.abs(x) + Math.abs(u)) || 1e-6, v = vals.slice();
+  const g = d => { v[i] = x + d; return f(v); };
+  return (-g(2 * h) + 8 * g(h) - 8 * g(-h) + g(-2 * h)) / (12 * h);
+}
+function tQuant(p, nu) {  /* cuantil bilateral: t tal que P(|T| < t) = p */
+  const df = Math.min(nu, 1e7);
+  return qtUpper((1 - p) / 2, df);
+}
+function buildBudget(S) {
+  const out = { errors: [], warnings: [] };
+  const names = S.vars.map(v => v.sym.trim());
+  const seen = new Set();
+  names.forEach(n => {
+    if (!/^[A-Za-zÀ-ÿα-ωΑ-Ω_][A-Za-zÀ-ÿα-ωΑ-Ω0-9_]*$/.test(n)) out.errors.push('El símbolo «' + n + '» no es un identificador válido (letras, números y «_»).');
+    if (seen.has(n)) out.errors.push('El símbolo «' + n + '» está repetido.'); seen.add(n);
+  });
+  let P;
+  try { P = parseExpr(S.expr); } catch (e) { out.errors.push('Modelo: ' + e.message); }
+  if (P) {
+    const undef = P.ids.filter(i => !names.includes(i));
+    if (undef.length) { out.undef = undef; out.errors.push('Falta definir: ' + undef.join(', ') + '.'); }
+    const unused = names.filter(n => !P.ids.includes(n));
+    if (unused.length) out.warnings.push('No aparecen en la ecuación (no aportan): ' + unused.join(', ') + '.');
+  }
+  if (out.errors.length) return out;
+  const f = compileExpr(P.ast, names);
+  const V = S.vars.map(evalVar);
+  V.forEach((r, i) => {
+    if (!Number.isFinite(r.x0)) out.errors.push('Falta el valor de «' + names[i] + '».');
+    r.errs.forEach(e => out.errors.push(names[i] + ' → ' + e));
+  });
+  if (out.errors.length) return out;
+  const x0 = V.map(r => r.x0), y = f(x0);
+  if (!Number.isFinite(y)) { out.errors.push('El modelo no se puede evaluar con estos valores (resultado ' + y + ').'); return out; }
+  const c = V.map((r, i) => derivative(f, x0, i, r.x0, r.u));
+  const items = V.map((r, i) => ({
+    i, sym: names[i], desc: S.vars[i].desc, unit: S.vars[i].unit, x: r.x0, u: r.u, nu: r.nu, c: c[i], ci: c[i] * r.u,
+    comps: r.comps.map(({ c: cc, r: rr }) => ({ comp: cc, r: rr, ci: c[i] * rr.u })), meanSrc: r.meanSrc
+  }));
+  let u2 = 0; items.forEach(it => { u2 += it.ci * it.ci; });
+  /* correlaciones */
+  let cross = 0;
+  (S.corr || []).forEach(k => {
+    const a = items.find(t => t.sym === k.a), b = items.find(t => t.sym === k.b), r = num(k.r);
+    if (a && b && a !== b && Number.isFinite(r)) cross += 2 * a.ci * b.ci * r;
+  });
+  const uc2 = u2 + cross;
+  if (!(uc2 >= 0)) { out.errors.push('Las correlaciones dan una varianza negativa: revisá los coeficientes r.'); return out; }
+  const uc = Math.sqrt(uc2);
+  items.forEach(it => { it.pct = uc2 > 0 ? it.ci * it.ci / uc2 * 100 : 0; it.comps.forEach(k => { k.pct = uc2 > 0 ? k.ci * k.ci / uc2 * 100 : 0; }); });
+  let den = 0; items.forEach(it => { if (it.nu < Infinity && it.ci !== 0) den += Math.pow(Math.abs(it.ci), 4) / it.nu; });
+  const nuEff = den > 0 ? Math.pow(uc, 4) / den : Infinity;
+  const nuUse = nuEff < Infinity ? Math.max(1, Math.floor(nuEff + 1e-9)) : Infinity;
+  const p = S.level;
+  let k;
+  if (S.kmode === 'k2') k = 2; else if (S.kmode === 'k3') k = 3; else k = tQuant(p, nuUse);
+  out.ok = true; out.f = f; out.names = names; out.x0 = x0; out.vars = V; out.items = items; out.y = y; out.uc = uc; out.uc2 = uc2;
+  out.cross = cross; out.pctCross = uc2 > 0 ? cross / uc2 * 100 : 0; out.nuEff = nuEff; out.k = k; out.U = k * uc; out.rel = y !== 0 ? uc / Math.abs(y) * 100 : NaN;
+  out.hasCorr = Math.abs(cross) > 0;
+  if (uc === 0) out.warnings.push('La incertidumbre combinada es cero: ninguna fuente aporta.');
+  if (nuEff < Infinity && nuEff < 10 && S.kmode === 'student') out.warnings.push('ν_eff = ' + (Math.round(nuEff * 10) / 10) + ' es bajo: k = t(ν_eff) crece mucho. Considerá aumentar el número de réplicas de las fuentes tipo A dominantes.');
+  return out;
+}
+
+/* ---------- Redondeo para informar (U con 2 cifras significativas) ---------- */
+function reportYU(y, U) {
+  if (!(U > 0) || !Number.isFinite(y)) return null;
+  const U2 = Number(U.toPrecision(2)), dec = 1 - Math.floor(Math.log10(U2));
+  let ys, Us;
+  if (dec >= 0) { ys = y.toFixed(dec); Us = U2.toFixed(dec); }
+  else { const f = Math.pow(10, -dec); ys = String(Math.round(y / f) * f); Us = String(Math.round(U2 / f) * f); }
+  return { y: ys.replace('.', ','), U: Us.replace('.', ','), dec, text: ys.replace('.', ',') + ' ± ' + Us.replace('.', ',') };
+}
+
+/* ---------- Monte Carlo (JCGM 101) ---------- */
+function mulberry32(a) {
+  return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+}
+function makeRng(seed) {
+  const u = mulberry32(seed >>> 0); let spare = null;
+  const rng = {
+    u,
+    n() {
+      if (spare !== null) { const s = spare; spare = null; return s; }
+      let a; do { a = u(); } while (a <= 1e-300);
+      const b = u(), r = Math.sqrt(-2 * Math.log(a));
+      spare = r * Math.sin(2 * Math.PI * b); return r * Math.cos(2 * Math.PI * b);
+    },
+    gamma(k) {
+      if (k < 1) return rng.gamma(k + 1) * Math.pow(u(), 1 / k);
+      const d = k - 1 / 3, c = 1 / Math.sqrt(9 * d);
+      for (;;) {
+        let x, v; do { x = rng.n(); v = 1 + c * x; } while (v <= 0);
+        v = v * v * v; const U = u();
+        if (U < 1 - 0.0331 * x * x * x * x) return d * v;
+        if (Math.log(U) < 0.5 * x * x + d * (1 - v + Math.log(v))) return d * v;
+      }
+    },
+    t(nu) { return rng.n() / Math.sqrt(2 * rng.gamma(nu / 2) / nu); }
+  };
+  return rng;
+}
+function sampler(r) {
+  const u = r.u, a = r.a;
+  if (r.dist === 'Rectangular') return g => a * (2 * g.u() - 1);
+  if (r.dist === 'Triangular') return g => a * (g.u() + g.u() - 1);
+  if (r.dist === 'En U') return g => a * Math.sin(2 * Math.PI * g.u());
+  if (r.dist === 'Student t' && r.nu < 1e6) return g => u * g.t(r.nu);   /* JCGM 101, 6.4.9 */
+  return g => u * g.n();
+}
+function percentileSorted(s, q) { const i = Math.min(s.length - 1, Math.max(0, Math.round(q * (s.length - 1)))); return s[i]; }
+function runMC(B, M, seed, level) {
+  const nV = B.items.length, rng = makeRng(seed), v = new Array(nV), y = new Float64Array(M);
+  const samplers = B.items.map(it => it.comps.map(k => k.r.u > 0 ? sampler(k.r) : null).filter(Boolean));
+  for (let r = 0; r < M; r++) {
+    for (let i = 0; i < nV; i++) {
+      let x = B.x0[i]; const sp = samplers[i];
+      for (let j = 0; j < sp.length; j++) x += sp[j](rng);
+      v[i] = x;
+    }
+    y[r] = B.f(v);
+  }
+  let bad = 0, sum = 0;
+  for (let r = 0; r < M; r++) { if (!Number.isFinite(y[r])) bad++; else sum += y[r]; }
+  const good = M - bad; if (good < M * 0.5) return { error: 'Más de la mitad de las simulaciones no son finitas.' };
+  const ys = bad ? Float64Array.from(Array.from(y).filter(Number.isFinite)) : y;
+  const mean = sum / good; let s2 = 0; for (let r = 0; r < ys.length; r++) s2 += (ys[r] - mean) * (ys[r] - mean);
+  const sd = Math.sqrt(s2 / (good - 1));
+  const sorted = ys.slice().sort(); const N = sorted.length;
+  const lo = percentileSorted(sorted, (1 - level) / 2), hi = percentileSorted(sorted, 1 - (1 - level) / 2);
+  const q = Math.ceil(level * N); let best = Infinity, bi = 0;
+  for (let i = 0; i + q - 1 < N; i++) { const w = sorted[i + q - 1] - sorted[i]; if (w < best) { best = w; bi = i; } }
+  const sh = [sorted[bi], sorted[bi + q - 1]];
+  return { y: ys, sorted, M: N, mean, sd, lo, hi, sh, bad };
+}
+/* Validación del GUM con el MC (JCGM 101, §8): tolerancia numérica δ a partir de u con 2 c.s. */
+function validateGUM(B, mc) {
+  const dl = Math.abs((B.y - B.U) - mc.lo), dh = Math.abs((B.y + B.U) - mc.hi);
+  const d = 0.5 * Math.pow(10, Math.floor(Math.log10(B.uc)) - 1);
+  return { delta: d, dl, dh, ok: dl <= d && dh <= d };
+}
+
+/* ================= Incertidumbre: interfaz ================= */
+let uidN = 0; const nid = p => (p || 'i') + (++uidN);
+const DEFNAME = { rep: 'Repetibilidad', sd: 'Repetibilidad', cert: 'Calibración (certificado)', rect: 'Tolerancia', tri: 'Tolerancia', ush: 'Efecto sistemático', res: 'Resolución', std: 'Otra fuente', temp: 'Temperatura' };
+function C(kind, name, o) { return Object.assign({ id: nid('c'), name: name === undefined ? DEFNAME[kind] : name, kind, rel: false, a: '', b: '', k: '', nu: '', n: '', m: '', vals: '' }, o || {}); }
+function VR(sym, desc, val, unit, comps, o) { return Object.assign({ id: nid('v'), sym, desc, val: String(val), unit, useMean: false, comps }, o || {}); }
+const EXAMPLES = [
+  () => ({ name: 'c(Cd)', unit: 'mg/L', expr: '1000*m*P/V', vars: [
+    VR('m', 'Masa de Cd metálico', '100.28', 'mg', [C('sd', 'Repetibilidad de la balanza', { a: '0.04', n: '10', m: '1' }), C('cert', 'Calibración de la balanza (certificado)', { a: '0.12', k: '2' }), C('rect', 'Linealidad de la balanza', { a: '0.10' })]),
+    VR('P', 'Pureza del metal (fracción)', '0.9999', '', [C('rect', 'Pureza certificada ± 0,0001', { a: '0.0001' })]),
+    VR('V', 'Volumen del matraz', '100.0', 'mL', [C('tri', 'Tolerancia del matraz clase A (± 0,10 mL)', { a: '0.10' }), C('temp', 'Dilatación térmica (± 4 °C)', { a: '2.1e-4', b: '4' }), C('sd', 'Repetibilidad del enrase', { a: '0.02', n: '10', m: '1' })])] }),
+  () => ({ name: 'c(NaOH)', unit: 'mol/L', expr: '1000*m*P/(M*V)*f_rep', vars: [
+    VR('m', 'Masa de KHP', '0.3888', 'g', [C('rect', 'Linealidad de balanza, tara (± 0,15 mg)', { a: '0.00015' }), C('rect', 'Linealidad de balanza, bruta (± 0,15 mg)', { a: '0.00015' }), C('sd', 'Repetibilidad (tara y bruta: s·√2)', { a: '0.00007', n: '10', m: '1' })]),
+    VR('P', 'Pureza del KHP (fracción)', '1.0000', '', [C('rect', 'Pureza certificada ± 0,0005', { a: '0.0005' })]),
+    VR('M', 'Masa molar del KHP', '204.2212', 'g/mol', [C('std', 'Masas atómicas (IUPAC)', { a: '0.0038' })]),
+    VR('V', 'Volumen de titulante', '18.64', 'mL', [C('tri', 'Calibración de la bureta (± 0,03 mL)', { a: '0.03' }), C('temp', 'Dilatación térmica (± 3 °C)', { a: '2.1e-4', b: '3' }), C('res', 'Resolución de lectura (0,02 mL)', { a: '0.02' })]),
+    VR('f_rep', 'Factor de repetibilidad de la valoración', '1', '', [C('sd', 'RSD de 5 valoraciones', { a: '0.1', n: '5', m: '1', rel: true })])] }),
+  () => ({ name: 'Contenido de principio activo', unit: '% (m/m)', expr: '(A_m/A_p)*(m_p/V_p)*(V_m/m_m)*P*100*f_R', vars: [
+    VR('A_m', 'Área del pico en la muestra', '', '', [C('rep', 'Repetibilidad de inyecciones (n = 5)', { vals: '1520.4 1523.1 1518.9 1521.7 1519.8' })], { useMean: true }),
+    VR('A_p', 'Área del pico en el patrón', '', '', [C('rep', 'Repetibilidad de inyecciones (n = 5)', { vals: '1547.2 1549.9 1545.8 1548.6 1546.5' })], { useMean: true }),
+    VR('m_p', 'Masa del patrón', '25.12', 'mg', [C('cert', 'Calibración de la balanza (certificado)', { a: '0.20', k: '2' }), C('sd', 'Repetibilidad de la balanza', { a: '0.05', n: '10', m: '1' })]),
+    VR('V_p', 'Volumen del patrón', '25.00', 'mL', [C('tri', 'Tolerancia del matraz (± 0,03 mL)', { a: '0.03' }), C('temp', 'Dilatación térmica (± 3 °C)', { a: '2.1e-4', b: '3' })]),
+    VR('m_m', 'Masa de la muestra', '502.3', 'mg', [C('cert', 'Calibración de la balanza (certificado)', { a: '0.20', k: '2' }), C('sd', 'Repetibilidad de la balanza', { a: '0.05', n: '10', m: '1' })]),
+    VR('V_m', 'Volumen de la muestra', '100.0', 'mL', [C('tri', 'Tolerancia del matraz (± 0,10 mL)', { a: '0.10' }), C('temp', 'Dilatación térmica (± 3 °C)', { a: '2.1e-4', b: '3' })]),
+    VR('P', 'Pureza del estándar (fracción)', '0.996', '', [C('rect', 'Certificado, límites ± 0,2 %', { a: '0.002' })]),
+    VR('f_R', 'Factor de recuperación', '1.000', '', [C('std', 'Estudio de fortificación', { a: '0.004' })])] }),
+  () => ({ name: 'Mensurando', unit: '', expr: 'x/y', vars: [
+    VR('x', 'Primera magnitud', '10', '', [C('rect', 'Tolerancia', { a: '0.05' })]),
+    VR('y', 'Segunda magnitud', '2', '', [C('sd', 'Repetibilidad', { a: '0.01', n: '6', m: '1' })])] })
+];
+let S = Object.assign({ level: 0.95, kmode: 'student', corr: [], pareto: 'comp', mcN: 100000, mcSeed: 1 }, EXAMPLES[0]());
+let B = null, MC = null, mcStale = true, TAB = 'modelo';
+const varById = id => S.vars.find(v => v.id === id);
+const compBy = id => { for (const v of S.vars) { const c = v.comps.find(c => c.id === id); if (c) return { v, c }; } return null; };
+const ucode = s => esc(s);
+
+/* ---------- Glifos de distribución ---------- */
+function glyph(dist) {
+  const P = {
+    'Rectangular': 'M2 14 V4 H32 V14', 'Triangular': 'M2 14 L17 3 L32 14', 'En U': 'M2 2 C3 13 8 14 17 14 C26 14 31 13 32 2',
+    'Normal': 'M2 14 C10 14 11 3 17 3 C23 3 24 14 32 14', 'Student t': 'M2 14 C9 14 11 3 17 3 C23 3 25 14 32 14'
+  };
+  return '<svg class="gly" width="34" height="16" viewBox="0 0 34 16" role="img" aria-label="Distribución ' + dist + '"><title>' + dist + '</title><path d="' + (P[dist] || P.Normal) + '" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+}
+
+/* ---------- Editor ---------- */
+function kindOptions(sel) {
+  const g = t => KIND_ORDER.filter(k => KINDS[k].type === t).map(k => '<option value="' + k + '"' + (k === sel ? ' selected' : '') + '>' + KINDS[k].label + '</option>').join('');
+  return '<optgroup label="Tipo A — evaluación estadística">' + g('A') + '</optgroup><optgroup label="Tipo B — otros medios">' + g('B') + '</optgroup>';
+}
+function compHTML(c) {
+  const K = KINDS[c.kind];
+  const fields = K.fields.map(f => '<div class="field' + (f.wide ? ' wide' : '') + '"><label>' + f.label + (f.k === 'a' && c.rel && K.rel ? ' (%)' : '') + '</label><input data-f="' + f.k + '" value="' + esc(c[f.k]) + '" placeholder="' + esc(f.ph || '') + '" autocomplete="off"' + (f.text ? ' spellcheck="false"' : ' inputmode="decimal"') + '></div>').join('');
+  const relChk = K.rel ? '<label class="chk"><input type="checkbox" data-f="rel"' + (c.rel ? ' checked' : '') + '> Valor relativo (% de la magnitud)</label>' : '';
+  return '<div class="comp ' + K.type + '" data-cid="' + c.id + '"><div class="comp-h"><span class="tb ' + K.type + '" title="Tipo ' + K.type + '">' + K.type + '</span>' +
+    '<input data-f="name" value="' + esc(c.name) + '" aria-label="Nombre de la fuente" autocomplete="off">' +
+    '<select data-f="kind" aria-label="Forma de evaluación">' + kindOptions(c.kind) + '</select>' +
+    '<button type="button" class="icon-btn" data-act="delcomp" aria-label="Eliminar fuente">✕</button></div>' +
+    '<div class="comp-f">' + fields + relChk + '</div><div class="comp-r" data-cr="' + c.id + '"></div></div>';
+}
+function varHTML(v, i) {
+  const hasRep = v.comps.some(c => c.kind === 'rep');
+  return '<article class="vin" data-vid="' + v.id + '"><div class="vin-h">' +
+    '<div class="field"><label>Símbolo</label><input data-f="sym" value="' + esc(v.sym) + '" autocomplete="off" spellcheck="false" class="mono"></div>' +
+    '<div class="field desc"><label>Descripción</label><input data-f="desc" value="' + esc(v.desc) + '" autocomplete="off"></div>' +
+    '<div class="field"><label>Valor x<sub>i</sub></label><input data-f="val" value="' + esc(v.val) + '" inputmode="decimal" autocomplete="off"' + (v.useMean && hasRep ? ' disabled' : '') + '></div>' +
+    '<div class="field"><label>Unidad</label><input data-f="unit" value="' + esc(v.unit) + '" autocomplete="off"></div>' +
+    '<button type="button" class="icon-btn" data-act="delvar" aria-label="Eliminar magnitud ' + esc(v.sym) + '">✕</button></div>' +
+    (hasRep ? '<label class="chk"><input type="checkbox" data-f="useMean"' + (v.useMean ? ' checked' : '') + '> El valor de la magnitud es la media de los replicados</label>' : '') +
+    '<div class="comps">' + v.comps.map(compHTML).join('') + '</div>' +
+    '<div class="vin-f"><select data-act="addcomp" aria-label="Añadir fuente de incertidumbre"><option value="">+ Añadir fuente de incertidumbre…</option>' + kindOptions('') + '</select>' +
+    '<span class="vsum" data-vsum="' + v.id + '"></span></div></article>';
+}
+function renderEditor() {
+  $('#editor').innerHTML = S.vars.map(varHTML).join('') || '<div class="empty">Añadí al menos una magnitud de entrada.</div>';
+  renderCorr();
+}
+function renderCorr() {
+  const opts = sel => S.vars.map(v => '<option value="' + esc(v.sym) + '"' + (v.sym === sel ? ' selected' : '') + '>' + esc(v.sym) + '</option>').join('');
+  $('#corr-list').innerHTML = S.corr.map((k, i) => '<div class="corrrow" data-ki="' + i + '"><select data-cf="a" aria-label="Magnitud 1">' + opts(k.a) + '</select><span>con</span><select data-cf="b" aria-label="Magnitud 2">' + opts(k.b) + '</select>' +
+    '<div class="field"><input data-cf="r" value="' + esc(k.r) + '" inputmode="decimal" aria-label="Coeficiente r" placeholder="r"></div><button type="button" class="icon-btn" data-act="delcorr" aria-label="Eliminar">✕</button></div>').join('') || '<p class="hint">Sin correlaciones: todas las magnitudes se consideran independientes.</p>';
+  $('#add-corr').disabled = S.vars.length < 2;
+}
+function replaceIdent(expr, from, to) {
+  const re = new RegExp('(^|[^A-Za-zÀ-ÿα-ωΑ-Ω0-9_])' + from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![A-Za-zÀ-ÿα-ωΑ-Ω0-9_])', 'g');
+  return expr.replace(re, (m, p) => p + to);
+}
+function fieldTarget(el) {
+  const cardC = el.closest('[data-cid]'), cardV = el.closest('[data-vid]');
+  if (cardC) { const r = compBy(cardC.dataset.cid); return r && { o: r.c, v: r.v, isComp: true }; }
+  if (cardV) { const v = varById(cardV.dataset.vid); return v && { o: v, v, isComp: false }; }
+  return null;
+}
+function applyField(el) {
+  const f = el.dataset.f; if (!f) return null;
+  const t = fieldTarget(el); if (!t) return null;
+  t.o[f] = el.type === 'checkbox' ? el.checked : el.value;
+  return { f, t };
+}
+const ed = $('#editor');
+ed.addEventListener('input', e => {
+  const el = e.target; if (el.type === 'checkbox' || el.tagName === 'SELECT') return;
+  if (applyField(el)) update();
+});
+ed.addEventListener('focusin', e => { if (e.target.dataset.f === 'sym') e.target.dataset.old = e.target.value; });
+ed.addEventListener('change', e => {
+  const el = e.target;
+  if (el.dataset.act === 'addcomp') {
+    if (!el.value) return;
+    const v = varById(el.closest('[data-vid]').dataset.vid); v.comps.push(C(el.value));
+    renderEditor(); update(); return;
+  }
+  if (el.dataset.f === 'sym') {
+    const old = el.dataset.old, nw = el.value.trim();
+    if (old && nw && old !== nw && /^[A-Za-zÀ-ÿα-ωΑ-Ω_][A-Za-zÀ-ÿα-ωΑ-Ω0-9_]*$/.test(nw)) {
+      S.expr = replaceIdent(S.expr, old, nw); $('#m-expr').value = S.expr;
+      S.corr.forEach(k => { if (k.a === old) k.a = nw; if (k.b === old) k.b = nw; });
+    }
+    renderCorr(); update(); return;
+  }
+  const r = applyField(el); if (!r) return;
+  if (r.f === 'kind' || r.f === 'useMean') renderEditor();
+  update();
+});
+ed.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  if (b.dataset.act === 'delcomp') { const r = compBy(b.closest('[data-cid]').dataset.cid); r.v.comps = r.v.comps.filter(c => c !== r.c); renderEditor(); update(); }
+  if (b.dataset.act === 'delvar') { S.vars = S.vars.filter(v => v.id !== b.closest('[data-vid]').dataset.vid); renderEditor(); update(); }
+});
+function addVar(sym) {
+  let s = sym; if (!s) { let i = 1; while (S.vars.some(v => v.sym === 'x' + i)) i++; s = 'x' + i; }
+  S.vars.push(VR(s, '', '', '', [])); renderEditor(); update();
+  const last = $('#editor').lastElementChild; if (last) { const inp = last.querySelector('[data-f="val"]'); if (inp) inp.focus(); }
+}
+$('#add-var').onclick = () => addVar();
+$('#add-corr').onclick = () => { S.corr.push({ a: S.vars[0].sym, b: S.vars[1].sym, r: '0.5' }); renderCorr(); update(); };
+$('#corr-list').addEventListener('input', e => { const row = e.target.closest('[data-ki]'); if (row && e.target.dataset.cf === 'r') { S.corr[+row.dataset.ki].r = e.target.value; update(); } });
+$('#corr-list').addEventListener('change', e => { const row = e.target.closest('[data-ki]'); if (row && (e.target.dataset.cf === 'a' || e.target.dataset.cf === 'b')) { S.corr[+row.dataset.ki][e.target.dataset.cf] = e.target.value; update(); } });
+$('#corr-list').addEventListener('click', e => { const b = e.target.closest('[data-act="delcorr"]'); if (b) { S.corr.splice(+b.closest('[data-ki]').dataset.ki, 1); renderCorr(); update(); } });
+$('#m-name').addEventListener('input', e => { S.name = e.target.value; update(); });
+$('#m-unit').addEventListener('input', e => { S.unit = e.target.value; update(); });
+$('#m-expr').addEventListener('input', e => { S.expr = e.target.value; update(); });
+$('#g-level').addEventListener('change', e => { S.level = Number(e.target.value); update(); });
+$('#g-k').addEventListener('change', e => { S.kmode = e.target.value; update(); });
+$('#m-ex').addEventListener('change', e => loadExample(Number(e.target.value)));
+$('#m-status').addEventListener('click', e => { const b = e.target.closest('[data-sym]'); if (b) addVar(b.dataset.sym); });
+function loadExample(i) {
+  Object.assign(S, EXAMPLES[i](), { corr: [] });
+  $('#m-name').value = S.name; $('#m-unit').value = S.unit; $('#m-expr').value = S.expr;
+  renderEditor(); update();
+}
+
+/* ---------- Lecturas en vivo ---------- */
+function compReadout(r, unit) {
+  if (r.err) return '<span class="pill warn">' + esc(r.err) + '</span>';
+  const bits = ['<b>u = ' + sg(r.u, 3) + (unit ? ' ' + esc(unit) : '') + '</b>', 'ν = ' + (r.nu < Infinity ? sg(r.nu, 4) : '∞')];
+  if (r.n && r.mean !== undefined) bits.push('n = ' + r.n + ', media = ' + sg(r.mean, 6) + ', s = ' + sg(r.s, 3));
+  return glyph(r.dist) + ' ' + bits.join(' · ') + ' · ' + r.dist;
+}
+function paintReadouts() {
+  S.vars.forEach(v => {
+    const card = document.querySelector('[data-vid="' + v.id + '"]'); if (!card) return;
+    const r = evalVar(v);
+    r.comps.forEach(({ c, r: rr }) => { const el = card.querySelector('[data-cr="' + c.id + '"]'); if (el) el.innerHTML = compReadout(rr, v.unit); });
+    const sm = card.querySelector('[data-vsum]');
+    if (sm) sm.innerHTML = v.comps.length ? 'u(' + esc(v.sym) + ') = <b>' + sg(r.u, 3) + (v.unit ? ' ' + esc(v.unit) : '') + '</b> · ν = ' + (r.nu < Infinity ? sg(r.nu, 4) : '∞') + (Number.isFinite(r.x0) && r.x0 !== 0 ? ' · ' + sg(r.u / Math.abs(r.x0) * 100, 3) + ' %' : '') : 'Sin fuentes: se considera exacta (u = 0).';
+    if (v.useMean && r.meanSrc) { const vi = card.querySelector('[data-f="val"]'); if (vi && document.activeElement !== vi) vi.value = String(Number(r.x0.toPrecision(10))); }
+  });
+}
+function paintStatus() {
+  let h = '';
+  if (B.errors.length) h += '<div class="warnbox bad">' + B.errors.map(esc).join('<br>') + '</div>';
+  if (B.undef) h += '<p class="hint" style="margin-top:8px">Crear magnitud: ' + B.undef.map(s => '<button type="button" class="chip" data-sym="' + esc(s) + '">+ ' + esc(s) + '</button>').join(' ') + '</p>';
+  if (B.warnings.length) h += '<div class="warnbox">' + B.warnings.map(esc).join('<br>') + '</div>';
+  $('#m-status').innerHTML = h;
+}
+
+/* ---------- Resultados ---------- */
+const unitTxt = () => (S.unit ? ' ' + S.unit : '');
+const pctTxt = p => p < 0.05 ? '< 0,1' : p < 10 ? fmt(p, 1) : fmt(p, 0);
+function resultText() {
+  const rp = reportYU(B.y, B.U), lv = Math.round(S.level * 100);
+  return rp ? rp.text + unitTxt() + ' (k = ' + sg(B.k, 3) + '; ' + (S.kmode === 'student' ? lv + ' % ' : 'k fijo ') + (B.nuEff < Infinity ? '; ν_eff = ' + Math.floor(B.nuEff) : '') + ')' : '';
+}
+function paintResults() {
+  const el = $('#res');
+  if (!B.ok) { el.innerHTML = '<div class="card empty"><h2>Completá el modelo</h2><p>' + (B.errors.length ? B.errors.map(esc).join('<br>') : '') + '</p></div>'; return; }
+  const rp = reportYU(B.y, B.U), lv = Math.round(S.level * 100);
+  let pA = 0, pB = 0; B.items.forEach(it => it.comps.forEach(k => { if (k.r.type === 'A') pA += k.pct; else pB += k.pct; }));
+  const top = B.items.slice().sort((a, b) => b.pct - a.pct)[0];
+  const kTxt = S.kmode === 'student' ? 'k = t(' + lv + ' %; ν_eff ' + (B.nuEff < Infinity ? '= ' + Math.floor(B.nuEff) : '→ ∞') + ') = ' + sg(B.k, 3) : 'k = ' + B.k + ' (fijo)';
+  let h = '<section class="card vcard v-ok"><h2>Resultado</h2><p class="big">' + esc(S.name || 'y') + ' = <b>' + (rp ? rp.text : sg(B.y, 6) + ' ± ' + sg(B.U, 2)) + '</b>' + esc(unitTxt()) + '</p>' +
+    '<p class="stat">' + kTxt + '. La incertidumbre expandida U = k·u<sub>c</sub> se informa con 2 cifras significativas.</p>' +
+    '<div class="kpis"><div><span>y</span><b>' + sg(B.y, 7) + '</b></div><div><span>u<sub>c</sub>(y)</span><b>' + sg(B.uc, 3) + '</b></div><div><span>u<sub>c</sub>/y</span><b>' + (Number.isFinite(B.rel) ? sg(B.rel, 3) + ' %' : '—') + '</b></div>' +
+    '<div><span>ν<sub>eff</sub></span><b>' + (B.nuEff < Infinity ? sg(B.nuEff, 4) : '∞') + '</b></div><div><span>k</span><b>' + sg(B.k, 3) + '</b></div><div><span>U (' + (S.kmode === 'student' ? lv + ' %' : 'k = ' + B.k) + ')</span><b>' + sg(B.U, 3) + '</b></div></div>' +
+    '<div class="pills">' + pill('info', 'Mayor contribución: ' + esc(top.sym) + ' (' + pctTxt(top.pct) + ' %)') + pill('info', 'Tipo A: ' + pctTxt(pA) + ' % · Tipo B: ' + pctTxt(pB) + ' %') + (B.hasCorr ? pill('warn', 'Con correlaciones') : '') + '</div>' +
+    (B.warnings.length ? '<div class="warnbox">' + B.warnings.map(esc).join('<br>') + '</div>' : '') +
+    '<div class="actions"><button type="button" id="copy-res">Copiar resultados</button></div></section>';
+  /* tabla */
+  let rows = '';
+  B.items.forEach(it => {
+    rows += '<tr class="vrow"><td><b>' + esc(it.sym) + '</b> <span class="muted">' + esc(it.desc) + '</span></td><td>' + sg(it.x, 6) + (it.unit ? ' <span class="muted">' + esc(it.unit) + '</span>' : '') + '</td><td>' + sg(it.u, 3) + '</td><td>' + (it.nu < Infinity ? sg(it.nu, 3) : '∞') + '</td><td>' + sg(it.c, 4) + '</td><td>' + sg(Math.abs(it.ci), 3) + '</td><td>' + pctTxt(it.pct) + '</td></tr>';
+    if (it.comps.length > 1 || (it.comps[0] && it.comps[0].comp.name)) it.comps.forEach(k => {
+      rows += '<tr class="crow"><td><span class="tb sm ' + k.r.type + '">' + k.r.type + '</span> ' + esc(k.comp.name || KINDS[k.comp.kind].label) + ' <span class="muted">· ' + k.r.dist + '</span></td><td></td><td>' + sg(k.r.u, 3) + '</td><td>' + (k.r.nu < Infinity ? sg(k.r.nu, 3) : '∞') + '</td><td></td><td>' + sg(Math.abs(k.ci), 3) + '</td><td>' + pctTxt(k.pct) + '</td></tr>';
+    });
+  });
+  if (B.hasCorr) rows += '<tr class="vrow"><td><b>Términos de covarianza</b></td><td></td><td></td><td></td><td></td><td></td><td>' + pctTxt(B.pctCross) + '</td></tr>';
+  h += '<section class="card"><h2>Presupuesto de incertidumbre</h2><div class="tbl-wrap"><table class="sttbl bud"><thead><tr><th>Magnitud / fuente</th><th>Valor</th><th>u(x<sub>i</sub>)</th><th>ν</th><th>c<sub>i</sub></th><th>|c<sub>i</sub>|·u</th><th>%</th></tr></thead><tbody>' + rows + '</tbody>' +
+    '<tfoot><tr><td><b>Combinada u<sub>c</sub>(y)</b></td><td></td><td></td><td>' + (B.nuEff < Infinity ? sg(B.nuEff, 3) : '∞') + '</td><td></td><td><b>' + sg(B.uc, 3) + '</b></td><td>100</td></tr></tfoot></table></div>' +
+    '<p class="note">c<sub>i</sub> = ∂f/∂x<sub>i</sub> (derivación numérica). «%» es la contribución a la varianza u<sub>c</sub>². Las fuentes de una misma magnitud se suman en cuadratura.</p></section>';
+  h += '<section class="card"><div class="step"><h2>Contribuciones a la incertidumbre</h2><div class="seg" role="group" aria-label="Nivel de detalle"><button type="button" data-par="var" aria-pressed="' + (S.pareto === 'var') + '">Magnitudes</button><button type="button" data-par="comp" aria-pressed="' + (S.pareto === 'comp') + '">Fuentes</button></div></div><div class="chart" id="pareto"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent)"></i>Tipo A</span><span><i style="background:var(--sig)"></i>Tipo B</span></div></section>';
+  el.innerHTML = h;
+  drawPareto($('#pareto'));
+}
+$('#res').addEventListener('click', e => {
+  const p = e.target.closest('[data-par]'); if (p) { S.pareto = p.dataset.par; paintResults(); return; }
+  const c = e.target.closest('#copy-res'); if (c && B.ok) copyText(copyBody(), c);
+});
+function copyBody() {
+  const L = [];
+  L.push('Mensurando: ' + (S.name || 'y') + unitTxt()); L.push('Modelo: y = ' + S.expr);
+  L.push('Resultado: ' + (S.name || 'y') + ' = ' + resultText());
+  L.push('u_c = ' + sg(B.uc, 3) + ' (' + (Number.isFinite(B.rel) ? sg(B.rel, 3) + ' % relativa' : '') + '); U = ' + sg(B.U, 3) + '; k = ' + sg(B.k, 3) + '; ν_eff = ' + (B.nuEff < Infinity ? sg(B.nuEff, 4) : '∞'));
+  L.push(''); L.push('Presupuesto (magnitud · valor · u · c_i · contribución):');
+  B.items.forEach(it => L.push(' - ' + it.sym + ' · ' + sg(it.x, 6) + ' · u = ' + sg(it.u, 3) + ' · c = ' + sg(it.c, 4) + ' · ' + pctTxt(it.pct) + ' %'));
+  return L.join('\n');
+}
+
+/* ---------- Gráficos ---------- */
+function svgO(W, H) { return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img">'; }
+function drawPareto(el) {
+  if (!el || !B || !B.ok) return;
+  let rows = [];
+  if (S.pareto === 'var') B.items.forEach(it => {
+    let a = 0, b = 0; it.comps.forEach(k => { if (k.r.type === 'A') a += k.pct; else b += k.pct; });
+    rows.push({ label: it.sym + (it.desc ? ' · ' + it.desc : ''), pct: it.pct, a, b });
+  });
+  else B.items.forEach(it => it.comps.forEach(k => rows.push({ label: it.sym + ' · ' + (k.comp.name || KINDS[k.comp.kind].label), pct: k.pct, a: k.r.type === 'A' ? k.pct : 0, b: k.r.type === 'B' ? k.pct : 0 })));
+  rows.sort((p, q) => q.pct - p.pct);
+  const W = Math.max(300, el.clientWidth || 600), narrow = W < 520, lw = narrow ? Math.min(150, W * 0.4) : Math.min(300, W * 0.4), rh = 26, top = 14, H = top + rows.length * rh + 34;
+  const x0 = lw + 8, x1 = W - 52, maxP = Math.max(5, ...rows.map(r => r.pct)), nt = niceTicks(0, maxP, 4), sc = v => x0 + (x1 - x0) * v / nt.max;
+  let s = svgO(W, H) + '<title>Contribución porcentual a la varianza</title>';
+  nt.ticks.forEach(t => { s += '<line class="gl" x1="' + sc(t) + '" x2="' + sc(t) + '" y1="' + top + '" y2="' + (H - 26) + '"/><text x="' + sc(t) + '" y="' + (H - 10) + '" text-anchor="middle">' + t + ' %</text>'; });
+  rows.forEach((r, i) => {
+    const y = top + i * rh, cy = y + rh / 2, wA = sc(r.a) - x0, wB = sc(r.b) - x0;
+    s += '<text x="' + (lw) + '" y="' + (cy + 4) + '" text-anchor="end" class="lab">' + esc(trunc(r.label, Math.floor(lw / 6.2))) + '</text>';
+    if (r.a > 0) s += '<rect class="bA" x="' + x0 + '" y="' + (y + 5) + '" width="' + Math.max(1.5, wA) + '" height="' + (rh - 10) + '" rx="3"><title>Tipo A: ' + pctTxt(r.a) + ' %</title></rect>';
+    if (r.b > 0) s += '<rect class="bB" x="' + (x0 + (r.a > 0 ? wA + 2 : 0)) + '" y="' + (y + 5) + '" width="' + Math.max(1.5, wB) + '" height="' + (rh - 10) + '" rx="3"><title>Tipo B: ' + pctTxt(r.b) + ' %</title></rect>';
+    s += '<text x="' + (x0 + wA + wB + (r.a > 0 && r.b > 0 ? 2 : 0) + 6) + '" y="' + (cy + 4) + '" class="strong">' + pctTxt(r.pct) + ' %</text>';
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+/* Diagrama de Ishikawa */
+function drawIshikawa(el) {
+  if (!B || !B.ok) { el.innerHTML = '<div class="empty"><h2>Completá el modelo</h2><p>El diagrama se arma con las magnitudes y fuentes definidas en la pestaña 1.</p></div>'; return; }
+  const showV = $('#ish-vals').checked, items = B.items, top = [], bot = [];
+  items.forEach((it, i) => (i % 2 === 0 ? top : bot).push(it));
+  const cols = Math.max(top.length, bot.length, 1), maxK = Math.max(1, ...items.map(it => it.comps.length));
+  const colW = 330, Hh = Math.max(200, maxK * 46 + 90), left = 20, spineLen = cols * colW + 30, headW = 230, W = left + spineLen + headW + 16, H = 2 * Hh + 20, ym = H / 2, dx = 70;
+  let s = svgO(W, H) + '<title>Diagrama de Ishikawa de ' + esc(S.name) + '</title>';
+  s += '<line class="ish-spine" x1="' + left + '" y1="' + ym + '" x2="' + (left + spineLen) + '" y2="' + ym + '"/>';
+  const hx = left + spineLen;
+  s += '<path class="ish-spine" d="M' + (hx - 14) + ' ' + (ym - 9) + ' L' + hx + ' ' + ym + ' L' + (hx - 14) + ' ' + (ym + 9) + '" fill="none"/>';
+  /* cabeza */
+  const nm = S.name || 'Mensurando', rp = reportYU(B.y, B.U);
+  s += '<rect class="ish-head" x="' + hx + '" y="' + (ym - 46) + '" width="' + (headW - 6) + '" height="92" rx="8"/>';
+  s += '<text class="strong" x="' + (hx + 12) + '" y="' + (ym - 22) + '">' + esc(trunc(nm, 26)) + '</text>';
+  s += '<text x="' + (hx + 12) + '" y="' + (ym - 4) + '">u_c = ' + sg(B.uc, 3) + unitTxt() + '</text>';
+  s += '<text x="' + (hx + 12) + '" y="' + (ym + 14) + '">' + (rp ? esc(trunc(rp.text, 28)) : '') + esc(unitTxt()) + '</text>';
+  s += '<text x="' + (hx + 12) + '" y="' + (ym + 32) + '">k = ' + sg(B.k, 3) + '</text>';
+  const branch = (it, j, up) => {
+    const xa = left + (j + 1) * colW - 10, xo = xa - dx, yo = up ? ym - (Hh - 50) : ym + (Hh - 50), sgn = up ? -1 : 1;
+    s += '<line class="ish-bone" x1="' + xo + '" y1="' + yo + '" x2="' + xa + '" y2="' + ym + '"/>';
+    const bw = 188, bx = xo - bw / 2, by = up ? yo - 42 : yo + 4;
+    s += '<rect class="ish-var" x="' + bx + '" y="' + by + '" width="' + bw + '" height="38" rx="6"/>';
+    s += '<text class="strong" x="' + (bx + 8) + '" y="' + (by + 16) + '">' + esc(it.sym) + '<tspan class="lab" font-weight="400"> ' + esc(trunc(it.desc || '', 20)) + '</tspan></text>';
+    s += '<text x="' + (bx + 8) + '" y="' + (by + 31) + '">' + (showV ? 'u = ' + sg(it.u, 2) + (it.unit ? ' ' + esc(it.unit) : '') + ' · ' + pctTxt(it.pct) + ' %' : 'x = ' + sg(it.x, 5)) + '</text>';
+    const K = it.comps.length;
+    it.comps.forEach((k, q) => {
+      const t = (q + 1) / (K + 1), bx2 = xo + (xa - xo) * t, by2 = yo + (ym - yo) * t, L = colW - dx - 24;
+      const w = 1.2 + 4.2 * Math.sqrt(Math.max(0, k.pct) / 100);
+      s += '<line class="ish-sub ' + k.r.type + '" x1="' + (bx2 - L) + '" y1="' + by2 + '" x2="' + bx2 + '" y2="' + by2 + '" style="stroke-width:' + w.toFixed(1) + 'px"/>';
+      const nm2 = trunc(k.comp.name || KINDS[k.comp.kind].label, 40);
+      s += '<text x="' + (bx2 - 10) + '" y="' + (by2 - 5 - w / 2) + '" text-anchor="end" class="lab">' + esc(nm2) + '</text>';
+      if (showV) s += '<text x="' + (bx2 - 10) + '" y="' + (by2 + 12 + w / 2) + '" text-anchor="end">u = ' + sg(k.r.u, 2) + ' · ' + pctTxt(k.pct) + ' %</text>';
+    });
+  };
+  top.forEach((it, j) => branch(it, j, true)); bot.forEach((it, j) => branch(it, j, false));
+  el.innerHTML = s + '</svg>';
+}
+
+/* Histograma Monte Carlo */
+function drawHist(el) {
+  if (!MC || MC.error) return;
+  const W = Math.max(300, el.clientWidth || 640), H = 300, m = { l: 48, r: 14, t: 14, b: 66 };
+  const lo = percentileSorted(MC.sorted, 0.0005), hi = percentileSorted(MC.sorted, 0.9995), nb = 56, bw = (hi - lo) / nb || 1, cnt = new Array(nb).fill(0);
+  for (let i = 0; i < MC.sorted.length; i++) { const v = MC.sorted[i]; if (v < lo || v > hi) continue; cnt[Math.min(nb - 1, Math.floor((v - lo) / bw))]++; }
+  const dens = cnt.map(c => c / (MC.M * bw)), gauss = x => Math.exp(-0.5 * Math.pow((x - B.y) / B.uc, 2)) / (B.uc * Math.sqrt(2 * Math.PI));
+  const dmax = Math.max(...dens, gauss(B.y)) * 1.08, nt = niceTicks(lo, hi, W < 500 ? 4 : 7);
+  const X = v => m.l + (W - m.l - m.r) * (v - lo) / (hi - lo), Y = d => H - m.b - (H - m.b - m.t) * d / dmax;
+  let s = svgO(W, H) + '<title>Distribución simulada del mensurando</title>';
+  nt.ticks.filter(t => t >= lo && t <= hi).forEach(t => { s += '<line class="gl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/><text x="' + X(t) + '" y="' + (H - m.b + 15) + '" text-anchor="middle">' + fmt(t, nt.dec) + '</text>'; });
+  dens.forEach((d, i) => { s += '<rect class="hbar" x="' + (X(lo + i * bw) + 0.5) + '" y="' + Y(d) + '" width="' + Math.max(1, X(lo + (i + 1) * bw) - X(lo + i * bw) - 1) + '" height="' + (H - m.b - Y(d)) + '"><title>' + fmt(lo + i * bw, nt.dec + 2) + ' a ' + fmt(lo + (i + 1) * bw, nt.dec + 2) + '</title></rect>'; });
+  let path = ''; for (let i = 0; i <= 120; i++) { const x = lo + (hi - lo) * i / 120; path += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(gauss(x)).toFixed(1); }
+  s += '<path class="ncurve" d="' + path + '"/>';
+  const bar = (a, b, y, cls, lab) => '<line class="' + cls + '" x1="' + X(Math.max(lo, a)) + '" x2="' + X(Math.min(hi, b)) + '" y1="' + y + '" y2="' + y + '"/><line class="' + cls + 'c" x1="' + X(Math.max(lo, a)) + '" x2="' + X(Math.max(lo, a)) + '" y1="' + (y - 5) + '" y2="' + (y + 5) + '"/><line class="' + cls + 'c" x1="' + X(Math.min(hi, b)) + '" x2="' + X(Math.min(hi, b)) + '" y1="' + (y - 5) + '" y2="' + (y + 5) + '"/><text x="' + (m.l) + '" y="' + (y - 7) + '">' + lab + '</text>';
+  s += bar(B.y - B.U, B.y + B.U, H - m.b + 32, 'mcg', 'GUM: y ± U');
+  s += bar(MC.lo, MC.hi, H - m.b + 56, 'mcm', 'Monte Carlo: intervalo de cobertura');
+  s += '<line class="zero" x1="' + X(B.y) + '" x2="' + X(B.y) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/>';
+  el.innerHTML = s + '</svg>';
+}
+
+/* ---------- Monte Carlo ---------- */
+function runMCNow() {
+  const out = $('#mc-out');
+  if (!B || !B.ok) { MC = null; out.innerHTML = '<div class="card empty"><h2>Completá el modelo</h2><p>La simulación necesita un modelo válido.</p></div>'; return; }
+  const seed = Math.max(0, Math.floor(num($('#mc-seed').value))) || 1;
+  MC = runMC(B, Number($('#mc-n').value), seed, S.level); mcStale = false;
+  if (MC.error) { out.innerHTML = '<div class="card"><div class="warnbox bad">' + esc(MC.error) + '</div></div>'; return; }
+  const v = validateGUM(B, MC), lv = Math.round(S.level * 100), d = Math.max(0, 2 - Math.floor(Math.log10(B.uc)));
+  const dd = x => fmt(x, d + 1);
+  let h = '<section class="card vcard ' + (v.ok ? 'v-ok' : 'v-warn') + '"><div class="vbadge ' + (v.ok ? 'v-ok' : 'v-warn') + '"><b>' + (v.ok ? '✓' : '!') + '</b>' + (v.ok ? 'GUM validado' : 'GUM no validado') + '</div>' +
+    '<p>' + (v.ok ? 'Los extremos del intervalo y ± U del GUM coinciden con los de Monte Carlo dentro de la tolerancia numérica δ = ' + sg(v.delta, 2) + '.' : 'Los extremos difieren más que la tolerancia numérica δ = ' + sg(v.delta, 2) + ': la aproximación lineal del GUM puede no ser adecuada (modelo no lineal, distribución dominante asimétrica o pocos grados de libertad). Preferí el intervalo de Monte Carlo.') + '</p>' +
+    '<p class="stat">|extremo inferior GUM − MC| = ' + sg(v.dl, 2) + ' · |extremo superior GUM − MC| = ' + sg(v.dh, 2) + '</p></section>';
+  h += '<section class="card"><h2>Comparación GUM y Monte Carlo</h2><div class="tbl-wrap"><table class="sttbl"><thead><tr><th></th><th>GUM</th><th>Monte Carlo</th></tr></thead><tbody>' +
+    '<tr><td>Mejor estimación y</td><td>' + sg(B.y, 7) + '</td><td>' + sg(MC.mean, 7) + '</td></tr>' +
+    '<tr><td>Incertidumbre estándar u(y)</td><td>' + sg(B.uc, 3) + '</td><td>' + sg(MC.sd, 3) + '</td></tr>' +
+    '<tr><td>Límite inferior (' + lv + ' %)</td><td>' + sg(B.y - B.U, 7) + '</td><td>' + sg(MC.lo, 7) + '</td></tr>' +
+    '<tr><td>Límite superior (' + lv + ' %)</td><td>' + sg(B.y + B.U, 7) + '</td><td>' + sg(MC.hi, 7) + '</td></tr>' +
+    '<tr><td>Intervalo más corto (' + lv + ' %)</td><td></td><td>' + sg(MC.sh[0], 7) + ' a ' + sg(MC.sh[1], 7) + '</td></tr>' +
+    '<tr><td>Semiancho del intervalo simétrico</td><td>' + sg(B.U, 3) + '</td><td>' + sg((MC.hi - MC.lo) / 2, 3) + '</td></tr></tbody></table></div>' +
+    '<p class="note">M = ' + MC.M.toLocaleString('es-UY') + ' simulaciones, semilla ' + seed + '. El u(y) de Monte Carlo puede superar al del GUM cuando hay fuentes con pocos grados de libertad, porque la t de Student tiene colas más pesadas que la normal.' + (B.hasCorr ? ' Las correlaciones declaradas no se incluyen en la simulación.' : '') + '</p></section>';
+  h += '<section class="card"><h2>Distribución del mensurando</h2><div class="chart" id="mc-hist"></div><div class="legend"><span><i style="background:var(--accent);opacity:.55"></i>Histograma de y (Monte Carlo)</span><span><i style="background:var(--ink)"></i>Normal del GUM (y, u<sub>c</sub>)</span></div></section>';
+  out.innerHTML = h; drawHist($('#mc-hist'));
+}
+let mcTimer; function scheduleMC() { mcStale = true; if (TAB !== 'montecarlo') return; clearTimeout(mcTimer); mcTimer = setTimeout(runMCNow, 350); }
+$('#mc-run').onclick = runMCNow;
+$('#mc-n').onchange = scheduleMC; $('#mc-seed').oninput = scheduleMC;
+
+/* ---------- Pestañas y ciclo de actualización ---------- */
+const TABS = ['modelo', 'presupuesto', 'ishikawa', 'montecarlo'];
+function showTab(t) {
+  if (!TABS.includes(t)) t = 'modelo'; TAB = t;
+  TABS.forEach(id => { const sel = id === t; const b = $('#tab-' + id); b.setAttribute('aria-selected', sel ? 'true' : 'false'); b.tabIndex = sel ? 0 : -1; $('#p-' + id).hidden = !sel; });
+  if (t === 'ishikawa') drawIshikawa($('#ish'));
+  if (t === 'presupuesto') drawPareto($('#pareto'));
+  if (t === 'montecarlo' && (mcStale || !MC)) runMCNow(); else if (t === 'montecarlo') drawHist($('#mc-hist'));
+}
+TABS.forEach(id => $('#tab-' + id).addEventListener('click', () => { if (location.hash.slice(1) === id) showTab(id); else location.hash = id; }));
+document.querySelector('.tabs').addEventListener('keydown', e => {
+  const i = TABS.indexOf(TAB); let n = -1;
+  if (e.key === 'ArrowRight') n = (i + 1) % TABS.length; else if (e.key === 'ArrowLeft') n = (i + TABS.length - 1) % TABS.length;
+  if (n >= 0) { e.preventDefault(); location.hash = TABS[n]; $('#tab-' + TABS[n]).focus(); }
+});
+window.addEventListener('hashchange', () => showTab(location.hash.slice(1)));
+$('#ish-vals').addEventListener('change', () => drawIshikawa($('#ish')));
+function update() {
+  B = buildBudget(S);
+  paintReadouts(); paintStatus(); paintResults();
+  if (TAB === 'ishikawa') drawIshikawa($('#ish'));
+  scheduleMC();
+}
+let rsT; window.addEventListener('resize', () => { clearTimeout(rsT); rsT = setTimeout(() => { if (TAB === 'presupuesto') drawPareto($('#pareto')); if (TAB === 'montecarlo') drawHist($('#mc-hist')); }, 120); });
+
+$('#m-name').value = S.name; $('#m-unit').value = S.unit; $('#m-expr').value = S.expr;
+renderEditor(); update(); showTab(location.hash.slice(1));
+
+</script>
+<script>
+(function () {
+  var t;
+  function run() { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise().catch(function () {}); }
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(run, 60); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+</body>
+</html>
