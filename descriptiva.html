@@ -1,0 +1,1586 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estadística descriptiva</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<script>window.MathJax={tex:{inlineMath:[['\\(','\\)']]},svg:{fontCache:'global'},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code','option']}};</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+:root {
+  --bg: #F1F4F2; --surface: #FFFFFF; --surface-2: #E8EDEA; --ink: #15201C; --muted: #57675F; --line: #D2DAD6;
+  --accent: #2D4FB5; --accent-ink: #FFFFFF; --sig: #B8470B; --sig-bg: #FBE9DB; --ns-bg: #E8EDEA;
+  --warn: #8A5A00; --warn-bg: #FBF0D2; --ok: #1E7A45; --ok-bg: #DDF1E5; --bad: #B3261E; --bad-bg: #FBE0DD;
+  --font-head: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0F1513; --surface: #171F1C; --surface-2: #212B27; --ink: #E7EEEB; --muted: #9DACA5; --line: #2C3833;
+    --accent: #8EA3F6; --accent-ink: #0F1513; --sig: #F29659; --sig-bg: #3A2415; --ns-bg: #212B27;
+    --warn: #E6B450; --warn-bg: #3A2E10; --ok: #5FCB8A; --ok-bg: #16301F; --bad: #F2877E; --bad-bg: #3B1A17; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0F1513; --surface: #171F1C; --surface-2: #212B27; --ink: #E7EEEB; --muted: #9DACA5; --line: #2C3833;
+  --accent: #8EA3F6; --accent-ink: #0F1513; --sig: #F29659; --sig-bg: #3A2415; --ns-bg: #212B27;
+  --warn: #E6B450; --warn-bg: #3A2E10; --ok: #5FCB8A; --ok-bg: #16301F; --bad: #F2877E; --bad-bg: #3B1A17; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--font-body); padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--font-head); font-weight: 600; letter-spacing: -0.01em; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.3rem); line-height: 1.1; }
+h2 { font-size: 1.15rem; } h3 { font-size: 1rem; }
+.sub { color: var(--muted); margin: 8px 0 0; max-width: 70ch; }
+.tabs { display: flex; gap: 4px; margin-top: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 10px 16px; font-weight: 500; color: var(--muted); white-space: nowrap; margin-bottom: -1px; }
+.tabs button:hover { color: var(--ink); background: none; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
+@media (min-width: 940px) { .layout { grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 28px; } }
+.panel, .card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+.panel { display: flex; flex-direction: column; gap: 14px; }
+.stack { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.settings { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px 16px; align-items: end; }
+label { font-size: 0.8rem; font-weight: 500; color: var(--muted); }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+input, textarea, select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; width: 100%; min-width: 0; }
+textarea { font-variant-numeric: tabular-nums; resize: vertical; line-height: 1.45; }
+input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, summary:focus-visible, .pt-click:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.count { font-size: 0.75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.count.bad { color: var(--warn); }
+button { font: inherit; cursor: pointer; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 7px 12px; }
+button:hover:not(:disabled) { background: var(--surface-2); }
+button:disabled { opacity: .45; cursor: default; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+.hint { font-size: 0.8rem; color: var(--muted); margin: 0; }
+.chk { display: flex; gap: 8px; align-items: flex-start; font-size: 0.85rem; font-weight: 400; color: var(--ink); cursor: pointer; }
+.chk input { width: auto; margin-top: 3px; }
+.stat { color: var(--muted); font-variant-numeric: tabular-nums; margin: 4px 0 0; }
+.note { font-size: 0.82rem; color: var(--muted); margin: 10px 0 0; max-width: 78ch; }
+.prose p { margin: 0 0 8px; max-width: 74ch; }
+.prose p:last-child { margin-bottom: 0; }
+.pill { display: inline-block; font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.sig { background: var(--sig-bg); color: var(--sig); }
+.pill.ns { background: var(--ns-bg); color: var(--muted); }
+.pill.info { background: var(--surface-2); color: var(--ink); }
+.pill.warn { background: var(--warn-bg); color: var(--warn); }
+.pill.ok { background: var(--ok-bg); color: var(--ok); }
+.pill.bad { background: var(--bad-bg); color: var(--bad); }
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.step { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 22px; margin-top: 8px; }
+.scr { min-width: 0; }
+.lbl { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin: 14px 0 4px; }
+.warnbox { background: var(--warn-bg); color: var(--warn); border-radius: 6px; padding: 10px 12px; margin: 10px 0 0; font-size: 0.88rem; }
+.actions { margin-top: 14px; }
+details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+summary { cursor: pointer; font-weight: 500; font-size: 0.9rem; }
+.tbl-wrap { overflow-x: auto; margin-top: 10px; }
+.scr th, .scr td { white-space: normal; padding: 6px 6px; font-size: 0.82rem; }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; font-size: 0.9rem; }
+th, td { padding: 7px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th:first-child, td:first-child { text-align: left; }
+th { font-size: 0.75rem; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+tbody tr:last-child td { border-bottom: 0; }
+tr.used td { font-weight: 600; }
+table.kv td:last-child { text-align: left; white-space: normal; color: var(--muted); font-size: 0.85rem; }
+table.kv td:nth-child(2) { font-weight: 600; }
+@media (max-width: 640px) {
+  table.kv, table.kv tbody, table.kv tr, table.kv td { display: block; width: 100%; }
+  table.kv tr { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  table.kv td { border: 0; padding: 1px 4px; text-align: left !important; white-space: normal; }
+}
+.vcard { display: flex; flex-direction: column; gap: 10px; border-left-width: 6px; }
+.vcard.v-ok { border-left-color: var(--ok); } .vcard.v-warn { border-left-color: var(--warn); } .vcard.v-bad { border-left-color: var(--bad); }
+.vbadge { display: inline-flex; align-items: center; gap: 8px; font: 600 1.05rem var(--font-head); padding: 6px 14px; border-radius: 999px; letter-spacing: 0.02em; }
+.vbadge b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; color: var(--surface); font-size: 0.85rem; }
+.vbadge.v-ok { background: var(--ok-bg); color: var(--ok); } .vbadge.v-ok b { background: var(--ok); }
+.vbadge.v-warn { background: var(--warn-bg); color: var(--warn); } .vbadge.v-warn b { background: var(--warn); }
+.vbadge.v-bad { background: var(--bad-bg); color: var(--bad); } .vbadge.v-bad b { background: var(--bad); }
+.vbadge.v-na { background: var(--surface-2); color: var(--muted); } .vbadge.v-na b { background: var(--muted); }
+.sumgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; margin-top: 20px; }
+.sumgrid .card { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+.sumgrid a { color: var(--accent); font-weight: 500; }
+.formula { font-family: "Inter", sans-serif; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px; margin: 6px 0; font-size: 0.9rem; overflow-x: auto; white-space: nowrap; }
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); }
+.empty h2 { color: var(--ink); margin-bottom: 8px; }
+.chart { width: 100%; margin-top: 8px; }
+.chart svg { display: block; max-width: 100%; }
+.chart text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); }
+.chart .strong { fill: var(--ink); font-weight: 600; font-size: 12px; }
+.chart .acc { fill: var(--accent); font-weight: 600; font-size: 12px; }
+.chart .gl { stroke: var(--line); stroke-width: 1; }
+.chart .pt { fill: var(--accent); fill-opacity: 0.65; stroke: var(--surface); stroke-width: 1; }
+.chart .ptout { fill: var(--sig); stroke: var(--surface); stroke-width: 1.2; }
+.chart .ptx { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+.chart .qqline { stroke: var(--muted); stroke-width: 1.5; }
+.chart .band { fill: var(--ok-bg); opacity: .75; }
+.chart .limit { stroke: var(--ok); stroke-width: 1.2; stroke-dasharray: 4 3; }
+.chart .limit2 { stroke: var(--sig); stroke-width: 1.5; }
+.chart .cline { stroke: var(--ink); stroke-width: 2; }
+.chart .zero { stroke: var(--muted); stroke-width: 1.3; stroke-dasharray: 5 3; }
+.chart .regline { stroke: var(--sig); stroke-width: 2; }
+.chart .obs { stroke: var(--ink); stroke-width: 2.5; }
+.chart .obsfill { fill: var(--ink); }
+.chart .z-ok { fill: var(--ok-bg); } .chart .z-warn { fill: var(--warn-bg); } .chart .z-fail { fill: var(--bad-bg); }
+.chart .zt-ok { fill: var(--ok); font-weight: 600; } .chart .zt-warn { fill: var(--warn); font-weight: 600; } .chart .zt-fail { fill: var(--bad); font-weight: 600; }
+.chart .rbar { stroke-width: 4; stroke-linecap: round; } .chart .rcap { stroke-width: 2; }
+.chart .rw-lab line, .chart .rw-lab { stroke: var(--accent); } .chart .rw-lab .rdot { fill: var(--accent); stroke: var(--surface); }
+.chart .rw-ref line { stroke: var(--ok); } .chart .rw-ref .rdot { fill: var(--ok); stroke: var(--surface); }
+.chart .bar-ok { fill: var(--ok); } .chart .bar-ref { fill: var(--muted); } .chart .bar-warn { fill: var(--warn); } .chart .bar-fail { fill: var(--bad); }
+.chart .pt-click { cursor: pointer; }
+.chart .hbar { fill: var(--accent); opacity: .55; stroke: var(--surface); stroke-width: 1; }
+.chart .hbar:hover { opacity: .8; }
+.chart .ncurve { fill: none; stroke: var(--ink); stroke-width: 2; }
+.chart .ci95 { stroke: var(--ok); stroke-width: 7; stroke-linecap: round; }
+.chart .ci99 { stroke: var(--ok); stroke-width: 2; opacity: .7; }
+.chart .cicap { stroke: var(--ok); stroke-width: 2; }
+.chart .diamond { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+.chart .boxr { fill: var(--accent); fill-opacity: .22; stroke: var(--accent); stroke-width: 2; }
+.chart .medl { stroke: var(--ink); stroke-width: 3; }
+.chart .whisk { stroke: var(--accent); stroke-width: 2; }
+mjx-container { color: inherit; }
+mjx-container svg { max-width: none; }
+@media (max-width: 640px) { table.sttbl th, table.sttbl td { white-space: normal; padding: 6px 4px; font-size: 0.8rem; } }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.8rem; color: var(--muted); margin: 10px 0 0; }
+.legend i { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -2px; }
+.toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 8px 14px; border-radius: 6px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.toast.on { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+.back { display: inline-block; margin-bottom: 14px; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--accent); text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="index.html">← Todas las herramientas</a>
+    <h1>Estadística descriptiva</h1>
+    <p class="sub">Primer paso antes de cualquier prueba: resumí una serie de datos con su media, dispersión e intervalos de confianza, buscá valores atípicos, verificá la normalidad y mirá la forma de los datos.</p>
+  </header>
+
+  <section class="card settings" aria-label="Criterios generales">
+    <div class="field"><label for="g-conf">Nivel de confianza (atípicos y normalidad)</label>
+      <select id="g-conf"><option value="0.9">90 % (α = 0,10)</option><option value="0.95" selected>95 % (α = 0,05)</option><option value="0.99">99 % (α = 0,01)</option></select></div>
+    <div class="field"><label for="g-out">Prueba de valores atípicos</label>
+      <select id="g-out"><option value="grubbs" selected>Grubbs</option><option value="dixon">Dixon (Q)</option><option value="z">z-score</option></select></div>
+  </section>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="h-d">
+      <h2 id="h-d">Datos</h2>
+      <div class="field"><label for="d-name">Variable (opcional)</label><input id="d-name" autocomplete="off"></div>
+      <div class="field"><label for="d-ex">Ejemplo</label>
+        <select id="d-ex"><option value="0">Pureza por HPLC (datos normales)</option><option value="1">Con un valor atípico</option><option value="2">Distribución asimétrica (no normal)</option><option value="3">Serie corta (n = 6)</option><option value="4">Serie larga (n = 24)</option></select></div>
+      <div class="field"><label for="d-vals">Valores</label><textarea id="d-vals" rows="8" spellcheck="false"></textarea><span class="count" id="d-count"></span></div>
+      <div class="field"><label for="d-bins">Clases del histograma</label>
+        <select id="d-bins"><option value="0" selected>Automático (regla de Sturges)</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="8">8</option><option value="10">10</option><option value="12">12</option><option value="15">15</option></select></div>
+      <div class="row"><button type="button" id="d-load">Cargar ejemplo</button><button type="button" id="d-clear">Limpiar</button></div>
+      <p class="hint">Separá los valores con espacios, saltos de línea o punto y coma. El decimal puede ser coma o punto. Los estadísticos se calculan con los datos que quedan después de la depuración; la tabla muestra también los originales si excluís alguno.</p>
+    </section>
+    <section class="stack" id="out" aria-live="polite"></section>
+  </main>
+
+  <details class="card fcard" style="margin-top:20px"><summary>Fórmulas utilizadas</summary>
+    <div class="prose" id="formulas"></div>
+  </details>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+/* ---------- Funciones especiales ---------- */
+function lgamma(x) {
+  const c = [76.18009172947146, -86.50532032941677, 24.01409824083091,
+    -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+  let y = x, tmp = x + 5.5;
+  tmp -= (x + 0.5) * Math.log(tmp);
+  let ser = 1.000000000190015;
+  for (let j = 0; j < 6; j++) ser += c[j] / ++y;
+  return -tmp + Math.log(2.5066282746310005 * ser / x);
+}
+
+function erfcPos(x) {
+  if (x === 0) return 1;
+  if (x < 2.5) {
+    let term = x, sum = x;
+    for (let n = 1; n < 200; n++) {
+      term *= 2 * x * x / (2 * n + 1);
+      sum += term;
+      if (term < 1e-17 * sum) break;
+    }
+    return 1 - 2 / Math.sqrt(Math.PI) * Math.exp(-x * x) * sum;
+  }
+  let t = x;
+  for (let n = 60; n >= 1; n--) t = x + (n / 2) / t;
+  return Math.exp(-x * x) / Math.sqrt(Math.PI) / t;
+}
+function erfc(x) { return x >= 0 ? erfcPos(x) : 2 - erfcPos(-x); }
+function normcdf(x) {
+  if (x > 8.5) return 1;
+  if (x < -38) return 0;
+  return 0.5 * erfc(-x / Math.SQRT2);
+}
+
+function betacf(a, b, x) {
+  const MAXIT = 400, EPS = 3e-15, FPMIN = 1e-300;
+  const qab = a + b, qap = a + 1, qam = a - 1;
+  let c = 1, d = 1 - qab * x / qap;
+  if (Math.abs(d) < FPMIN) d = FPMIN;
+  d = 1 / d;
+  let h = d;
+  for (let m = 1; m <= MAXIT; m++) {
+    const m2 = 2 * m;
+    let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d; h *= d * c;
+    aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+    d = 1 + aa * d; if (Math.abs(d) < FPMIN) d = FPMIN;
+    c = 1 + aa / c; if (Math.abs(c) < FPMIN) c = FPMIN;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < EPS) break;
+  }
+  return h;
+}
+function ibeta(x, a, b) {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  const bt = Math.exp(lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x));
+  if (x < (a + 1) / (a + b + 2)) return bt * betacf(a, b, x) / a;
+  return 1 - bt * betacf(b, a, 1 - x) / b;
+}
+/* p-valor (cola superior) de una F con d1 y d2 grados de libertad */
+function pfUpper(F, d1, d2) {
+  if (!(F > 0)) return 1;
+  return ibeta(d2 / (d2 + d1 * F), d2 / 2, d1 / 2);
+}
+
+/* ---------- Rango studentizado (Tukey) ---------- */
+const ZN = 120, ZLO = -8, ZHI = 8, ZH = (ZHI - ZLO) / ZN;
+const ZG = [], PG = [], FG = [];
+for (let i = 0; i <= ZN; i++) {
+  const z = ZLO + i * ZH;
+  ZG.push(z);
+  PG.push(normcdf(z));
+  FG.push(Math.exp(-z * z / 2) / Math.sqrt(2 * Math.PI));
+}
+/* P(rango de k normales estándar <= w) */
+function rangeCdf(w, k) {
+  if (w <= 0) return 0;
+  if (w >= 16) return 1;
+  let s = 0;
+  for (let i = 0; i <= ZN; i++) {
+    const d = PG[i] - normcdf(ZG[i] - w);
+    const v = FG[i] * Math.pow(d, k - 1);
+    s += ((i === 0 || i === ZN) ? 1 : (i % 2 ? 4 : 2)) * v;
+  }
+  return Math.min(1, k * s * ZH / 3);
+}
+/* P(Q <= q) para k grupos y df grados de libertad del error */
+function ptukey(q, k, df) {
+  if (!(q > 0)) return 0;
+  if (df > 5000) return rangeCdf(q, k);
+  const SN = 240;
+  const sd = 10 / Math.sqrt(2 * df);
+  const lo = Math.max(0, 1 - sd), hi = 1 + sd;
+  const h = (hi - lo) / SN;
+  const logc = Math.log(2) + (df / 2) * Math.log(df / 2) - lgamma(df / 2);
+  let num = 0, den = 0;
+  for (let i = 0; i <= SN; i++) {
+    const s = lo + i * h;
+    let f;
+    if (s <= 0) f = df === 1 ? Math.exp(logc) : 0;
+    else f = Math.exp(logc + (df - 1) * Math.log(s) - df * s * s / 2);
+    if (f === 0) continue;
+    const c = (i === 0 || i === SN) ? 1 : (i % 2 ? 4 : 2);
+    num += c * f * rangeCdf(q * s, k);
+    den += c * f;
+  }
+  return num / den;
+}
+/* valor crítico q tal que P(Q <= q) = p */
+function qtukey(p, k, df) {
+  let lo = 0, hi = 10;
+  while (ptukey(hi, k, df) < p && hi < 5000) { lo = hi; hi *= 2; }
+  for (let i = 0; i < 42; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptukey(mid, k, df) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+/* ---------- ANOVA ---------- */
+function median(a) {
+  const s = a.slice().sort((x, y) => x - y), n = s.length;
+  return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+}
+function oneWay(groups) {
+  const k = groups.length;
+  const ns = groups.map(g => g.length);
+  const N = ns.reduce((a, b) => a + b, 0);
+  const means = groups.map(g => g.reduce((a, b) => a + b, 0) / g.length);
+  let grand = 0;
+  groups.forEach(g => g.forEach(v => { grand += v; }));
+  grand /= N;
+  let ssb = 0, ssw = 0;
+  groups.forEach((g, i) => {
+    ssb += ns[i] * (means[i] - grand) * (means[i] - grand);
+    g.forEach(v => { ssw += (v - means[i]) * (v - means[i]); });
+  });
+  const dfb = k - 1, dfw = N - k;
+  const msb = ssb / dfb, msw = ssw / dfw;
+  const F = msb / msw;
+  return { k, N, ns, means, grand, ssb, ssw, sst: ssb + ssw, dfb, dfw, dfT: N - 1, msb, msw, F, p: pfUpper(F, dfb, dfw) };
+}
+
+/* Letras de grupos homogéneos (insert-absorb) */
+function compactLetters(order, sigFn) {
+  let sets = [new Set(order)];
+  for (let x = 0; x < order.length; x++) {
+    for (let y = x + 1; y < order.length; y++) {
+      const a = order[x], b = order[y];
+      if (!sigFn(a, b)) continue;
+      const next = [];
+      sets.forEach(s => {
+        if (s.has(a) && s.has(b)) {
+          const s1 = new Set(s); s1.delete(a);
+          const s2 = new Set(s); s2.delete(b);
+          next.push(s1, s2);
+        } else next.push(s);
+      });
+      sets = next.filter(s => s.size > 0);
+      sets = sets.filter((s, i) => !sets.some((t, j) => j !== i && t.size >= s.size &&
+        [...s].every(v => t.has(v)) && (t.size > s.size || j < i)));
+    }
+  }
+  const rank = new Map(order.map((g, i) => [g, i]));
+  sets.sort((s, t) => Math.min(...[...s].map(v => rank.get(v))) - Math.min(...[...t].map(v => rank.get(v))));
+  const letters = {};
+  order.forEach(g => { letters[g] = ''; });
+  sets.forEach((s, i) => {
+    const ch = String.fromCharCode(97 + i);
+    s.forEach(g => { letters[g] += ch; });
+  });
+  return letters;
+}
+
+/* data: [{name, x:[...]}] */
+function analyze(data, alpha) {
+  const g = data.filter(d => d.x.length > 0);
+  const k = g.length;
+  if (k < 2) return { error: 'groups' };
+  const N = g.reduce((s, d) => s + d.x.length, 0);
+  if (N - k < 1) return { error: 'df' };
+  const an = oneWay(g.map(d => d.x));
+  if (!(an.ssw > 0)) return { error: 'variance' };
+
+  const groups = g.map((d, i) => {
+    const n = d.x.length;
+    let mn = Infinity, mx = -Infinity;
+    d.x.forEach(v => { if (v < mn) mn = v; if (v > mx) mx = v; });
+    const ss = d.x.reduce((s, v) => s + (v - an.means[i]) * (v - an.means[i]), 0);
+    return { name: d.name, x: d.x, n, mean: an.means[i], sd: n > 1 ? Math.sqrt(ss / (n - 1)) : null, min: mn, max: mx };
+  });
+
+  const eta2 = an.ssb / an.sst;
+  const omega2 = Math.max(0, (an.ssb - an.dfb * an.msw) / (an.sst + an.msw));
+
+  /* Levene (Brown-Forsythe) */
+  let levene = null;
+  const zs = g.map(d => { const m = median(d.x); return d.x.map(v => Math.abs(v - m)); });
+  const lv = oneWay(zs);
+  if (lv.ssw > 0) levene = { F: lv.F, dfb: lv.dfb, dfw: lv.dfw, p: lv.p };
+
+  /* Tukey HSD (Tukey-Kramer si hay tamaños distintos) */
+  const qcrit = qtukey(1 - alpha, k, an.dfw);
+  const pairs = [];
+  for (let i = 0; i < k; i++) {
+    for (let j = i + 1; j < k; j++) {
+      const diff = groups[i].mean - groups[j].mean;
+      const se = Math.sqrt(an.msw / 2 * (1 / groups[i].n + 1 / groups[j].n));
+      const q = Math.abs(diff) / se;
+      const p = Math.max(0, 1 - ptukey(q, k, an.dfw));
+      pairs.push({ i, j, a: groups[i].name, b: groups[j].name, diff, se, q, p,
+        lo: diff - qcrit * se, hi: diff + qcrit * se, sig: p < alpha });
+    }
+  }
+  const order = groups.map((_, i) => i).sort((a, b) => groups[b].mean - groups[a].mean);
+  const sigSet = new Set(pairs.filter(p => p.sig).map(p => p.i + '-' + p.j));
+  const letters = compactLetters(order, (a, b) => sigSet.has(Math.min(a, b) + '-' + Math.max(a, b)));
+  groups.forEach((gr, i) => { gr.letters = letters[i]; });
+
+  return {
+    alpha, k, N, anova: an, groups, eta2, omega2, levene, qcrit, pairs,
+    balanced: groups.every(x => x.n === groups[0].n)
+  };
+}
+
+
+/* ---------- Test t ---------- */
+function meanOf(a) { let s = 0; for (const v of a) s += v; return s / a.length; }
+function sdOf(a, m) {
+  if (a.length < 2) return NaN;
+  let s = 0;
+  for (const v of a) s += (v - m) * (v - m);
+  return Math.sqrt(s / (a.length - 1));
+}
+/* P(T > t) para una t de Student con df grados de libertad */
+function ptUpper(t, df) {
+  const half = 0.5 * ibeta(df / (df + t * t), df / 2, 0.5);
+  return t >= 0 ? half : 1 - half;
+}
+function tpdf(t, df) {
+  return Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2) - 0.5 * Math.log(df * Math.PI) - (df + 1) / 2 * Math.log1p(t * t / df));
+}
+/* alt: 'two' | 'greater' | 'less' */
+function pValueT(t, df, alt) {
+  if (alt === 'two') return Math.min(1, 2 * ptUpper(Math.abs(t), df));
+  if (alt === 'greater') return ptUpper(t, df);
+  return ptUpper(-t, df);
+}
+/* t > 0 tal que P(T > t) = u */
+function qtUpper(u, df) {
+  let lo = 0, hi = 1;
+  while (ptUpper(hi, df) > u && hi < 1e9) hi *= 2;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (ptUpper(mid, df) > u) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function tCritical(alt, alpha, df) {
+  if (alt === 'two') return qtUpper(alpha / 2, df);
+  return (alt === 'greater' ? 1 : -1) * qtUpper(alpha, df);
+}
+
+function oneSampleT(x, mu0, alt, alpha) {
+  const n = x.length;
+  if (n < 2) return { error: 'n' };
+  const m = meanOf(x), s = sdOf(x, m);
+  if (!(s > 0)) return { error: 'variance' };
+  const se = s / Math.sqrt(n), t = (m - mu0) / se, df = n - 1;
+  const tq = qtUpper(alpha / 2, df);
+  return {
+    n, mean: m, sd: s, se, t, df, mu0, alt, alpha,
+    p: pValueT(t, df, alt), tcrit: tCritical(alt, alpha, df),
+    ci: [m - tq * se, m + tq * se], d: (m - mu0) / s
+  };
+}
+
+function twoSampleT(x1, x2, alt, alpha) {
+  const n1 = x1.length, n2 = x2.length;
+  if (n1 < 2 || n2 < 2) return { error: 'n' };
+  const m1 = meanOf(x1), m2 = meanOf(x2), s1 = sdOf(x1, m1), s2 = sdOf(x2, m2);
+  if (!(s1 > 0) && !(s2 > 0)) return { error: 'variance' };
+  const diff = m1 - m2;
+  const sp2 = ((n1 - 1) * s1 * s1 + (n2 - 1) * s2 * s2) / (n1 + n2 - 2);
+  const v1 = s1 * s1 / n1, v2 = s2 * s2 / n2;
+  const build = (se, df) => {
+    const t = diff / se, tq = qtUpper(alpha / 2, df);
+    return { t, df, se, diff, p: pValueT(t, df, alt), tcrit: tCritical(alt, alpha, df), ci: [diff - tq * se, diff + tq * se] };
+  };
+  const student = build(Math.sqrt(sp2 * (1 / n1 + 1 / n2)), n1 + n2 - 2);
+  const welch = build(Math.sqrt(v1 + v2), (v1 + v2) * (v1 + v2) / (v1 * v1 / (n1 - 1) + v2 * v2 / (n2 - 1)));
+
+  /* Levene (Brown-Forsythe) */
+  const z1 = x1.map(v => Math.abs(v - median(x1))), z2 = x2.map(v => Math.abs(v - median(x2)));
+  const lv = oneWay([z1, z2]);
+  const lev = lv.ssw > 0 ? { F: lv.F, dfb: lv.dfb, dfw: lv.dfw, p: lv.p } : null;
+  /* Prueba F de razón de varianzas (bilateral) */
+  let ftest = null;
+  if (s1 > 0 && s2 > 0) {
+    const f = s1 * s1 / (s2 * s2);
+    const pu = pfUpper(f, n1 - 1, n2 - 1), pl = pfUpper(1 / f, n2 - 1, n1 - 1);
+    ftest = { f, df1: n1 - 1, df2: n2 - 1, p: Math.min(1, 2 * Math.min(pu, pl)) };
+  }
+  const homogeneous = !!(lev && lev.p >= alpha);
+  return {
+    n1, n2, m1, m2, s1, s2, se1: s1 / Math.sqrt(n1), se2: s2 / Math.sqrt(n2),
+    sp: Math.sqrt(sp2), d: diff / Math.sqrt(sp2), alt, alpha,
+    lev, ftest, homogeneous, chosen: homogeneous ? 'student' : 'welch', student, welch
+  };
+}
+
+
+/* ---------- Normalidad (Shapiro-Wilk) y valores atípicos (Grubbs) ---------- */
+/* Cuantil de la normal estándar por bisección sobre la CDF */
+function qnorm(p) {
+  if (p <= 0) return -Infinity;
+  if (p >= 1) return Infinity;
+  let lo = -40, hi = 40;
+  for (let i = 0; i < 100; i++) {
+    const mid = (lo + hi) / 2;
+    if (normcdf(mid) < p) lo = mid; else hi = mid;
+  }
+  return (lo + hi) / 2;
+}
+function polyEval(cc, x) {
+  const nord = cc.length;
+  let ret = cc[0];
+  if (nord > 1) {
+    let p = x * cc[nord - 1];
+    for (let j = nord - 2; j > 0; j--) p = (p + cc[j]) * x;
+    ret += p;
+  }
+  return ret;
+}
+/* Shapiro-Wilk con la aproximación de Royston (1995), válido para 3 <= n <= 5000 */
+function shapiroWilk(xs) {
+  const x = xs.slice().sort((a, b) => a - b), n = x.length;
+  if (n < 3 || n > 5000) return null;
+  const range = x[n - 1] - x[0];
+  if (!(range > 1e-19)) return null;
+  const nn2 = Math.floor(n / 2), a = new Array(nn2 + 1).fill(0);
+  const g = [-2.273, 0.459];
+  const c1 = [0, 0.221157, -0.147981, -2.07119, 4.434685, -2.706056];
+  const c2 = [0, 0.042981, -0.293762, -1.752461, 5.682633, -3.582633];
+  const c3 = [0.544, -0.39978, 0.025054, -6.714e-4];
+  const c4 = [1.3822, -0.77857, 0.062767, -0.0020322];
+  const c5 = [-1.5861, -0.31082, -0.083751, 0.0038915];
+  const c6 = [-0.4803, -0.082676, 0.0030302];
+  if (n === 3) {
+    a[1] = Math.SQRT1_2;
+  } else {
+    const an25 = n + 0.25;
+    let summ2 = 0;
+    for (let i = 1; i <= nn2; i++) { a[i] = qnorm((i - 0.375) / an25); summ2 += a[i] * a[i]; }
+    summ2 *= 2;
+    const ssumm2 = Math.sqrt(summ2), rsn = 1 / Math.sqrt(n);
+    const a1 = polyEval(c1, rsn) - a[1] / ssumm2;
+    let i1, fac;
+    if (n > 5) {
+      i1 = 3;
+      const a2 = -a[2] / ssumm2 + polyEval(c2, rsn);
+      fac = Math.sqrt((summ2 - 2 * a[1] * a[1] - 2 * a[2] * a[2]) / (1 - 2 * a1 * a1 - 2 * a2 * a2));
+      a[2] = a2;
+    } else {
+      i1 = 2;
+      fac = Math.sqrt((summ2 - 2 * a[1] * a[1]) / (1 - 2 * a1 * a1));
+    }
+    a[1] = a1;
+    for (let i = i1; i <= nn2; i++) a[i] /= -fac;
+  }
+  const c = new Array(n);
+  for (let i = 0; i < n; i++) {
+    const j = n - 1 - i;
+    c[i] = i < j ? -a[1 + i] : i > j ? a[1 + j] : 0;
+  }
+  let sa = 0, sx = 0;
+  for (let i = 0; i < n; i++) { sa += c[i]; sx += x[i] / range; }
+  sa /= n; sx /= n;
+  let ssa = 0, ssx = 0, sax = 0;
+  for (let i = 0; i < n; i++) {
+    const asa = c[i] - sa, xsx = x[i] / range - sx;
+    ssa += asa * asa; ssx += xsx * xsx; sax += asa * xsx;
+  }
+  const ssassx = Math.sqrt(ssa * ssx);
+  const w1 = (ssassx - sax) * (ssassx + sax) / (ssa * ssx);
+  const W = Math.min(1, 1 - w1);
+  if (n === 3) {
+    const pw = 1.90985931710274 * (Math.asin(Math.sqrt(W)) - 1.04719755119660);
+    return { W, p: Math.max(0, pw), n };
+  }
+  let y = Math.log(w1), m, s;
+  const xx = Math.log(n);
+  if (n <= 11) {
+    const gamma = polyEval(g, n);
+    if (y >= gamma) return { W, p: 1e-99, n };
+    y = -Math.log(gamma - y);
+    m = polyEval(c3, n);
+    s = Math.exp(polyEval(c4, n));
+  } else {
+    m = polyEval(c5, xx);
+    s = Math.exp(polyEval(c6, xx));
+  }
+  return { W, p: 0.5 * erfc((y - m) / s / Math.SQRT2), n };
+}
+
+/* Prueba de Grubbs (bilateral) para el valor más extremo */
+function grubbsTest(x, alpha) {
+  const n = x.length;
+  if (n < 3) return null;
+  const m = meanOf(x), s = sdOf(x, m);
+  if (!(s > 0)) return { n, constant: true };
+  let idx = 0, best = -1;
+  for (let i = 0; i < n; i++) {
+    const dev = Math.abs(x[i] - m);
+    if (dev > best) { best = dev; idx = i; }
+  }
+  const G = best / s;
+  const denom = (n - 1) * (n - 1) - n * G * G;
+  const t2 = denom > 1e-12 ? n * (n - 2) * G * G / denom : Infinity;
+  const p = t2 === Infinity ? 0 : Math.min(1, 2 * n * ptUpper(Math.sqrt(t2), n - 2));
+  const tc = qtUpper(alpha / (2 * n), n - 2);
+  const Gcrit = (n - 1) / Math.sqrt(n) * Math.sqrt(tc * tc / (n - 2 + tc * tc));
+  return { n, mean: m, sd: s, idx, value: x[idx], G, Gcrit, p, outlier: G > Gcrit };
+}
+/* Grubbs repetido: quita el atípico detectado y vuelve a probar */
+function grubbsIter(x, alpha) {
+  let cur = x.map((v, i) => ({ v, i }));
+  const steps = [], outliers = [];
+  while (cur.length >= 3 && outliers.length < 5) {
+    const g = grubbsTest(cur.map(o => o.v), alpha);
+    if (!g || g.constant) { if (!steps.length) steps.push(g); break; }
+    g.index = cur[g.idx].i;
+    steps.push(g);
+    if (!g.outlier) break;
+    outliers.push({ value: g.value, index: g.index });
+    cur.splice(g.idx, 1);
+  }
+  return { steps, first: steps[0] || null, outliers };
+}
+/* Orden del paso previo: 1) Grubbs sobre todos los datos, 2) se quitan los atípicos si excl, 3) Shapiro-Wilk sobre lo que queda */
+function screenData(x, alpha, excl) {
+  const gi = grubbsIter(x, alpha);
+  const set = new Set(gi.outliers.map(o => o.index));
+  const cut = !!excl && set.size > 0;
+  const used = cut ? x.filter((_, i) => !set.has(i)) : x;
+  return { n: x.length, gi, set, cut, used, ex: cut ? gi.outliers.map(o => o.value) : [], sw: shapiroWilk(used) };
+}
+
+
+/* ---------- IC de la media y estadísticos de caja ---------- */
+/* Cuantil con interpolación lineal (igual que numpy.percentile por defecto) sobre datos ya ordenados */
+function quantileSorted(s, p) {
+  const n = s.length;
+  if (n === 1) return s[0];
+  const h = (n - 1) * p, lo = Math.floor(h), hi = Math.ceil(h);
+  return s[lo] + (h - lo) * (s[hi] - s[lo]);
+}
+/* IC t de Student de la media, con la desviación estándar del propio grupo */
+function meanCI(x, alpha) {
+  const n = x.length;
+  if (n < 2) return null;
+  const m = meanOf(x), s = sdOf(x, m);
+  if (!(s >= 0)) return null;
+  const half = qtUpper(alpha / 2, n - 1) * s / Math.sqrt(n);
+  return { lo: m - half, hi: m + half, half };
+}
+/* Caja de Tukey: cuartiles, bigotes hasta el dato más lejano dentro de 1,5 RIC y datos fuera de ese rango */
+function boxStats(x) {
+  const s = x.slice().sort((a, b) => a - b), n = s.length;
+  const q1 = quantileSorted(s, 0.25), med = quantileSorted(s, 0.5), q3 = quantileSorted(s, 0.75);
+  const iqr = q3 - q1, lf = q1 - 1.5 * iqr, hf = q3 + 1.5 * iqr;
+  let wlo = q1, whi = q3;
+  for (let i = 0; i < n; i++) { if (s[i] >= lf) { wlo = s[i]; break; } }
+  for (let i = n - 1; i >= 0; i--) { if (s[i] <= hf) { whi = s[i]; break; } }
+  return { n, q1, med, q3, iqr, wlo, whi, out: s.filter(v => v < lf || v > hf) };
+}
+
+
+/* ---------- Exactitud: chi², F, Wilcoxon, regresión, Horwitz, Dixon, depuración y casos ---------- */
+
+/* Gamma incompleta regularizada superior Q(a, x) */
+function gammaQ(a, x) {
+  if (x <= 0) return 1;
+  const lg = lgamma(a);
+  if (x < a + 1) {
+    let ap = a, sum = 1 / a, del = sum;
+    for (let n = 0; n < 2000; n++) { ap++; del *= x / ap; sum += del; if (Math.abs(del) < Math.abs(sum) * 1e-16) break; }
+    return 1 - sum * Math.exp(-x + a * Math.log(x) - lg);
+  }
+  let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;
+  for (let i = 1; i < 2000; i++) {
+    const an = -i * (i - a);
+    b += 2;
+    d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d;
+    const del = d * c;
+    h *= del;
+    if (Math.abs(del - 1) < 1e-16) break;
+  }
+  return Math.exp(-x + a * Math.log(x) - lg) * h;
+}
+function chi2Upper(x, k) { return gammaQ(k / 2, x / 2); }
+/* x tal que P(chi²_k > x) = alpha */
+function chi2CritUpper(alpha, k) {
+  let lo = 0, hi = Math.max(1, k);
+  while (chi2Upper(hi, k) > alpha && hi < 1e9) hi *= 2;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (chi2Upper(mid, k) > alpha) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+/* f tal que P(F > f) = alpha */
+function fCritUpper(alpha, d1, d2) {
+  let lo = 0, hi = 1;
+  while (pfUpper(hi, d1, d2) > alpha && hi < 1e12) hi *= 2;
+  for (let i = 0; i < 200; i++) { const mid = (lo + hi) / 2; if (pfUpper(mid, d1, d2) > alpha) lo = mid; else hi = mid; }
+  return (lo + hi) / 2;
+}
+
+/* ---------- Dispersión robusta ---------- */
+function madOf(x) { const m = median(x); return median(x.map(v => Math.abs(v - m))); }
+
+/* ---------- Wilcoxon de rangos con signo (contra 0), ceros descartados ---------- */
+function wilcoxonSigned(d) {
+  const nz = d.filter(v => v !== 0), n = nz.length;
+  if (n < 1) return null;
+  const ab = nz.map((v, i) => ({ a: Math.abs(v), s: v > 0 ? 1 : -1, i })).sort((p, q) => p.a - q.a);
+  const ranks = new Array(n);
+  let ties = 0, hasTies = false;
+  for (let i = 0; i < n;) {
+    let j = i;
+    while (j + 1 < n && ab[j + 1].a === ab[i].a) j++;
+    const r = (i + j) / 2 + 1, t = j - i + 1;
+    if (t > 1) { hasTies = true; ties += t * t * t - t; }
+    for (let k = i; k <= j; k++) ranks[k] = r;
+    i = j + 1;
+  }
+  let wp = 0, wm = 0;
+  for (let k = 0; k < n; k++) { if (ab[k].s > 0) wp += ranks[k]; else wm += ranks[k]; }
+  const zeros = d.length - n;
+  const exact = n <= 50 && !hasTies && zeros === 0;
+  let p, z = null;
+  if (exact) {
+    const tot = n * (n + 1) / 2, cnt = new Float64Array(tot + 1);
+    cnt[0] = 1;
+    for (let r = 1; r <= n; r++) for (let s = tot; s >= r; s--) cnt[s] += cnt[s - r];
+    const total = Math.pow(2, n), w = Math.min(wp, wm);
+    let cum = 0;
+    for (let s = 0; s <= w; s++) cum += cnt[s];
+    p = Math.min(1, 2 * cum / total);
+  } else {
+    const mu = n * (n + 1) / 4, sd = Math.sqrt(n * (n + 1) * (2 * n + 1) / 24 - ties / 48);
+    const dd = wp - mu;
+    z = (Math.abs(dd) - 0.5) / sd;
+    p = z <= 0 ? 1 : Math.min(1, 2 * (1 - normcdf(z)));
+  }
+  return { n, wp, wm, w: Math.min(wp, wm), p, exact, z, zeros };
+}
+
+/* ---------- Regresión lineal simple y = a + b x con IC ---------- */
+function linReg(x, y, alpha) {
+  const n = x.length;
+  if (n < 3) return null;
+  const mx = meanOf(x), my = meanOf(y);
+  let sxx = 0, sxy = 0, syy = 0;
+  for (let i = 0; i < n; i++) { sxx += (x[i] - mx) * (x[i] - mx); sxy += (x[i] - mx) * (y[i] - my); syy += (y[i] - my) * (y[i] - my); }
+  if (!(sxx > 0)) return null;
+  const b = sxy / sxx, a = my - b * mx;
+  let sse = 0;
+  for (let i = 0; i < n; i++) { const e = y[i] - (a + b * x[i]); sse += e * e; }
+  const df = n - 2, s = Math.sqrt(sse / df), seb = s / Math.sqrt(sxx), sea = s * Math.sqrt(1 / n + mx * mx / sxx);
+  const tc = qtUpper(alpha / 2, df);
+  const r2 = syy > 0 ? 1 - sse / syy : 1;
+  return { n, df, slope: b, intercept: a, seSlope: seb, seInt: sea, s, tc, r2, r: syy > 0 ? sxy / Math.sqrt(sxx * syy) : NaN,
+    ciSlope: [b - tc * seb, b + tc * seb], ciInt: [a - tc * sea, a + tc * sea], mx, my, sxx };
+}
+
+/* ---------- Horwitz (C = fracción másica adimensional) ---------- */
+function horwitzSD(C, thompson) {
+  if (thompson) { if (C < 1.2e-7) return 0.22 * C; if (C > 0.138) return 0.01 * Math.sqrt(C); }
+  return 0.02 * Math.pow(C, 0.8495);
+}
+function horwitzRSD(C, thompson) { return horwitzSD(C, thompson) / C * 100; }
+
+/* ---------- Dixon (Q = r10, bilateral, n = 3..30), valores críticos por simulación ---------- */
+const DIXON = {"0.10":[0.942,0.766,0.642,0.563,0.507,0.467,0.436,0.412,0.391,0.375,0.361,0.349,0.338,0.329,0.321,0.313,0.306,0.301,0.295,0.289,0.285,0.28,0.276,0.273,0.269,0.266,0.262,0.259],"0.05":[0.97,0.829,0.71,0.628,0.569,0.525,0.492,0.466,0.443,0.426,0.41,0.397,0.385,0.375,0.366,0.357,0.35,0.344,0.337,0.331,0.326,0.321,0.317,0.313,0.309,0.305,0.301,0.298],"0.01":[0.994,0.921,0.824,0.742,0.681,0.633,0.596,0.566,0.541,0.521,0.502,0.487,0.473,0.462,0.451,0.441,0.433,0.425,0.418,0.411,0.405,0.399,0.394,0.39,0.385,0.38,0.376,0.372]};
+function dixonTest(x, alpha) {
+  const n = x.length;
+  if (n < 3 || n > 30) return { unavailable: n < 3 ? 'n' : 'n30' };
+  const s = x.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+  const range = s[n - 1].v - s[0].v;
+  if (!(range > 0)) return { constant: true };
+  const qlo = (s[1].v - s[0].v) / range, qhi = (s[n - 1].v - s[n - 2].v) / range;
+  const hi = qhi >= qlo, Q = hi ? qhi : qlo, pt = hi ? s[n - 1] : s[0];
+  const key = alpha <= 0.02 ? '0.01' : alpha <= 0.075 ? '0.05' : '0.10';
+  const crit = DIXON[key][n - 3];
+  return { stat: Q, crit, pos: pt.i, value: pt.v, flagged: Q > crit, flaggedPos: Q > crit ? [pt.i] : [], p: null };
+}
+
+/* ---------- Depuración de una serie: normalidad, atípicos y enfoque ---------- */
+/* cfg: { alpha, outTest: 'grubbs' | 'z' | 'dixon', mode: 'auto' | 'param' | 'robust' } */
+function screenSeries(x, cfg) {
+  const n = x.length, alpha = cfg.alpha;
+  const mean = n ? meanOf(x) : NaN, sd = n > 1 ? sdOf(x, mean) : NaN;
+  const med = n ? median(x) : NaN, mad = n ? madOf(x) : NaN;
+  let sRob = 1.4826 * mad, madZero = false;
+  if (!(sRob > 0) && sd > 0) { sRob = sd; madZero = true; }
+  const norm = n >= 3 ? shapiroWilk(x) : null;
+  const mode = cfg.mode === 'auto' ? (norm && norm.p < alpha ? 'robust' : 'param') : cfg.mode;
+  const center = mode === 'robust' ? med : mean, spread = mode === 'robust' ? sRob : sd;
+  let out;
+  if (cfg.outTest === 'dixon') out = dixonTest(x, alpha);
+  else if (cfg.outTest === 'z') {
+    if (n < 3) out = { unavailable: 'n' };
+    else if (!(spread > 0)) out = { constant: true };
+    else {
+      const zc = qnorm(1 - alpha / 2), zs = x.map(v => (v - center) / spread);
+      let pos = 0;
+      zs.forEach((z, i) => { if (Math.abs(z) > Math.abs(zs[pos])) pos = i; });
+      const fl = [];
+      zs.forEach((z, i) => { if (Math.abs(z) > zc) fl.push(i); });
+      out = { stat: Math.abs(zs[pos]), crit: zc, pos, value: x[pos], flagged: fl.length > 0, flaggedPos: fl, zs, p: null };
+    }
+  } else {
+    const g = grubbsTest(x, alpha);
+    if (!g) out = { unavailable: 'n' };
+    else if (g.constant) out = { constant: true };
+    else out = { stat: g.G, crit: g.Gcrit, pos: g.idx, value: g.value, flagged: g.outlier, flaggedPos: g.outlier ? [g.idx] : [], p: g.p, gMean: g.mean, gSd: g.sd };
+  }
+  out.method = cfg.outTest;
+  return { x, n, mean, sd, median: med, mad, sRob, madZero, norm, normal: !!(norm && norm.p >= alpha), mode, center, spread,
+    rsd: center !== 0 && spread >= 0 ? spread / Math.abs(center) * 100 : NaN, out };
+}
+
+/* ---------- Caso 1: MRC ---------- */
+function case1Calc(r, p) {
+  const n = r.n, alpha = p.alpha, u = p.U / p.k;
+  if (n < 2) return { error: 'n' };
+  if (!(r.spread > 0)) return { error: 'spread' };
+  const s = r.spread, c = r.center, res = { n, mode: r.mode, center: c, s, xref: p.xref, U: p.U, k: p.k, u, bias: c - p.xref };
+  if (r.mode === 'param') {
+    const se = s / Math.sqrt(n), df = n - 1, t = (c - p.xref) / se, tc = qtUpper(alpha / 2, df);
+    res.test = { kind: 't', se, df, t, tcrit: tc, p: pValueT(t, df, 'two'), ci: [c - tc * se, c + tc * se] };
+  } else {
+    const w = wilcoxonSigned(r.x.map(v => v - p.xref));
+    res.test = w ? { kind: 'w', w: w.w, wp: w.wp, wm: w.wm, n: w.n, p: w.p, exact: w.exact, z: w.z } : { kind: 'w', p: NaN };
+  }
+  if (u > 0) {
+    const chi = (n - 1) * s * s / (u * u);
+    res.chi = { chi, df: n - 1, crit: chi2CritUpper(alpha, n - 1), p: chi2Upper(chi, n - 1) };
+  }
+  const C = p.xref * p.factor;
+  res.C = C;
+  res.sigmaH = horwitzSD(C, p.thompson) / p.factor;
+  res.rsdH = horwitzRSD(C, p.thompson);
+  res.z = (c - p.xref) / res.sigmaH;
+  res.Ic = Math.abs(c - p.xref) / Math.sqrt(s * s + u * u);
+  const zOk = Math.abs(res.z) <= 2, icOk = res.Ic < 1;
+  res.zClass = zOk ? 'ok' : Math.abs(res.z) < 3 ? 'dudoso' : 'fail';
+  res.verdict = icOk && zOk ? 'ok' : (icOk || zOk ? 'review' : 'fail');
+  return res;
+}
+
+/* ---------- Caso 2: fortificación y recuperación ---------- */
+function case2Calc(base, spike, p) {
+  const alpha = p.alpha;
+  if (base.n < 1 || spike.n < 2) return { error: 'n' };
+  if (!(p.added > 0)) return { error: 'added' };
+  const b = base.center, rec = spike.x.map(y => (y - b) / p.added * 100), n = rec.length;
+  const mode = spike.mode;
+  const mR = meanOf(rec), sR = sdOf(rec, mR), medR = median(rec);
+  let sRob = 1.4826 * madOf(rec), madZero = false;
+  if (!(sRob > 0) && sR > 0) { sRob = sR; madZero = true; }
+  const center = mode === 'robust' ? medR : mR, spread = mode === 'robust' ? sRob : sR;
+  if (!(spread > 0)) return { error: 'spread' };
+  const res = { n, mode, base: b, baseMode: base.mode, rec, center, spread, madZero, rmin: p.rmin, rmax: p.rmax, added: p.added };
+  res.rsd = spread / Math.abs(center) * 100;
+  const C = p.added * p.factor;
+  res.C = C;
+  res.rsdH = horwitzRSD(C, p.thompson);
+  res.horrat = res.rsd / res.rsdH;
+  res.inRange = center >= p.rmin && center <= p.rmax;
+  if (mode === 'param') {
+    const se = spread / Math.sqrt(n), df = n - 1, tc = qtUpper(alpha / 2, df), t = (center - 100) / se;
+    res.test = { kind: 't', se, df, t, tcrit: tc, p: pValueT(t, df, 'two'), ci: [center - tc * se, center + tc * se] };
+  } else {
+    const w = wilcoxonSigned(rec.map(v => v - 100));
+    res.test = w ? { kind: 'w', w: w.w, n: w.n, p: w.p, exact: w.exact } : { kind: 'w', p: NaN };
+  }
+  res.verdict = !res.inRange ? 'fail' : res.rsd <= res.rsdH ? 'ok' : res.rsd <= 2 * res.rsdH ? 'review' : 'fail';
+  return res;
+}
+
+/* ---------- Caso 3: métodos pareados. d: resultado de screenSeries sobre D; xs, ys: pares activos ---------- */
+function case3Calc(xs, ys, d, alpha) {
+  const n = xs.length;
+  if (n < 3 || d.n !== n) return { error: 'n' };
+  const res = { n, mode: d.mode, dMean: d.mean, dSd: d.sd, dMedian: d.median, dSRob: d.sRob };
+  if (d.mode === 'param') {
+    if (!(d.sd > 0)) return { error: 'spread' };
+    const se = d.sd / Math.sqrt(n), df = n - 1, t = d.mean / se, tc = qtUpper(alpha / 2, df);
+    res.test = { kind: 't', se, df, t, tcrit: tc, p: pValueT(t, df, 'two'), ci: [d.mean - tc * se, d.mean + tc * se] };
+  } else {
+    const w = wilcoxonSigned(d.x);
+    res.test = w ? { kind: 'w', w: w.w, wp: w.wp, wm: w.wm, n: w.n, p: w.p, exact: w.exact, z: w.z, zeros: w.zeros } : { kind: 'w', p: NaN };
+  }
+  res.reg = linReg(xs, ys, alpha);
+  const mx = meanOf(xs), my = meanOf(ys), vx = sdOf(xs, mx) ** 2, vy = sdOf(ys, my) ** 2;
+  if (vx > 0 && vy > 0) {
+    const F = vy / vx, pu = pfUpper(F, n - 1, n - 1), pl = pfUpper(1 / F, n - 1, n - 1);
+    const fc = fCritUpper(alpha / 2, n - 1, n - 1);
+    res.f = { F, df: n - 1, p: Math.min(1, 2 * Math.min(pu, pl)), hi: fc, lo: 1 / fc, vx, vy };
+  }
+  const checks = [];
+  checks.push(res.test.p >= alpha);
+  if (res.reg) { checks.push(res.reg.ciSlope[0] <= 1 && 1 <= res.reg.ciSlope[1]); checks.push(res.reg.ciInt[0] <= 0 && 0 <= res.reg.ciInt[1]); }
+  if (res.f) checks.push(res.f.p >= alpha);
+  res.checks = { bias: checks[0], slope: res.reg ? checks[1] : null, int: res.reg ? checks[2] : null, f: res.f ? checks[checks.length - 1] : null };
+  const fails = checks.filter(v => !v).length;
+  res.fails = fails;
+  res.verdict = fails === 0 ? 'ok' : fails === 1 ? 'review' : 'fail';
+  return res;
+}
+
+
+/* ================= Utilidades ================= */
+const $ = (s, r) => (r || document).querySelector(s);
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmt(x, d) { return Number.isFinite(x) ? x.toFixed(d).replace('.', ',') : '—'; }
+function sg(x, n) {
+  n = n || 4;
+  if (!Number.isFinite(x)) return '—';
+  if (x === 0) return '0';
+  const a = Math.abs(x);
+  if (a < 1e-4 || a >= 1e9) return x.toExponential(n - 1).replace('.', ',');
+  return String(Number(x.toPrecision(n))).replace('.', ',');
+}
+function fmtP(p) { return !Number.isFinite(p) ? '—' : p < 0.0001 ? '< 0,0001' : fmt(p, 4); }
+function pEq(p) { return !Number.isFinite(p) ? 'p = —' : p < 0.0001 ? 'p < 0,0001' : 'p = ' + fmt(p, 4); }
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+function expFmt(c) {
+  if (!(c > 0)) return '—';
+  const e = Math.floor(Math.log10(c)), m = c / Math.pow(10, e);
+  return fmt(m, 2) + '·10' + String(e).split('').map(ch => SUP[ch] || ch).join('');
+}
+function parseValues(text) {
+  const vals = []; let bad = 0;
+  text.split(/[\s;]+/).filter(Boolean).forEach(t => {
+    const n = Number(t.replace(',', '.'));
+    if (Number.isFinite(n)) vals.push(n); else bad++;
+  });
+  return { vals, bad };
+}
+function parseNum(s) {
+  const t = String(s).trim().replace(',', '.');
+  return t === '' ? NaN : Number(t);
+}
+function setCount(el, p) {
+  el.textContent = p.vals.length + (p.vals.length === 1 ? ' dato' : ' datos') + (p.bad ? ' · ' + p.bad + ' no numérico' + (p.bad > 1 ? 's' : '') : '');
+  el.classList.toggle('bad', p.bad > 0);
+}
+function niceTicks(min, max, n) {
+  const span = (max - min) || 1, step0 = span / n;
+  const mag = Math.pow(10, Math.floor(Math.log10(step0))), norm = step0 / mag;
+  const step = (norm < 1.5 ? 1 : norm < 3 ? 2 : norm < 7 ? 5 : 10) * mag;
+  const t0 = Math.floor(min / step + 1e-9) * step, t1 = Math.ceil(max / step - 1e-9) * step;
+  const ticks = [];
+  for (let v = t0; v <= t1 + step / 2; v += step) ticks.push(Math.round(v / step) * step);
+  return { ticks, min: t0, max: t1, dec: Math.max(0, -Math.floor(Math.log10(step) + 1e-9)) };
+}
+function trunc(s, n) { return s.length > n ? s.slice(0, Math.max(1, n - 1)) + '…' : s; }
+function toast(t) {
+  const el = $('#toast'); el.textContent = t; el.classList.add('on');
+  setTimeout(() => el.classList.remove('on'), 1800);
+}
+function copyText(text, anchor) {
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.readOnly = true; ta.rows = 8; ta.setAttribute('aria-label', 'Texto para copiar');
+    anchor.closest('.card').appendChild(ta); ta.select();
+    toast('Seleccioná y copiá el texto');
+  };
+  try { navigator.clipboard.writeText(text).then(() => toast('Copiado'), fallback); } catch (e) { fallback(); }
+}
+function pill(cls, txt) { return '<span class="pill ' + cls + '">' + txt + '</span>'; }
+const UNITS = [
+  { id: 'pct', label: '% (m/m)', short: '%', f: 1e-2 },
+  { id: 'gkg', label: 'g/kg', short: 'g/kg', f: 1e-3 },
+  { id: 'mgkg', label: 'mg/kg · mg/L · ppm', short: 'mg/kg', f: 1e-6 },
+  { id: 'ugkg', label: 'µg/kg · µg/L · ppb', short: 'µg/kg', f: 1e-9 },
+  { id: 'ngkg', label: 'ng/kg · ng/L · ppt', short: 'ng/kg', f: 1e-12 }
+];
+function unitOptions(sel) {
+  return UNITS.map(u => '<option value="' + u.id + '"' + (u.id === sel ? ' selected' : '') + '>' + u.label + '</option>').join('');
+}
+function unitOf(id) { return UNITS.find(u => u.id === id) || UNITS[2]; }
+
+/* ================= Configuración global ================= */
+function getCfg() {
+  const conf = Number($('#g-conf').value);
+  return { alpha: 1 - conf, conf, outTest: $('#g-out').value, mode: $('#g-mode').value, thompson: $('#g-thompson').checked };
+}
+const OUT_NAMES = { grubbs: 'Grubbs', z: 'z-score', dixon: 'Dixon (Q)' };
+
+/* ================= Gráficos ================= */
+const REDRAW = [];
+function defer(fn) { REDRAW.push(fn); }
+function redrawAll() {
+  REDRAW.forEach(fn => { try { fn(); } catch (e) { /* un gráfico fallido no debe frenar al resto */ } });
+}
+function svgOpen(W, H) { return '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" aria-hidden="true">'; }
+
+/* Gráfico cuantil-cuantil normal; los datos marcados se pintan en naranja */
+function drawQQ(el, x, flag) {
+  const n = x.length;
+  const mean = meanOf(x), sd = sdOf(x, mean);
+  if (n < 3 || !(sd > 0)) { el.innerHTML = ''; return; }
+  const W = Math.max(240, el.clientWidth), H = 250, m = { l: 48, r: 14, t: 12, b: 42 };
+  const idx = x.map((_, i) => i).sort((a, b) => x[a] - x[b]);
+  const zs = idx.map((_, k) => qnorm((k + 1 - 0.375) / (n + 0.25)));
+  const zmin = zs[0], zmax = zs[n - 1];
+  const ymin = Math.min(x[idx[0]], mean + sd * zmin), ymax = Math.max(x[idx[n - 1]], mean + sd * zmax);
+  const py = (ymax - ymin) * 0.06;
+  const nx = niceTicks(zmin - 0.2, zmax + 0.2, 4), ny = niceTicks(ymin - py, ymax + py, 4);
+  const X = v => m.l + (W - m.l - m.r) * (v - nx.min) / (nx.max - nx.min);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - (v - ny.min) / (ny.max - ny.min));
+  let s = svgOpen(W, H);
+  ny.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>' +
+      '<text x="' + (m.l - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + fmt(t, ny.dec) + '</text>';
+  });
+  nx.ticks.forEach(t => { s += '<text x="' + X(t) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + fmt(t, nx.dec) + '</text>'; });
+  s += '<line class="qqline" x1="' + X(zmin) + '" x2="' + X(zmax) + '" y1="' + Y(mean + sd * zmin) + '" y2="' + Y(mean + sd * zmax) + '"/>';
+  idx.forEach((i, k) => {
+    const out = flag && flag.has(i);
+    s += '<circle class="' + (out ? 'ptout' : 'pt') + '" cx="' + X(zs[k]).toFixed(1) + '" cy="' + Y(x[i]).toFixed(1) + '" r="' + (out ? 5 : 4) + '"><title>' + sg(x[i], 5) + (out ? ' (atípico)' : '') + '</title></circle>';
+  });
+  s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">Cuantiles teóricos de la normal</text></svg>';
+  el.innerHTML = s;
+}
+
+/* Límites de aceptación según la prueba de atípicos (null si no aplica) */
+function limitsOf(r) {
+  const o = r.out;
+  if (!o || o.unavailable || o.constant) return null;
+  if (o.method === 'grubbs') return { lo: o.gMean - o.crit * o.gSd, hi: o.gMean + o.crit * o.gSd, label: 'Límites de Grubbs' };
+  if (o.method === 'z') return { lo: r.center - o.crit * r.spread, hi: r.center + o.crit * r.spread, label: 'Límites de |z|' };
+  return null;
+}
+
+/* Datos en orden de ingreso; clic o Enter sobre un punto lo excluye o lo vuelve a incluir */
+function drawStrip(el, id, r) {
+  const raw = r.raw, n0 = raw.length;
+  if (!n0) { el.innerHTML = ''; return; }
+  const W = Math.max(260, el.clientWidth), H = 260, m = { l: 52, r: 12, t: 14, b: 34 };
+  let lo = Math.min.apply(null, raw), hi = Math.max.apply(null, raw);
+  const lim = limitsOf(r);
+  if (lim) { lo = Math.min(lo, lim.lo); hi = Math.max(hi, lim.hi); }
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.06, nt = niceTicks(lo - pad, hi + pad, 5);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - (v - nt.min) / (nt.max - nt.min));
+  const X = i => m.l + (W - m.l - m.r) * (i + 0.5) / n0;
+  const flagged = new Set((r.out.flaggedPos || []).map(p => r.idx[p]));
+  const removed = new Set(r.removed);
+  let s = svgOpen(W, H);
+  nt.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>' +
+      '<text x="' + (m.l - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + fmt(t, nt.dec) + '</text>';
+  });
+  if (lim) {
+    s += '<rect class="band" x="' + m.l + '" y="' + Y(lim.hi) + '" width="' + (W - m.l - m.r) + '" height="' + Math.max(0, Y(lim.lo) - Y(lim.hi)) + '"><title>' + lim.label + ': ' + sg(lim.lo, 5) + ' a ' + sg(lim.hi, 5) + '</title></rect>' +
+      '<line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(lim.hi) + '" y2="' + Y(lim.hi) + '"/><line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(lim.lo) + '" y2="' + Y(lim.lo) + '"/>';
+  }
+  if (Number.isFinite(r.center)) s += '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(r.center) + '" y2="' + Y(r.center) + '"><title>' + (r.mode === 'robust' ? 'Mediana ' : 'Media ') + sg(r.center, 5) + '</title></line>';
+  const every = Math.max(1, Math.ceil(n0 / Math.max(4, Math.floor((W - m.l - m.r) / 34))));
+  for (let i = 0; i < n0; i++) {
+    const rem = removed.has(i), fl = flagged.has(i), cls = rem ? 'ptx' : fl ? 'ptout' : 'pt';
+    const tip = (opts_label(id, i)) + ': ' + sg(raw[i], 5) + (rem ? ' (excluido)' : fl ? ' (atípico detectado)' : '') + ' · clic para ' + (rem ? 'incluir' : 'excluir');
+    s += '<g class="pt-click" data-scr="' + id + '" data-i="' + i + '" tabindex="0" role="button" aria-label="' + esc(tip) + '"><title>' + esc(tip) + '</title>' +
+      '<circle cx="' + X(i).toFixed(1) + '" cy="' + Y(raw[i]).toFixed(1) + '" r="12" fill="transparent"/>' +
+      '<circle class="' + cls + '" cx="' + X(i).toFixed(1) + '" cy="' + Y(raw[i]).toFixed(1) + '" r="' + (fl && !rem ? 5.5 : 4.5) + '"/></g>';
+    if (i % every === 0 || i === n0 - 1) s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle">' + (i + 1) + '</text>';
+  }
+  s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 2) + '" text-anchor="middle">Orden de ingreso</text></svg>';
+  el.innerHTML = s;
+}
+function opts_label(id, i) { const f = LABELS[id]; return f ? f(i) : 'Dato ' + (i + 1); }
+const LABELS = {};
+
+/* Escala horizontal con zonas de color y un marcador (z-score, índice Ic) */
+function drawGauge(el, o) {
+  const W = Math.max(260, el.clientWidth), H = 92, m = { l: 14, r: 14, t: 30, b: 26 };
+  const X = v => m.l + (W - m.l - m.r) * (Math.max(o.min, Math.min(o.max, v)) - o.min) / (o.max - o.min);
+  let s = svgOpen(W, H);
+  o.zones.forEach(z => {
+    const x0 = X(z.a), x1 = X(z.b);
+    s += '<rect class="z-' + z.cls + '" x="' + x0 + '" y="' + m.t + '" width="' + Math.max(0, x1 - x0) + '" height="24"/>';
+    if (x1 - x0 > 54) s += '<text class="zt-' + z.cls + '" x="' + ((x0 + x1) / 2) + '" y="' + (m.t + 16) + '" text-anchor="middle">' + z.label + '</text>';
+  });
+  o.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + (m.t + 24) + '" y2="' + (m.t + 29) + '"/>' +
+      '<text x="' + X(t) + '" y="' + (H - 6) + '" text-anchor="middle">' + sg(t, 3) + '</text>';
+  });
+  const vx = X(o.value), clipped = o.value < o.min || o.value > o.max;
+  s += '<line class="obs" x1="' + vx + '" x2="' + vx + '" y1="' + (m.t - 6) + '" y2="' + (m.t + 24) + '"/>' +
+    '<polygon class="obsfill" points="' + (vx - 5) + ',' + (m.t - 12) + ' ' + (vx + 5) + ',' + (m.t - 12) + ' ' + vx + ',' + (m.t - 4) + '"/>' +
+    '<text class="acc" x="' + vx + '" y="' + (m.t - 15) + '" text-anchor="' + (vx < 50 ? 'start' : vx > W - 50 ? 'end' : 'middle') + '">' + (clipped ? (o.value > o.max ? '> ' : '< ') : '') + o.valueLabel + '</text></svg>';
+  el.innerHTML = s;
+}
+
+/* Filas de intervalos con una línea de referencia vertical */
+function drawRows(el, o) {
+  const W = Math.max(260, el.clientWidth), rowH = 60, m = { l: 16, r: 16, t: 8, b: 34 };
+  const H = m.t + o.rows.length * rowH + m.b;
+  let lo = Infinity, hi = -Infinity;
+  const take = v => { if (Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } };
+  o.rows.forEach(r => { take(r.lo); take(r.hi); take(r.mid); (r.pts || []).forEach(take); });
+  if (o.vline) take(o.vline.v);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.06, nt = niceTicks(lo - pad, hi + pad, 5);
+  const X = v => m.l + (W - m.l - m.r) * (v - nt.min) / (nt.max - nt.min);
+  let s = svgOpen(W, H);
+  nt.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/>' +
+      '<text x="' + X(t) + '" y="' + (H - 14) + '" text-anchor="middle">' + fmt(t, nt.dec) + '</text>';
+  });
+  if (o.vline) s += '<line class="zero" x1="' + X(o.vline.v) + '" x2="' + X(o.vline.v) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/>';
+  o.rows.forEach((r, i) => {
+    const y0 = m.t + i * rowH, yb = y0 + 38;
+    s += '<text class="strong" x="' + m.l + '" y="' + (y0 + 14) + '">' + esc(r.label) + '</text>';
+    if (Number.isFinite(r.lo) && Number.isFinite(r.hi)) {
+      s += '<g class="rw-' + r.cls + '"><title>' + esc(r.tip || r.label) + '</title><line class="rbar" x1="' + X(r.lo) + '" x2="' + X(r.hi) + '" y1="' + yb + '" y2="' + yb + '"/>' +
+        '<line class="rcap" x1="' + X(r.lo) + '" x2="' + X(r.lo) + '" y1="' + (yb - 6) + '" y2="' + (yb + 6) + '"/><line class="rcap" x1="' + X(r.hi) + '" x2="' + X(r.hi) + '" y1="' + (yb - 6) + '" y2="' + (yb + 6) + '"/>';
+      if (Number.isFinite(r.mid)) s += '<circle class="rdot" cx="' + X(r.mid) + '" cy="' + yb + '" r="5"/>';
+      s += '</g>';
+    } else if (Number.isFinite(r.mid)) {
+      s += '<g class="rw-' + r.cls + '"><title>' + esc(r.tip || r.label) + '</title><circle class="rdot" cx="' + X(r.mid) + '" cy="' + yb + '" r="6"/></g>';
+    }
+    (r.pts || []).forEach((v, k) => {
+      const jy = ((k * 0.618034) % 1 - 0.5) * 14;
+      s += '<circle class="pt" cx="' + X(v).toFixed(1) + '" cy="' + (yb + jy).toFixed(1) + '" r="4"><title>' + sg(v, 5) + '</title></circle>';
+    });
+  });
+  if (o.vline) s += '<text class="acc" x="' + X(o.vline.v) + '" y="' + (H - 2) + '" text-anchor="middle">' + esc(o.vline.label) + '</text>';
+  el.innerHTML = s + '</svg>';
+}
+
+/* Recuperación por réplica con el rango aceptable sombreado */
+function drawRecovery(el, o) {
+  const n = o.rec.length;
+  const W = Math.max(260, el.clientWidth), H = 280, m = { l: 52, r: 14, t: 14, b: 36 };
+  let lo = Math.min(o.rmin, 100, Math.min.apply(null, o.rec)), hi = Math.max(o.rmax, 100, Math.max.apply(null, o.rec));
+  const pad = (hi - lo) * 0.08, nt = niceTicks(lo - pad, hi + pad, 5);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - (v - nt.min) / (nt.max - nt.min));
+  const X = i => m.l + (W - m.l - m.r) * (i + 0.5) / n;
+  let s = svgOpen(W, H);
+  nt.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/>' +
+      '<text x="' + (m.l - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + fmt(t, nt.dec) + '</text>';
+  });
+  s += '<rect class="band" x="' + m.l + '" y="' + Y(o.rmax) + '" width="' + (W - m.l - m.r) + '" height="' + (Y(o.rmin) - Y(o.rmax)) + '"><title>Rango aceptable: ' + sg(o.rmin) + ' a ' + sg(o.rmax) + ' %</title></rect>' +
+    '<line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.rmax) + '" y2="' + Y(o.rmax) + '"/><line class="limit" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.rmin) + '" y2="' + Y(o.rmin) + '"/>' +
+    '<line class="zero" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(100) + '" y2="' + Y(100) + '"/>' +
+    '<text class="zt-ok" x="' + (W - m.r - 4) + '" y="' + (Y(o.rmax) + 13) + '" text-anchor="end">Rango aceptable</text>' +
+    '<line class="cline" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(o.center) + '" y2="' + Y(o.center) + '"><title>' + (o.mode === 'robust' ? 'Mediana ' : 'Media ') + sg(o.center, 5) + ' %</title></line>';
+  const every = Math.max(1, Math.ceil(n / Math.max(4, Math.floor((W - m.l - m.r) / 34))));
+  o.rec.forEach((v, i) => {
+    s += '<circle class="pt" cx="' + X(i).toFixed(1) + '" cy="' + Y(v).toFixed(1) + '" r="5"><title>Réplica ' + (i + 1) + ': ' + sg(v, 5) + ' %</title></circle>';
+    if (i % every === 0 || i === n - 1) s += '<text x="' + X(i).toFixed(1) + '" y="' + (H - 16) + '" text-anchor="middle">' + (i + 1) + '</text>';
+  });
+  s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 2) + '" text-anchor="middle">Réplica</text>' +
+    '<text x="' + (m.l - 8) + '" y="' + (m.t - 2) + '" text-anchor="end">%</text></svg>';
+  el.innerHTML = s;
+}
+
+/* Barras horizontales con líneas de límite */
+function drawBars(el, o) {
+  const W = Math.max(260, el.clientWidth), rowH = 54, m = { l: 16, r: 16, t: 8, b: 34 };
+  const H = m.t + o.items.length * rowH + m.b;
+  const mx = Math.max.apply(null, o.items.map(i => i.value).concat((o.limits || []).map(l => l.v))) * 1.12 || 1;
+  const nt = niceTicks(0, mx, 5);
+  const X = v => m.l + (W - m.l - m.r) * v / nt.max;
+  let s = svgOpen(W, H);
+  nt.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/>' +
+      '<text x="' + X(t) + '" y="' + (H - 14) + '" text-anchor="middle">' + fmt(t, nt.dec) + '</text>';
+  });
+  o.items.forEach((it, i) => {
+    const y0 = m.t + i * rowH;
+    s += '<text class="strong" x="' + m.l + '" y="' + (y0 + 14) + '">' + esc(it.label) + '</text>' +
+      '<rect class="bar-' + it.cls + '" x="' + m.l + '" y="' + (y0 + 22) + '" width="' + Math.max(1, X(it.value) - m.l) + '" height="18" rx="2"><title>' + esc(it.label) + ': ' + sg(it.value, 4) + ' %</title></rect>' +
+      '<text x="' + (X(it.value) + 6) + '" y="' + (y0 + 36) + '">' + fmt(it.value, 2) + ' %</text>';
+  });
+  (o.limits || []).forEach(l => {
+    s += '<line class="' + (l.dash ? 'zero' : 'limit2') + '" x1="' + X(l.v) + '" x2="' + X(l.v) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/>' +
+      '<text class="acc" x="' + X(l.v) + '" y="' + (H - 2) + '" text-anchor="middle">' + esc(l.label) + '</text>';
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+/* Dispersión Y vs X con la recta identidad y la recta de regresión */
+function drawScatter(el, o) {
+  const W = Math.max(260, el.clientWidth), H = Math.min(Math.max(300, W * 0.82), 420), m = { l: 56, r: 14, t: 14, b: 44 };
+  let lo = Infinity, hi = -Infinity;
+  o.pts.forEach(p => { lo = Math.min(lo, p.x, p.y); hi = Math.max(hi, p.x, p.y); });
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.06, nt = niceTicks(lo - pad, hi + pad, 5);
+  const X = v => m.l + (W - m.l - m.r) * (v - nt.min) / (nt.max - nt.min);
+  const Y = v => m.t + (H - m.t - m.b) * (1 - (v - nt.min) / (nt.max - nt.min));
+  let s = svgOpen(W, H);
+  nt.ticks.forEach(t => {
+    s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/><line class="gl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/>' +
+      '<text x="' + (m.l - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + fmt(t, nt.dec) + '</text>' +
+      '<text x="' + X(t) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + fmt(t, nt.dec) + '</text>';
+  });
+  s += '<line class="zero" x1="' + X(nt.min) + '" x2="' + X(nt.max) + '" y1="' + Y(nt.min) + '" y2="' + Y(nt.max) + '"><title>Recta identidad (Y = X)</title></line>';
+  if (o.reg) {
+    const y1 = o.reg.intercept + o.reg.slope * nt.min, y2 = o.reg.intercept + o.reg.slope * nt.max;
+    s += '<line class="regline" x1="' + X(nt.min) + '" x2="' + X(nt.max) + '" y1="' + Y(y1) + '" y2="' + Y(y2) + '"><title>Regresión: Y = ' + sg(o.reg.intercept, 4) + ' + ' + sg(o.reg.slope, 4) + ' X</title></line>';
+  }
+  o.pts.forEach(p => {
+    s += '<circle class="' + (p.excl ? 'ptx' : 'pt') + '" cx="' + X(p.x).toFixed(1) + '" cy="' + Y(p.y).toFixed(1) + '" r="5"><title>Par ' + (p.i + 1) + ': X = ' + sg(p.x, 5) + ', Y = ' + sg(p.y, 5) + ', D = ' + sg(p.y - p.x, 4) + (p.excl ? ' (excluido)' : '') + '</title></circle>';
+  });
+  s += '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">Método estándar (X)</text>' +
+    '<text transform="translate(12,' + ((m.t + H - m.b) / 2) + ') rotate(-90)" text-anchor="middle">Método validado (Y)</text></svg>';
+  el.innerHTML = s;
+}
+
+/* ================= Depuración reutilizable ================= */
+const SCR = {};   // estado por serie: { removed: [índices originales en orden de exclusión], sig, raw, last }
+
+function removalSet(st, upTo) { return new Set(st.removed.slice(0, upTo === undefined ? st.removed.length : upTo)); }
+
+function snapshotRow(raw, removedIds, cfg, k) {
+  const rem = new Set(removedIds);
+  const x = raw.filter((_, i) => !rem.has(i));
+  const r = screenSeries(x, cfg), o = r.out;
+  return { k, n: r.n, norm: r.norm, mode: r.mode, o, value: k > 0 ? raw[removedIds[k - 1]] : null };
+}
+
+/* Construye la tarjeta de depuración de una serie y devuelve { html, r, draw } */
+function screenBlock(id, title, raw, cfg, opts) {
+  opts = opts || {};
+  const st = SCR[id] || (SCR[id] = { removed: [], sig: '' });
+  const sig = raw.join('|');
+  if (st.sig !== sig) { st.sig = sig; st.removed = []; }
+  st.raw = raw;
+  LABELS[id] = opts.label || (i => 'Dato ' + (i + 1));
+  const rem = new Set(st.removed);
+  const idx = raw.map((_, i) => i).filter(i => !rem.has(i));
+  const x = idx.map(i => raw[i]);
+  const r = screenSeries(x, cfg);
+  r.idx = idx; r.raw = raw; r.removed = st.removed.slice(); r.n0 = raw.length; r.id = id;
+  st.last = r;
+  const o = r.out, A = cfg.alpha, n0 = raw.length, pct = n0 ? st.removed.length / n0 : 0;
+
+  const pills = [
+    o.unavailable ? pill('info', 'Atípicos: ' + (o.unavailable === 'n30' ? 'Dixon exige n ≤ 30' : 'n insuficiente')) :
+      o.constant ? pill('info', 'Sin variación') :
+        o.flagged ? pill('warn', 'Atípico detectado: ' + sg(o.value, 5)) : pill('ns', 'Sin atípicos'),
+    !r.norm ? pill('info', 'Normalidad no evaluable') : r.normal ? pill('ns', 'Normalidad no rechazada') : pill('warn', 'Normalidad rechazada'),
+    pill('info', r.mode === 'robust' ? 'Enfoque robusto' : 'Enfoque paramétrico')
+  ].join('');
+
+  let h = '<div class="card screen"><div class="step"><h3>' + esc(title) + '</h3><span class="pills">' + pills + '</span></div>';
+  h += '<p class="note" style="margin-top:6px">n = ' + r.n + (st.removed.length ? ' (de ' + n0 + ' datos originales; ' + st.removed.length + ' excluido' + (st.removed.length > 1 ? 's' : '') + ')' : '') +
+    '. Se buscan atípicos con ' + OUT_NAMES[cfg.outTest] + ' y se evalúa la normalidad con Shapiro-Wilk (α = ' + fmt(A, 2) + ', bilateral).</p>';
+  if (pct > 0.10) {
+    h += '<p class="warnbox">Se excluyó el ' + fmt(pct * 100, 1) + ' % de los datos (' + st.removed.length + ' de ' + n0 + '), por encima de la regla práctica del 10 %. Antes de seguir eliminando valores, revisá si hay un problema de método, de muestra o de registro.</p>';
+  }
+  h += '<div class="cols">';
+
+  /* atípicos */
+  h += '<div class="scr"><p class="lbl" style="margin-top:6px">Valores atípicos · ' + OUT_NAMES[cfg.outTest] + '</p>';
+  if (o.unavailable) {
+    h += '<p class="note" style="margin-top:0">' + (o.unavailable === 'n30' ? 'La prueba de Dixon está tabulada para 3 a 30 datos. Elegí Grubbs o z-score en los criterios generales.' : 'Se necesitan al menos 3 datos para buscar atípicos.') + '</p>';
+  } else if (o.constant) {
+    h += '<p class="note" style="margin-top:0">Todos los datos son iguales: no hay valores atípicos.</p>';
+  } else {
+    const sl = o.method === 'grubbs' ? ['G', 'G crítico'] : o.method === 'z' ? ['|z|', 'z crítico'] : ['Q', 'Q crítico'];
+    h += '<div class="tbl-wrap" style="margin-top:4px"><table><thead><tr><th>Valor más extremo</th><th>Posición</th><th>' + sl[0] + '</th><th>' + sl[1] + '</th>' + (o.method === 'grubbs' ? '<th>p</th>' : '') + '<th>Resultado</th></tr></thead><tbody><tr>' +
+      '<td>' + sg(o.value, 5) + '</td><td>' + (r.idx[o.pos] + 1) + '</td><td>' + fmt(o.stat, 3) + '</td><td>' + fmt(o.crit, 3) + '</td>' + (o.method === 'grubbs' ? '<td>' + fmtP(o.p) + '</td>' : '') +
+      '<td>' + pill(o.flagged ? 'warn' : 'ns', o.flagged ? 'Atípico' : 'No atípico') + '</td></tr></tbody></table></div>';
+    let note = o.flagged
+      ? 'Se detecta como atípico el dato ' + sg(o.value, 5) + ' (posición ' + (r.idx[o.pos] + 1) + ').' + (o.method === 'z' && o.flaggedPos.length > 1 ? ' En total superan el límite ' + o.flaggedPos.length + ' datos; se elimina de a uno, empezando por el más extremo.' : '')
+      : 'Ningún dato supera el valor crítico.';
+    if (o.method === 'grubbs') note += ' Grubbs supone datos aproximadamente normales y prueba un solo valor por vez.';
+    if (o.method === 'z') note += ' El z crítico de la normal (' + fmt(o.crit, 2) + ') es más sensible que Grubbs y puede marcar datos válidos en series cortas.' + (r.mode === 'robust' ? ' En el enfoque robusto, z se calcula con la mediana y 1,4826·MAD.' : '');
+    if (o.method === 'dixon') note += ' Q = r10 (separación del extremo sobre el rango), bilateral, tabulado para n de 3 a 30; los valores críticos se calcularon por simulación y difieren de la tabla clásica en ±0,005 como máximo.';
+    h += '<p class="note">' + note + '</p>';
+  }
+  h += '<div class="chart" id="' + id + '-st" role="img" aria-label="Datos en orden de ingreso con los atípicos marcados"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.6;border-radius:50%"></i>Dato</span><span><i style="background:var(--sig);border-radius:50%"></i>Atípico detectado</span>' +
+    '<span><i style="background:transparent;border:1.5px solid var(--muted);border-radius:50%"></i>Excluido</span>' +
+    (limitsOf(r) ? '<span><i style="background:var(--ok-bg);border:1px solid var(--ok)"></i>Zona aceptada</span>' : '') + '</div>' +
+    '<p class="hint" style="margin-top:6px">Hacé clic en un punto para excluirlo o volver a incluirlo.</p></div>';
+
+  /* normalidad */
+  h += '<div class="scr"><p class="lbl" style="margin-top:6px">Normalidad · Shapiro-Wilk' + (st.removed.length ? ' (sin los excluidos)' : '') + '</p>';
+  if (!r.norm) {
+    h += '<p class="note" style="margin-top:0">' + (r.n < 3 ? 'Se necesitan al menos 3 datos para evaluar la normalidad.' : 'Todos los datos son iguales: la normalidad no se puede evaluar.') + '</p>';
+  } else {
+    h += '<p class="stat">W = ' + fmt(r.norm.W, 4) + ' · ' + pEq(r.norm.p) + ' · n = ' + r.n + '</p>' +
+      '<p class="note" style="margin-top:4px">' + (r.normal
+        ? 'p ≥ α (' + fmt(A, 2) + '): no hay evidencia contra la normalidad. Es razonable usar media y desviación estándar.'
+        : 'p < α (' + fmt(A, 2) + '): se rechaza la normalidad. Conviene usar mediana y 1,4826·MAD, y pruebas no paramétricas.') +
+      (r.n < 8 ? ' Con menos de 8 datos la prueba tiene poco poder para detectar desvíos.' : '') + '</p>';
+  }
+  h += '<div class="chart" id="' + id + '-qq" style="max-width:520px" role="img" aria-label="Gráfico cuantil-cuantil normal"></div></div>';
+  h += '</div>';
+
+  /* acciones */
+  const can = o.flagged && r.n > 3;
+  h += '<div class="row actions"><button type="button" data-act="rm" data-scr="' + id + '"' + (can ? '' : ' disabled') + '>Eliminar atípico y reevaluar</button>' +
+    '<button type="button" data-act="auto" data-scr="' + id + '"' + (can ? '' : ' disabled') + '>Depurar automáticamente</button>' +
+    '<button type="button" data-act="reset" data-scr="' + id + '"' + (st.removed.length ? '' : ' disabled') + '>Restablecer datos</button></div>';
+  if (o.flagged && r.n <= 3) h += '<p class="note">Con 3 datos o menos no se eliminan más valores.</p>';
+
+  /* historial */
+  const rows = [snapshotRow(raw, [], cfg, 0)];
+  for (let k = 1; k <= st.removed.length; k++) rows.push(snapshotRow(raw, st.removed.slice(0, k), cfg, k));
+  h += '<details' + (st.removed.length ? ' open' : '') + '><summary>Historial de depuración (' + rows.length + (rows.length === 1 ? ' paso' : ' pasos') + ')</summary><div class="tbl-wrap"><table><thead><tr><th>Paso</th><th>Acción</th><th>n</th><th>W</th><th>p (normalidad)</th><th>Enfoque</th><th>Atípico siguiente</th></tr></thead><tbody>' +
+    rows.map(q => '<tr><td>' + q.k + '</td><td>' + (q.k === 0 ? 'Datos originales' : 'Se excluyó ' + sg(q.value, 5)) + '</td><td>' + q.n + '</td><td>' + (q.norm ? fmt(q.norm.W, 4) : '—') + '</td><td>' + (q.norm ? fmtP(q.norm.p) : '—') + '</td><td>' + (q.mode === 'robust' ? 'Robusto' : 'Paramétrico') +
+      '</td><td>' + (q.o.flagged ? sg(q.o.value, 5) + ' (' + fmt(q.o.stat, 3) + ' > ' + fmt(q.o.crit, 3) + ')' : q.o.unavailable ? 'n/a' : 'ninguno') + '</td></tr>').join('') +
+    '</tbody></table></div></details>';
+
+  /* resumen paramétrico / robusto */
+  const sel = r.mode;
+  h += '<div class="tbl-wrap"><table class="sumtbl"><thead><tr><th>Enfoque</th><th>n</th><th>Centro</th><th>Dispersión</th><th>RSD</th></tr></thead><tbody>' +
+    '<tr' + (sel === 'param' ? ' class="used"' : '') + '><td>Paramétrico' + (sel === 'param' ? ' ' + pill('sig', 'Aplicado') : '') + '</td><td>' + r.n + '</td><td>media = ' + sg(r.mean, 5) + '</td><td>DE = ' + sg(r.sd, 4) + '</td><td>' + (!opts.noRsd && r.mean ? fmt(r.sd / Math.abs(r.mean) * 100, 2) + ' %' : '—') + '</td></tr>' +
+    '<tr' + (sel === 'robust' ? ' class="used"' : '') + '><td>Robusto' + (sel === 'robust' ? ' ' + pill('sig', 'Aplicado') : '') + '</td><td>' + r.n + '</td><td>mediana = ' + sg(r.median, 5) + '</td><td>1,4826·MAD = ' + sg(r.sRob, 4) + '</td><td>' + (!opts.noRsd && r.median ? fmt(r.sRob / Math.abs(r.median) * 100, 2) + ' %' : '—') + '</td></tr></tbody></table></div>' +
+    '<p class="note">' + (cfg.mode === 'auto' ? 'Enfoque elegido automáticamente: ' + (r.mode === 'robust' ? 'robusto, porque se rechazó la normalidad.' : 'paramétrico' + (r.norm ? ', porque no se rechazó la normalidad.' : ' (no hay datos suficientes para evaluar la normalidad).')) : 'Enfoque fijado manualmente en los criterios generales.') +
+    (r.madZero && sel === 'robust' ? ' Más de la mitad de los datos son iguales (MAD = 0); se usó la desviación estándar como dispersión.' : '') + '</p>';
+  h += '</div>';
+
+  const draw = () => {
+    const a = $('#' + id + '-st'), b = $('#' + id + '-qq');
+    if (a) drawStrip(a, id, r);
+    if (b) drawQQ(b, r.x, new Set(o.flaggedPos || []));
+  };
+  return { html: h, r, draw };
+}
+
+/* Acciones de depuración (delegación de eventos) */
+function purgeStep(id) {
+  const st = SCR[id]; if (!st || !st.last) return false;
+  const r = st.last;
+  if (!r.out.flagged || r.n <= 3) return false;
+  st.removed.push(r.idx[r.out.pos]);
+  return true;
+}
+function purgeAuto(id) {
+  const st = SCR[id]; if (!st) return;
+  const cfg = getCfg();
+  for (let it = 0; it < 30; it++) {
+    const rem = new Set(st.removed), idx = st.raw.map((_, i) => i).filter(i => !rem.has(i));
+    const r = screenSeries(idx.map(i => st.raw[i]), cfg);
+    if (!r.out.flagged || r.n <= 3) break;
+    st.removed.push(idx[r.out.pos]);
+  }
+}
+function toggleIndex(id, i) {
+  const st = SCR[id]; if (!st) return;
+  const k = st.removed.indexOf(i);
+  if (k >= 0) st.removed.splice(k, 1); else st.removed.push(i);
+}
+
+/* ================= Configuración ================= */
+function getCfg() {
+  const conf = Number($('#g-conf').value);
+  return { alpha: 1 - conf, conf, outTest: $('#g-out').value, mode: 'auto', thompson: false };
+}
+const EX = [
+  { n: 'Pureza por HPLC (%)', v: [99.12, 99.34, 98.97, 99.28, 99.05, 99.41, 99.19, 99.22, 99.08, 99.30] },
+  { n: 'Pureza por HPLC (%)', v: [99.12, 99.34, 98.97, 99.28, 99.05, 99.41, 99.19, 99.22, 99.08, 99.30, 97.60] },
+  { n: 'Concentración de impureza (mg/kg)', v: [1.2, 1.4, 1.1, 1.3, 1.9, 1.2, 2.8, 1.5, 1.3, 4.1, 1.2, 1.6] },
+  { n: 'Contenido de principio activo (mg/mL)', v: [5.02, 5.10, 4.95, 5.07, 5.01, 5.12] },
+  { n: 'Masa de comprimido (mg)', v: [50.1, 49.8, 50.4, 50.0, 49.7, 50.2, 50.3, 49.9, 50.1, 50.5, 49.6, 50.0, 50.2, 49.8, 50.1, 50.4, 49.9, 50.0, 50.3, 49.7, 50.2, 50.1, 49.8, 50.0] }
+];
+
+/* ================= Estadísticos ================= */
+function describe(x) {
+  const n = x.length, mean = meanOf(x), sd = n > 1 ? sdOf(x, mean) : NaN, bs = boxStats(x);
+  const s = x.slice().sort((a, b) => a - b);
+  return {
+    n, mean, sd, median: bs.med, rsd: mean !== 0 && n > 1 ? sd / Math.abs(mean) * 100 : NaN, se: n > 1 ? sd / Math.sqrt(n) : NaN,
+    ci95: meanCI(x, 0.05), ci99: meanCI(x, 0.01), min: s[0], max: s[n - 1], range: s[n - 1] - s[0], q1: bs.q1, q3: bs.q3, iqr: bs.iqr, sRob: 1.4826 * madOf(x), bs
+  };
+}
+
+/* ================= Gráficos (comparten el mismo eje) ================= */
+function axisFor(all, pad) {
+  let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+  if (lo === hi) { lo -= 1; hi += 1; }
+  const p = (hi - lo) * (pad === undefined ? 0.06 : pad);
+  return niceTicks(lo - p, hi + p, 6);
+}
+function drawHist(el, o) {
+  const W = Math.max(260, el.clientWidth), H = 280, m = { l: 46, r: 14, t: 14, b: 44 };
+  const x = o.x, n = x.length, nt = o.axis;
+  const k = o.bins > 0 ? o.bins : Math.max(3, Math.ceil(Math.log2(n) + 1));
+  const lo = Math.min.apply(null, x), hi = Math.max.apply(null, x), w0 = (hi - lo) || 1, bw = w0 / k;
+  const cnt = new Array(k).fill(0);
+  x.forEach(v => { let i = Math.floor((v - lo) / bw); if (i >= k) i = k - 1; cnt[i]++; });
+  const X = v => m.l + (W - m.l - m.r) * (v - nt.min) / (nt.max - nt.min);
+  let ymax = Math.max.apply(null, cnt);
+  const nc = [];
+  if (o.sd > 0) {
+    for (let i = 0; i <= 80; i++) { const xv = nt.min + (nt.max - nt.min) * i / 80, z = (xv - o.mean) / o.sd; nc.push([xv, n * bw * Math.exp(-z * z / 2) / (o.sd * Math.sqrt(2 * Math.PI))]); }
+    ymax = Math.max(ymax, Math.max.apply(null, nc.map(p => p[1])));
+  }
+  const ny = niceTicks(0, ymax * 1.1, 5), Y = v => m.t + (H - m.t - m.b) * (1 - v / ny.max);
+  let s = svgOpen(W, H);
+  ny.ticks.filter(t => t >= 0 && Math.abs(t - Math.round(t)) < 1e-9).forEach(t => { s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(t) + '" y2="' + Y(t) + '"/><text x="' + (m.l - 8) + '" y="' + (Y(t) + 4) + '" text-anchor="end">' + t + '</text>'; });
+  nt.ticks.forEach(t => { s += '<text x="' + X(t) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + fmt(t, nt.dec) + '</text>'; });
+  cnt.forEach((c, i) => {
+    const a = lo + i * bw, b = a + bw;
+    s += '<rect class="hbar" x="' + X(a) + '" y="' + Y(c) + '" width="' + Math.max(1, X(b) - X(a)) + '" height="' + Math.max(0, Y(0) - Y(c)) + '"><title>' + (i === k - 1 ? '[' : '[') + sg(a, 5) + '; ' + sg(b, 5) + (i === k - 1 ? ']' : ')') + ': ' + c + (c === 1 ? ' dato' : ' datos') + '</title></rect>';
+  });
+  if (nc.length) s += '<polyline class="ncurve" fill="none" points="' + nc.map(p => X(p[0]).toFixed(1) + ',' + Y(p[1]).toFixed(1)).join(' ') + '"><title>Curva normal con la media y la DE de los datos</title></polyline>';
+  s += '<line class="cline" x1="' + X(o.mean) + '" x2="' + X(o.mean) + '" y1="' + m.t + '" y2="' + Y(0) + '" stroke-dasharray="5 3"><title>Media ' + sg(o.mean, 5) + '</title></line>' +
+    '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + Y(0) + '" y2="' + Y(0) + '" style="stroke:var(--muted)"/>' +
+    '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(o.label) + ' · ' + k + ' clases</text><text transform="translate(12,' + ((m.t + H - m.b) / 2) + ') rotate(-90)" text-anchor="middle">Frecuencia</text></svg>';
+  el.innerHTML = s;
+}
+/* Puntos (apilados para que no se tapen) con la media y los IC 95 % y 99 % */
+function drawDotCI(el, o) {
+  const W = Math.max(260, el.clientWidth), m = { l: 20, r: 20, t: 12, b: 36 }, nt = o.axis;
+  const X = v => m.l + (W - m.l - m.r) * (v - nt.min) / (nt.max - nt.min);
+  const r = 5, pts = o.x.map((v, i) => ({ v, i, px: X(v) })).sort((a, b) => a.v - b.v);
+  const placed = [];
+  pts.forEach(p => {
+    let lvl = 0;
+    while (placed.some(q => q.lvl === lvl && Math.abs(q.px - p.px) < 2 * r + 1)) lvl++;
+    p.lvl = lvl; placed.push(p);
+  });
+  const maxLvl = Math.max(0, Math.max.apply(null, placed.map(p => p.lvl)));
+  const dotH = Math.min(150, 28 + (maxLvl + 1) * (2 * r + 2));
+  const ciY = m.t + dotH + 34, H = ciY + 44 + m.b;
+  const base = m.t + dotH;
+  let s = svgOpen(W, H);
+  nt.ticks.forEach(t => { s += '<line class="gl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/><text x="' + X(t) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + fmt(t, nt.dec) + '</text>'; });
+  s += '<line class="gl" x1="' + m.l + '" x2="' + (W - m.r) + '" y1="' + base + '" y2="' + base + '" style="stroke:var(--muted)"/>';
+  placed.forEach(p => { s += '<circle class="pt" cx="' + p.px.toFixed(1) + '" cy="' + (base - r - 2 - p.lvl * (2 * r + 2)).toFixed(1) + '" r="' + r + '"><title>' + sg(p.v, 5) + '</title></circle>'; });
+  (o.excl || []).forEach(v => { s += '<circle class="ptx" cx="' + X(v).toFixed(1) + '" cy="' + (base - r - 2) + '" r="' + r + '"><title>' + sg(v, 5) + ' (excluido)</title></circle>'; });
+  s += '<text class="strong" x="' + m.l + '" y="' + (ciY - 22) + '">Media e intervalos de confianza</text>';
+  if (o.ci99) s += '<g><title>IC 99 %: ' + sg(o.ci99.lo, 5) + ' a ' + sg(o.ci99.hi, 5) + '</title><line class="ci99" x1="' + X(o.ci99.lo) + '" x2="' + X(o.ci99.hi) + '" y1="' + ciY + '" y2="' + ciY + '"/><line class="cicap" x1="' + X(o.ci99.lo) + '" x2="' + X(o.ci99.lo) + '" y1="' + (ciY - 8) + '" y2="' + (ciY + 8) + '"/><line class="cicap" x1="' + X(o.ci99.hi) + '" x2="' + X(o.ci99.hi) + '" y1="' + (ciY - 8) + '" y2="' + (ciY + 8) + '"/></g>';
+  if (o.ci95) s += '<g><title>IC 95 %: ' + sg(o.ci95.lo, 5) + ' a ' + sg(o.ci95.hi, 5) + '</title><line class="ci95" x1="' + X(o.ci95.lo) + '" x2="' + X(o.ci95.hi) + '" y1="' + ciY + '" y2="' + ciY + '"/></g>';
+  const mx = X(o.mean);
+  s += '<polygon class="diamond" points="' + mx + ',' + (ciY - 8) + ' ' + (mx + 8) + ',' + ciY + ' ' + mx + ',' + (ciY + 8) + ' ' + (mx - 8) + ',' + ciY + '"><title>Media ' + sg(o.mean, 5) + '</title></polygon>' +
+    '<text class="acc" x="' + mx + '" y="' + (ciY + 28) + '" text-anchor="middle">media = ' + sg(o.mean, 5) + '</text>' +
+    '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(o.label) + '</text></svg>';
+  el.innerHTML = s;
+}
+function drawBox(el, o) {
+  const W = Math.max(260, el.clientWidth), H = 150, m = { l: 20, r: 20, t: 14, b: 40 }, nt = o.axis, b = o.bs;
+  const X = v => m.l + (W - m.l - m.r) * (v - nt.min) / (nt.max - nt.min), cy = 62, h = 40;
+  let s = svgOpen(W, H);
+  nt.ticks.forEach(t => { s += '<line class="gl" x1="' + X(t) + '" x2="' + X(t) + '" y1="' + m.t + '" y2="' + (H - m.b) + '"/><text x="' + X(t) + '" y="' + (H - m.b + 16) + '" text-anchor="middle">' + fmt(t, nt.dec) + '</text>'; });
+  s += '<g><title>Bigotes: ' + sg(b.wlo, 5) + ' a ' + sg(b.whi, 5) + '</title><line class="whisk" x1="' + X(b.wlo) + '" x2="' + X(b.q1) + '" y1="' + cy + '" y2="' + cy + '"/><line class="whisk" x1="' + X(b.q3) + '" x2="' + X(b.whi) + '" y1="' + cy + '" y2="' + cy + '"/>' +
+    '<line class="whisk" x1="' + X(b.wlo) + '" x2="' + X(b.wlo) + '" y1="' + (cy - 10) + '" y2="' + (cy + 10) + '"/><line class="whisk" x1="' + X(b.whi) + '" x2="' + X(b.whi) + '" y1="' + (cy - 10) + '" y2="' + (cy + 10) + '"/></g>' +
+    '<rect class="boxr" x="' + X(b.q1) + '" y="' + (cy - h / 2) + '" width="' + Math.max(1, X(b.q3) - X(b.q1)) + '" height="' + h + '"><title>Q1 ' + sg(b.q1, 5) + ' · Q3 ' + sg(b.q3, 5) + ' · RIC ' + sg(b.iqr, 4) + '</title></rect>' +
+    '<line class="medl" x1="' + X(b.med) + '" x2="' + X(b.med) + '" y1="' + (cy - h / 2) + '" y2="' + (cy + h / 2) + '"><title>Mediana ' + sg(b.med, 5) + '</title></line>';
+  b.out.forEach(v => { s += '<circle class="ptout" cx="' + X(v).toFixed(1) + '" cy="' + cy + '" r="5"><title>' + sg(v, 5) + ' (fuera de 1,5·RIC)</title></circle>'; });
+  (o.excl || []).forEach(v => { s += '<circle class="ptx" cx="' + X(v).toFixed(1) + '" cy="' + (cy + h / 2 + 12) + '" r="4.5"><title>' + sg(v, 5) + ' (excluido)</title></circle>'; });
+  const mx = X(o.mean);
+  s += '<polygon class="diamond" points="' + mx + ',' + (cy - 7) + ' ' + (mx + 7) + ',' + cy + ' ' + mx + ',' + (cy + 7) + ' ' + (mx - 7) + ',' + cy + '"><title>Media ' + sg(o.mean, 5) + '</title></polygon>' +
+    '<text x="' + ((m.l + W - m.r) / 2) + '" y="' + (H - 4) + '" text-anchor="middle">' + esc(o.label) + '</text></svg>';
+  el.innerHTML = s;
+}
+
+/* ================= Aplicación ================= */
+let LAST = null;
+function statRows(a, b, unit) {
+  const U = unit ? ' ' + unit : '';
+  const ci = (c, f) => c ? f(c) : '—';
+  const rows = [
+    ['n', d => String(d.n)],
+    ['Media', d => sg(d.mean, 6)],
+    ['Mediana', d => sg(d.median, 6)],
+    ['Desviación estándar (s)', d => sg(d.sd, 5)],
+    ['RSD (s / media)', d => Number.isFinite(d.rsd) ? fmt(d.rsd, 2) + ' %' : '—'],
+    ['Error estándar de la media', d => sg(d.se, 4)],
+    ['IC 95 % de la media', d => ci(d.ci95, c => sg(c.lo, 6) + ' a ' + sg(c.hi, 6))],
+    ['IC 99 % de la media', d => ci(d.ci99, c => sg(c.lo, 6) + ' a ' + sg(c.hi, 6))],
+    ['Semiamplitud IC 95 % · IC 99 %', d => d.ci95 ? '± ' + sg(d.ci95.half, 4) + ' · ± ' + sg(d.ci99.half, 4) : '—'],
+    ['Mínimo · máximo', d => sg(d.min, 6) + ' · ' + sg(d.max, 6)],
+    ['Rango', d => sg(d.range, 5)],
+    ['Q1 · Q3', d => sg(d.q1, 6) + ' · ' + sg(d.q3, 6)],
+    ['Rango intercuartílico (RIC)', d => sg(d.iqr, 5)],
+    ['Desviación robusta (1,4826·MAD)', d => sg(d.sRob, 5)]
+  ];
+  return '<div class="tbl-wrap"><table class="sttbl"><thead><tr><th>Estadístico</th>' + (b ? '<th>Datos depurados</th><th>Datos originales</th>' : '<th>Valor</th>') + '</tr></thead><tbody>' +
+    rows.map(r => '<tr><td>' + r[0] + '</td><td>' + r[1](a) + '</td>' + (b ? '<td>' + r[1](b) + '</td>' : '') + '</tr>').join('') + '</tbody></table></div>';
+}
+function run() {
+  const out = $('#out'), cfg = getCfg(), p = parseValues($('#d-vals').value);
+  setCount($('#d-count'), p);
+  LAST = null; let DR = [];
+  if (p.vals.length < 3) { out.innerHTML = '<div class="card empty"><h2>Ingresá una serie de datos</h2><p>Hacen falta al menos 3 valores numéricos.</p></div>'; return; }
+  const name = $('#d-name').value.trim() || 'Datos';
+  const sb = screenBlock('d', 'Valores atípicos y normalidad', p.vals, cfg, { label: i => 'Dato ' + (i + 1) });
+  const r = sb.r, x = r.x, removed = r.removed.map(i => r.raw[i]);
+  const dsc = describe(x), dall = removed.length ? describe(p.vals) : null;
+  const o = r.out, nOut = removed.length;
+  let h = '';
+  h += sb.html;
+  h += '<div class="card"><div class="step"><h2>Resumen</h2><span class="pills">' + pill('info', 'n = ' + dsc.n) + pill('info', 'RSD = ' + fmt(dsc.rsd, 2) + ' %') +
+    (r.norm ? pill(r.normal ? 'ok' : 'warn', r.normal ? 'Distribución compatible con la normal' : 'Normalidad rechazada') : '') + (o.flagged ? pill('warn', 'Atípico pendiente: ' + sg(o.value, 5)) : pill('ok', 'Sin atípicos')) + '</span></div>' +
+    '<p class="stat" style="font-size:1.25rem;color:var(--ink);font-weight:600;margin-top:10px">' + esc(name) + ': ' + sg(dsc.mean, 6) + ' ± ' + sg(dsc.sd, 4) + '</p>' +
+    '<div class="prose"><p>La media es <strong>' + sg(dsc.mean, 6) + '</strong> con una desviación estándar de ' + sg(dsc.sd, 4) + ' (RSD ' + fmt(dsc.rsd, 2) + ' %). ' +
+    (dsc.ci95 ? 'Con 95 % de confianza la media verdadera está entre ' + sg(dsc.ci95.lo, 6) + ' y ' + sg(dsc.ci95.hi, 6) + '; con 99 %, entre ' + sg(dsc.ci99.lo, 6) + ' y ' + sg(dsc.ci99.hi, 6) + ' (más ancho, porque pedimos más certeza). ' : '') +
+    (r.normal ? 'Los datos son compatibles con una distribución normal, por lo que la media y la desviación estándar describen bien la serie y los intervalos t son válidos.' : r.norm ? 'Se rechaza la normalidad: conviene describir la serie con la mediana (' + sg(dsc.median, 6) + ') y la desviación robusta (' + sg(dsc.sRob, 5) + '), y tomar con cautela los intervalos t.' : '') + '</p>' +
+    (nOut ? '<p>Se excluyeron ' + nOut + ' valor' + (nOut > 1 ? 'es' : '') + ' atípico' + (nOut > 1 ? 's' : '') + ' (' + removed.map(v => sg(v, 5)).join(', ') + '); la tabla compara los estadísticos con y sin ellos.</p>' : '') + '</div>' +
+    '<div class="row"><button type="button" data-copy="1">Copiar resultados</button></div></div>';
+  h += '<div class="card"><h3>Estadísticos</h3>' + statRows(dsc, dall) + '<p class="note">Los intervalos de confianza usan la t de Student con n − 1 grados de libertad. El RSD (coeficiente de variación) expresa la dispersión relativa a la media.</p></div>';
+  h += '<div class="card"><div class="step"><h3>Histograma</h3></div><div class="chart" id="c-hist" role="img" aria-label="Histograma de los datos con la curva normal ajustada"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.55"></i>Frecuencia por clase</span><span><span style="display:inline-block;width:20px;border-top:2px solid var(--ink);vertical-align:3px;margin-right:6px"></span>Curva normal (media y s de los datos)</span><span><span style="display:inline-block;width:20px;border-top:2px dashed var(--ink);vertical-align:3px;margin-right:6px"></span>Media</span></div>' +
+    '<p class="note">Si las barras siguen la curva de forma aproximada y son simétricas, la normalidad es razonable; con pocos datos el histograma es solo orientativo (mirá también el gráfico cuantil-cuantil de la depuración).</p></div>';
+  h += '<div class="card"><h3>Puntos con la media y los intervalos de confianza</h3><div class="chart" id="c-dot" role="img" aria-label="Diagrama de puntos con la media y los intervalos de confianza de 95 y 99 por ciento"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.65;border-radius:50%"></i>Dato</span><span><i style="background:var(--ok);height:6px;vertical-align:3px"></i>IC 95 %</span><span><i style="background:var(--ok);height:2px;vertical-align:5px;opacity:.7"></i>IC 99 %</span><span><i style="background:var(--ink);transform:rotate(45deg) scale(.8)"></i>Media</span>' + (nOut ? '<span><i style="background:transparent;border:1.5px solid var(--muted);border-radius:50%"></i>Excluido</span>' : '') + '</div>' +
+    '<p class="note">El intervalo describe la incertidumbre de la media, no la dispersión de los datos: se estrecha al aumentar n.</p></div>';
+  h += '<div class="card"><h3>Caja y bigotes</h3><div class="chart" id="c-box" role="img" aria-label="Diagrama de caja y bigotes"></div>' +
+    '<div class="legend"><span><i style="background:var(--accent);opacity:.3;border:1.5px solid var(--accent)"></i>Caja: Q1 a Q3</span><span><i style="background:var(--ink);height:3px;vertical-align:4px"></i>Mediana</span><span><i style="background:var(--ink);transform:rotate(45deg) scale(.8)"></i>Media</span><span><i style="background:var(--sig);border-radius:50%"></i>Fuera de 1,5·RIC</span></div>' +
+    '<p class="note">Los bigotes llegan hasta el dato más lejano dentro de 1,5·RIC; los puntos naranja quedan por fuera (criterio gráfico de Tukey, distinto de Grubbs). Mediana ' + sg(dsc.median, 6) + ' · Q1 ' + sg(dsc.q1, 6) + ' · Q3 ' + sg(dsc.q3, 6) + '.</p></div>';
+  out.innerHTML = h;
+  const axis = axisFor(x, 0.12), label = name, inAx = v => v >= axis.min && v <= axis.max, exIn = removed.filter(inAx);
+  DR = [sb.draw, () => {
+    const a = $('#c-hist'), b = $('#c-dot'), c = $('#c-box');
+    if (a) drawHist(a, { x, mean: dsc.mean, sd: dsc.sd, bins: Number($('#d-bins').value), axis, label });
+    if (b) drawDotCI(b, { x, mean: dsc.mean, ci95: dsc.ci95, ci99: dsc.ci99, axis, label, excl: exIn });
+    if (c) drawBox(c, { bs: dsc.bs, mean: dsc.mean, axis, label, excl: exIn });
+  }];
+  DRAW_FNS = DR;
+  DR.forEach(fn => { try { fn(); } catch (e) { console.error(e); } });
+  LAST = { dsc, r, name, removed };
+}
+let DRAW_FNS = [];
+function copyBody() {
+  if (!LAST) return '';
+  const { dsc, r, name } = LAST, c = dsc;
+  return [name, 'n = ' + c.n + ' · media = ' + sg(c.mean, 6) + ' · mediana = ' + sg(c.median, 6), 's = ' + sg(c.sd, 5) + ' · RSD = ' + fmt(c.rsd, 2) + ' %',
+    c.ci95 ? 'IC 95 %: ' + sg(c.ci95.lo, 6) + ' a ' + sg(c.ci95.hi, 6) + ' · IC 99 %: ' + sg(c.ci99.lo, 6) + ' a ' + sg(c.ci99.hi, 6) : '',
+    r.norm ? 'Shapiro-Wilk: W = ' + fmt(r.norm.W, 4) + ', ' + pEq(r.norm.p) : '', r.removed.length ? 'Atípicos excluidos: ' + r.removed.map(i => sg(r.raw[i], 5)).join(', ') : 'Sin exclusiones'].filter(Boolean).join('\n');
+}
+function loadEx() { const e = EX[Number($('#d-ex').value)]; $('#d-name').value = e.n; $('#d-vals').value = e.v.join('\n'); run(); }
+
+let tm; const sched = () => { clearTimeout(tm); tm = setTimeout(run, 200); };
+['#d-vals', '#d-name'].forEach(s => $(s).addEventListener('input', sched));
+['#g-conf', '#g-out', '#d-bins'].forEach(s => $(s).addEventListener('change', run));
+$('#d-load').addEventListener('click', loadEx); $('#d-ex').addEventListener('change', loadEx);
+$('#d-clear').addEventListener('click', () => { $('#d-vals').value = ''; run(); $('#d-vals').focus(); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('button[data-act]');
+  if (b && !b.disabled) { const id = b.dataset.scr, a = b.dataset.act; if (a === 'rm') purgeStep(id); else if (a === 'auto') purgeAuto(id); else if (a === 'reset') SCR[id].removed = []; run(); return; }
+  const g = e.target.closest('.pt-click'); if (g) { toggleIndex(g.dataset.scr, Number(g.dataset.i)); run(); return; }
+  const cp = e.target.closest('button[data-copy]'); if (cp) copyText(copyBody(), cp);
+});
+document.addEventListener('keydown', e => { const g = e.target.closest && e.target.closest('.pt-click'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); toggleIndex(g.dataset.scr, Number(g.dataset.i)); run(); } });
+let lastW = 0;
+if (window.ResizeObserver) new ResizeObserver(() => { const w = $('.wrap').clientWidth; if (w !== lastW) { lastW = w; requestAnimationFrame(() => DRAW_FNS.forEach(fn => { try { fn(); } catch (e) { } })); } }).observe($('.wrap'));
+$('#formulas').innerHTML =
+  '<div class="formula">\\(\\displaystyle \\bar{x} = \\frac{1}{n}\\sum_{i=1}^{n} x_i,\\qquad s = \\sqrt{\\frac{\\sum_{i=1}^{n}(x_i - \\bar{x})^2}{n-1}}\\)</div>' +
+  '<div class="formula">\\(\\displaystyle RSD = \\frac{s}{|\\bar{x}|}\\times 100,\\qquad EE = \\frac{s}{\\sqrt{n}}\\)</div>' +
+  '<div class="formula">\\(\\displaystyle IC = \\bar{x} \\pm t_{\\alpha/2;\\,n-1}\\,\\frac{s}{\\sqrt{n}}\\qquad(\\alpha = 0{,}05 \\text{ para 95 \\%};\\ \\alpha = 0{,}01 \\text{ para 99 \\%})\\)</div>' +
+  '<div class="formula">\\(\\displaystyle RIC = Q_3 - Q_1,\\qquad \\text{bigotes dentro de } [Q_1 - 1{,}5\\,RIC,\; Q_3 + 1{,}5\\,RIC]\\)</div>' +
+  '<div class="formula">\\(\\displaystyle s_{\\mathrm{rob}} = 1{,}4826\\cdot MAD,\\qquad MAD = \\operatorname{mediana}\\,|x_i - \\tilde{x}|\\)</div>' +
+  '<div class="formula">\\(\\displaystyle G = \\frac{\\max_i |x_i - \\bar{x}|}{s},\\qquad G_{\\mathrm{crit}} = \\frac{n-1}{\\sqrt{n}}\\sqrt{\\frac{t^2}{n-2+t^2}},\\quad t = t_{\\alpha/(2n);\\,n-2}\\)</div>' +
+  '<div class="formula">\\(\\displaystyle W = \\frac{\\left(\\sum_i a_i\\,x_{(i)}\\right)^2}{\\sum_i (x_i - \\bar{x})^2}\\)</div>' +
+  '<p>Grubbs, z-score y Dixon buscan atípicos de a uno y se reevalúan tras cada exclusión; Shapiro-Wilk (p ≥ α) no rechaza la normalidad. La regla práctica indica revisar la causa si se excluye más del 10 % de los datos.</p>';
+loadEx();
+
+</script>
+<script>
+/* Compone las ecuaciones LaTeX cada vez que cambia el contenido */
+(function () {
+  var t;
+  function run() { if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise().catch(function () {}); }
+  new MutationObserver(function () { clearTimeout(t); t = setTimeout(run, 60); }).observe(document.body, { childList: true, subtree: true });
+})();
+</script>
+</body>
+</html>
