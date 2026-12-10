@@ -121,6 +121,7 @@ const A = 'Introducción', B = 'Muestra, analito y matriz', C = 'Técnicas y tip
 /* 48 */ add(J, 'Relevancia de la unidad normalidad', R`<div class="cols c21"><ul class="ul sm"><li>De todos modos, en numerosos protocolos de análisis y fórmulas se sigue utilizando, por lo que conviene conocer su manejo.</li><li>No se utilizará en el curso de QA I, bajo la premisa de que en <b>todos</b> los casos el uso de la concentración molar es más que suficiente.</li><li><b>Nunca perder de vista la base química de los procesos, que fundamentan los cálculos.</b></li></ul><div class="photos col">${img('s48_1.png', 'Portada de un protocolo de análisis con normalidad')}${img('s48_2.png', 'Fragmento de un protocolo con cálculo de normalidad')}</div></div>`);
 
 [6, 8, 9, 10, 19, 23].forEach(n => { S[n - 1].fit = 0; });
+S[17].zmax = 1.3;
 window.CLASES = window.CLASES || {};
 window.CLASES.t1 = { id: 't1', titulo: 'Teórico 1 · Principios de la Química Analítica', slides: S };
 })();

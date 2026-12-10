@@ -91,7 +91,7 @@ body.dko{overflow:hidden}
 /* Paleta pastel de la clase proyectada */
 .dks{--fb:light-dark(#c9d8f3,#3a4f80);--ft:light-dark(#c4e7de,#2f6259);--fp:light-dark(#f4cddb,#70405a);--fs:light-dark(#f4e6bd,#6b5a2c);--fg:light-dark(#d5dbe8,#434a5c);--fo:light-dark(#f7d9c2,#6e4a30);--m-cm3:light-dark(#c9d8f3,#46609a);--m-cm2:light-dark(#c4e7de,#357a6e);--m-an:light-dark(#f2a9c4,#c0527f);--m-cm1:light-dark(#dede9a,#8f9132);--m-an2:light-dark(#dede9a,#8f9132);--pk:light-dark(#b5577f,#f0a0c0);--lab:light-dark(#f6f7fb,#1c1e25)}
 .dks .sk{color:var(--pk)}.dks .st{border-bottom-color:light-dark(#efc3d4,#5a3447)}
-.dks .cd h4{color:var(--ink);background:var(--fb)}.dks .cd[data-k=t] h4{background:var(--ft)}.dks .cd[data-k=p] h4{background:var(--fp)}.dks .cd[data-k=c] h4{background:var(--fb)}
+.dks .cd h4{overflow-wrap:normal;color:var(--ink);background:var(--fb)}.dks .cd[data-k=t] h4{background:var(--ft)}.dks .cd[data-k=p] h4{background:var(--fp)}.dks .cd[data-k=c] h4{background:var(--fb)}
 .dks .cd{background:light-dark(#f7f8fc,#1c1e25);border:1px solid var(--line)}
 .dks .ul>li::before{background:light-dark(#e3a2bb,#c98aa6)}.dks .ul.in>li::before{background:light-dark(#9fb6e3,#7d93c4)}
 .dks .quotes blockquote,.dks blockquote.small{border-left-color:light-dark(#e3a2bb,#c98aa6);background:light-dark(#f7f8fc,#1c1e25)}
@@ -588,8 +588,9 @@ const fit=()=>{
   if(dk.hidden||!C)return;const s=C.slides[n],sb=sl.querySelector('.sb'),bi=sl.querySelector('.sbi');if(!sb||!bi)return;
   bi.style.zoom='';bi.style.marginTop='';if(s.fit===0||s.cover)return;
   const ln=sb.querySelector('.lnks'),avail=sb.clientHeight-(ln?ln.offsetHeight+10:0),W=sb.clientWidth;
-  const ok=z=>{bi.style.zoom=z;return bi.getBoundingClientRect().height<=avail&&bi.scrollWidth*z<=W+1};
-  let lo=1,hi=1.55;if(!ok(1)){bi.style.zoom='';return}
+  const clip=()=>[...bi.querySelectorAll('h4,.cd,li,td,th,dt,dd,button,.lnk,.fb,.mz,b,span')].some(e=>e.scrollWidth>e.clientWidth+1&&e.clientWidth>0&&getComputedStyle(e).display!=='inline'&&!e.closest('.katex,mjx-container'));
+  const ok=z=>{bi.style.zoom=z;return bi.getBoundingClientRect().height<=avail&&bi.scrollWidth*z<=W+1&&!clip()};
+  let lo=1,hi=s.zmax||1.55;if(!ok(1)){bi.style.zoom='';return}
   if(ok(hi))lo=hi;else for(let k=0;k<7;k++){const m=(lo+hi)/2;if(ok(m))lo=m;else hi=m}
   bi.style.zoom=lo;bi.style.marginTop=Math.max(0,(avail-bi.getBoundingClientRect().height)*.35)+'px';
 };
