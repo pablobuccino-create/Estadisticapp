@@ -14,3 +14,7 @@ Las funciones estadísticas se contrastaron con `scipy`.
 ## Uso
 
 Abrí cualquiera de los archivos en el navegador, o publicá el repositorio con GitHub Pages.
+
+## Página del curso
+
+`curso/index.html`: página de Química Analítica I (Generalidades, Teórico, Práctico, Trabajos especiales). El menú Teórico contiene la clase proyectable *Teórico 1 · Principios de la Química Analítica* (`curso/clases/`).
